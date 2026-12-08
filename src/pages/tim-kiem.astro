@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { url, pad } from '../lib/text';
+
+// Chỉ mục tìm kiếm dựng sẵn lúc build: chủ đề, thuật ngữ, lệnh của mọi khóa ở khung mới
+const all = await getCollection('courses');
+type Hit = { k: 'Chủ đề' | 'Thuật ngữ' | 'Lệnh'; course: string; title: string; text: string; href: string };
+const index: Hit[] = [];
+for (const c of all) {
+  const nums = Object.fromEntries(c.data.topics.map((t, i) => [t.id, pad(i + 1)]));
+  for (const t of c.data.topics) {
+    const href = url(`${c.id}/#b-${t.id}`);
+    index.push({ k: 'Chủ đề', course: c.data.shortName, title: `${nums[t.id]}. ${t.title}`, text: `${t.remember} ${t.easy}`, href });
+    for (const g of t.terms) index.push({ k: 'Thuật ngữ', course: c.data.shortName, title: g.term, text: g.def, href });
+  }
+  for (const g of c.data.cheatsheet)
+    for (const r of g.rows) index.push({ k: 'Lệnh', course: c.data.shortName, title: r.cmd, text: r.desc, href: url(`${c.id}/#tra-cuu`) });
+}
+---
+<Base title="Tìm kiếm · Thư viện DevOps">
+  <section class="band">
+    <div class="wrap">
+      <h1 style="font-size:clamp(30px,4vw,44px)">Tìm trong mọi khóa</h1>
+      <p class="lead">Tìm chủ đề, thuật ngữ và lệnh trong các khóa đã chuyển sang khung mới. Gõ không dấu cũng được.</p>
+      <div style="margin-top:18px"><input class="search-box" id="sq" type="search" placeholder="Ví dụ: volume, rebase, biến môi trường" aria-label="Tìm kiếm" autofocus /></div>
+      <div class="kinds" id="kinds">
+        {['Tất cả', 'Chủ đề', 'Thuật ngữ', 'Lệnh'].map((k, i) => <button class="pill" type="button" data-k={k} aria-pressed={i === 0 ? 'true' : 'false'}>{k}</button>)}
+      </div>
+      <p class="count" id="count" aria-live="polite"></p>
+      <ol class="hits" id="hits"></ol>
+    </div>
+  </section>
+  <script type="application/json" id="idx" set:html={JSON.stringify(index)} />
+</Base>
+
+<script>
+  import { norm } from '../lib/progress';
+  import { esc } from '../lib/text';
+
+  type Hit = { k: string; course: string; title: string; text: string; href: string };
+  const idx = (JSON.parse(document.getElementById('idx')!.textContent!) as Hit[]).map((h) => ({ ...h, n: norm(`${h.title} ${h.text}`), nt: norm(h.title) }));
+  const q = document.getElementById('sq') as HTMLInputElement;
+  let kind = 'Tất cả';
+  const draw = () => {
+    const words = norm(q.value.trim()).split(/\s+/).filter(Boolean);
+    const out = document.getElementById('hits')!, cnt = document.getElementById('count')!;
+    if (!words.length) { out.innerHTML = ''; cnt.textContent = `${idx.length} mục trong chỉ mục.`; return; }
+    const r = idx
+      .filter((h) => (kind === 'Tất cả' || h.k === kind) && words.every((w) => h.n.includes(w)))
+      .map((h) => ({ h, s: words.reduce((a, w) => a + (h.nt.includes(w) ? 3 : 1), 0) + (h.k === 'Chủ đề' ? 1 : 0) }))
+      .sort((a, b) => b.s - a.s)
+      .slice(0, 80);
+    cnt.textContent = r.length ? `${r.length === 80 ? 'Hơn 80' : r.length} kết quả.` : 'Không có kết quả. Thử từ khác hoặc ngắn hơn.';
+    out.innerHTML = r.map(({ h }) => `<li><a href="${h.href}"><span class="tag">${esc(h.k)} · ${esc(h.course)}</span><b>${esc(h.title)}</b><span class="tx">${esc(h.text.length > 180 ? h.text.slice(0, 180) + '…' : h.text)}</span></a></li>`).join('');
+  };
+  q.addEventListener('input', draw);
+  document.getElementById('kinds')!.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.pill');
+    if (!b) return;
+    kind = b.dataset.k!;
+    document.querySelectorAll('#kinds .pill').forEach((p) => p.setAttribute('aria-pressed', String(p === b)));
+    draw();
+  });
+  const pre = new URLSearchParams(location.search).get('q');
+  if (pre) q.value = pre;
+  draw();
+</script>
+
+<style>
+  .kinds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .pill { font: 500 15px Inter, sans-serif; min-height: 42px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); cursor: pointer; }
+  .pill[aria-pressed='true'] { background: var(--co); border-color: var(--co); color: var(--bg); }
+  .count { color: var(--mute); margin: 14px 0 6px; }
+  .hits { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .hits :global(a) { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); }
+  .hits :global(a:hover), .hits :global(a:focus-visible) { border-color: var(--co); background: var(--pale); outline: none; }
+  .hits :global(.tag) { font-size: 12.5px; font-weight: 600; color: var(--co); }
+  .hits :global(b) { font-family: 'Space Grotesk', sans-serif; font-size: 17px; }
+  .hits :global(.tx) { font-size: 14.5px; color: var(--mute); }
+</style>

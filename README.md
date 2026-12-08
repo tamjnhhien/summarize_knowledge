@@ -1,24 +1,37 @@
 # Thư viện khóa học DevOps
 
-Sổ tay tiếng Việt tóm tắt các khóa học DevOps, dựng từ phụ đề `.vtt` của khóa gốc. Mỗi khóa có giải thích dễ hiểu, ví von, lệnh kèm giải thích từng dòng, đính chính so với phụ đề, sân tập tương tác, bảng tra lệnh, thuật ngữ và trắc nghiệm.
+Sổ tay tiếng Việt tóm tắt các khóa học DevOps, dựng từ phụ đề `.vtt` của khóa gốc. Mỗi khóa có sân tập tương tác, giải thích từ dễ đến sâu, lệnh kèm giải thích từng dòng, đính chính so với phụ đề, bảng tra lệnh, thuật ngữ và trắc nghiệm. Tiến độ học lưu trên trình duyệt.
 
-## Các khóa hiện có
+Trang web: https://tamjnhhien.github.io/summarize_knowledge/
 
-| Khóa | File | Nguồn |
-|---|---|---|
-| Linux Basics | `site/linux.html` | KodeKloud, 46 bài |
-| Shell Scripts for Beginners | `site/shell.html` | KodeKloud, 17 bài |
-| Go (Golang) | `site/golang.html` | KodeKloud, 49 bài |
-| Git for Beginners | `site/git.html` | KodeKloud, 20 bài |
-| Docker for the Absolute Beginner | `site/docker.html` | KodeKloud, 26 bài |
-| 12-Factor App | `site/12factor.html` | KodeKloud, 15 bài |
+## Cấu trúc
 
-Trang mục lục: `site/index.html`.
+```
+src/
+  content/courses/*.json   nội dung từng khóa (một file một khóa)
+  content.config.ts        schema: build báo lỗi nếu nội dung thiếu mục hoặc sai cấu trúc
+  data/library.ts          lộ trình, tài liệu liên quan, khóa còn ở dạng cũ
+  pages/index.astro        Thư viện (trang chủ)
+  pages/[course].astro     khung chung cho mọi trang khóa học
+  pages/tim-kiem.astro     tìm kiếm xuyên khóa
+  components/course/       thẻ chủ đề
+  components/labs/         sân tập riêng từng khóa (Docker, Git…)
+public/legacy/             khóa chưa chuyển sang khung mới (Linux, Go, Shell, 12-Factor)
+scripts/                   script chuyển trang HTML cũ sang JSON
+```
 
-## Xem trên máy
+## Chạy trên máy
 
-Mở thẳng `site/index.html` bằng trình duyệt, không cần cài gì.
+```bash
+npm install
+npm run dev      # http://localhost:4321/summarize_knowledge/
+npm run build    # ra thư mục dist/
+```
 
-## Trạng thái
+## Thêm khóa mới
 
-Đây là bản chụp đầu tiên: mỗi trang là một file HTML tự chứa. Bước tiếp theo là chuyển sang khung chung (dữ liệu tách riêng, CSS và JS dùng chung) để thêm khóa mới dễ hơn và có tiến độ học, tìm kiếm xuyên khóa.
+Xem [docs/them-khoa-hoc.md](docs/them-khoa-hoc.md).
+
+## Xuất bản
+
+Push lên `main` thì GitHub Actions tự build và xuất bản lên GitHub Pages. Pull request chỉ build để kiểm tra.

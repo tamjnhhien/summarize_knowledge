@@ -1,0 +1,173 @@
+---
+// Bàn lắp lệnh docker run
+---
+<section id="san-tap" class="band">
+ <div class="wrap">
+  <h2>Bàn lắp lệnh docker run: bật một cờ, thấy ngay chuyện gì xảy ra</h2>
+  <p class="lead">Chọn image và các tùy chọn. Bên phải hiện câu lệnh, sơ đồ Docker host và hệ quả: có truy cập được không, terminal có bị chiếm không, xóa container có mất dữ liệu không. Đây là mô phỏng để hiểu, không chạy Docker thật.</p>
+  <div class="pres" id="pres"></div>
+  <div class="lab">
+   <div class="ctl">
+    <div class="grp"><b>Image</b>
+     <div class="row"><label for="fImg" style="font-size:14px;font-weight:600">Chạy từ</label><select class="sel" id="fImg"></select></div>
+     <div class="row" id="cmdRow" style="margin-top:6px"><label for="fCmd" style="font-size:14px;font-weight:600">Lệnh kèm theo</label><select class="sel" id="fCmd"><option value="">(không có)</option><option value="sleep 100">sleep 100</option><option value="bash">bash</option></select></div>
+    </div>
+    <div class="grp"><b>Chạy thế nào</b>
+     <div class="row"><label class="ck"><input type="checkbox" id="fD"><code>-d</code> chạy nền</label><label class="ck"><input type="checkbox" id="fIt"><code>-it</code> tương tác</label></div>
+     <div class="row"><label for="fName" style="font-size:14px;font-weight:600">--name</label><input class="inp w" id="fName" placeholder="để trống: tên ngẫu nhiên" spellcheck="false"></div>
+    </div>
+    <div class="grp"><b>Mạng và cổng</b>
+     <div class="row"><label for="fNet" style="font-size:14px;font-weight:600">--network</label><select class="sel" id="fNet"><option value="bridge">bridge (mặc định)</option><option value="my-net">my-net (tự tạo)</option><option value="host">host</option><option value="none">none</option></select></div>
+     <div class="row"><label class="ck"><input type="checkbox" id="fP"><code>-p</code> mở cổng, cổng host</label><input class="inp" id="fHp" type="number" min="1" max="65535" value="8080" aria-label="Cổng trên host"></div>
+     <p class="sub" id="cpNote"></p>
+    </div>
+    <div class="grp"><b>Dữ liệu và cấu hình</b>
+     <div class="row"><label class="ck"><input type="checkbox" id="fV"><code>-v</code> gắn dữ liệu</label><select class="sel" id="fVt" aria-label="Kiểu gắn"><option value="vol">volume tên data</option><option value="bind">thư mục /opt/data</option></select></div>
+     <div class="row" id="envRow"><label class="ck"><input type="checkbox" id="fE"><code>-e</code> <span id="envK">BIẾN</span>=</label><input class="inp w" id="fEv" aria-label="Giá trị biến môi trường" spellcheck="false"></div>
+    </div>
+   </div>
+   <div>
+    <pre class="cmd" id="cmd" aria-live="polite"></pre>
+    <div class="dg" id="dg"></div>
+    <ul class="res" id="res" aria-live="polite"></ul>
+   </div>
+  </div>
+ </div>
+</section>
+<script>
+// @ts-nocheck
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+/* ===== Bàn lắp lệnh ===== */
+const IMG={
+"nginx":{port:80,data:"/usr/share/nginx/html",dataWhat:"trang web",proc:"nginx",svc:true},
+"redis:5.0":{port:6379,data:"/data",dataWhat:"dữ liệu Redis",proc:"redis-server",svc:true},
+"mysql":{port:3306,data:"/var/lib/mysql",dataWhat:"cơ sở dữ liệu",proc:"mysqld",svc:true,env:"MYSQL_ROOT_PASSWORD",envDef:"matkhau",need:true},
+"kodekloud/simple-webapp":{port:8080,proc:"python app.py",svc:true,env:"APP_COLOR",envDef:"blue"},
+"jenkins/jenkins:lts":{port:8080,data:"/var/jenkins_home",dataWhat:"cấu hình và job Jenkins",proc:"java -jar jenkins.war",svc:true},
+"ubuntu":{port:null,proc:null,svc:false}};
+$("fImg").innerHTML=Object.keys(IMG).map(k=>`<option value="${k}">${k}</option>`).join("");
+const F=["fImg","fCmd","fD","fIt","fName","fNet","fP","fHp","fV","fVt","fE","fEv"];
+const val=id=>{const e=$(id);return e.type==="checkbox"?e.checked:e.value};
+function setState(o){F.forEach(id=>{if(!(id in o))return;const e=$(id);if(e.type==="checkbox")e.checked=o[id];else e.value=o[id]})}
+function rb(){
+ const im=val("fImg"),I=IMG[im];
+ const cmdSel=im==="ubuntu"?val("fCmd"):"";
+ $("cmdRow").hidden=im!=="ubuntu";
+ $("envRow").hidden=!I.env;$("envK").textContent=I.env||"";
+ if(I.env&&(!$("fEv").value||rb.k!==I.env))$("fEv").value=I.envDef;rb.k=I.env;
+ $("fV").disabled=$("fVt").disabled=!I.data;
+ $("fP").disabled=$("fHp").disabled=!I.port;
+ $("cpNote").textContent=I.port?`Ứng dụng trong container nghe cổng ${I.port}.`:"Ubuntu không chạy dịch vụ mạng nào.";
+ const d=val("fD"),it=val("fIt"),nm=val("fName").trim().replace(/[^a-zA-Z0-9_.-]/g,""),net=val("fNet");
+ const p=I.port&&val("fP"),hp=Math.min(65535,Math.max(1,parseInt(val("fHp"))||8080));
+ const v=I.data&&val("fV"),vt=val("fVt"),e=I.env&&val("fE"),ev=val("fEv").trim().replace(/\s/g,"")||I.envDef;
+ const src=vt==="vol"?"data":"/opt/data";
+ /* câu lệnh */
+ const parts=["docker","run"];if(d)parts.push("-d");if(it)parts.push("-it");if(nm)parts.push("--name",nm);if(net!=="bridge")parts.push("--network",net);if(p)parts.push("-p",`${hp}:${I.port}`);if(v)parts.push("-v",`${src}:${I.data}`);if(e)parts.push("-e",`${I.env}=${ev}`);parts.push(im);if(cmdSel)parts.push(cmdSel);
+ let pre="";if(net==="my-net")pre+=`<span class="cm"># chạy một lần để tạo mạng</span>\n<span class="p">$</span> docker network create my-net\n`;
+ $("cmd").innerHTML=pre+`<span class="p">$</span> ${esc(parts.join(" "))}<button class="copyc" type="button" id="copyCmd">Copy</button>`;
+ $("copyCmd").onclick=ev2=>{const t=(net==="my-net"?"docker network create my-net\n":"")+parts.join(" ");try{navigator.clipboard.writeText(t).then(()=>{ev2.target.textContent="Đã copy"},()=>{ev2.target.textContent="Không copy được"})}catch(x){ev2.target.textContent="Không copy được"}};
+ /* trạng thái */
+ let st="run",stTxt="Đang chạy",R=[];
+ const name=nm||"silly_sammet";
+ if(im==="ubuntu"){
+  if(cmdSel==="sleep 100"){st="run";stTxt="Chạy 100 giây rồi thoát";R.push(["ok",`Tiến trình chính là <code>sleep 100</code>: container sống đúng 100 giây rồi chuyển sang Exited (0).`])}
+  else if(it){st="run";stTxt="Đang mở shell";R.push(["ok",`Có <code>-it</code> nên bash (lệnh mặc định của ubuntu) có bàn phím và terminal: bạn đang ở dấu nhắc <code>root@${name.slice(0,12)}:/#</code>. Gõ <code>exit</code> là container dừng.`])}
+  else{st="exit";stTxt="Thoát ngay";R.push(["x",`Container chạy rồi <b>thoát ngay</b> (Exited 0): bash không có bàn phím để đọc nên kết thúc, mà container chỉ sống bằng tiến trình chính. Thêm <code>-it</code> để vào shell, hoặc chọn lệnh <code>sleep 100</code>.`])}
+ }else if(I.need&&!e){st="err";stTxt="Lỗi, đã thoát";R.push(["x",`MySQL từ chối khởi động: thiếu biến <code>MYSQL_ROOT_PASSWORD</code>. Xem bằng <code>docker logs ${esc(name)}</code>. Bật <code>-e</code>.`])}
+ if(st!=="exit"&&st!=="err"&&!d)R.push(["w",it&&im==="ubuntu"?"Không có <code>-d</code>: terminal của bạn đang nằm trong container.":`Không có <code>-d</code>: container chạy ở chế độ gắn, terminal hiện log của ${esc(I.proc||"tiến trình")} và không gõ được lệnh khác. Ctrl+C sẽ dừng luôn container. Thêm <code>-d</code> để chạy nền.`]);
+ if(st!=="exit"&&st!=="err"&&d)R.push(["ok",`Chạy nền: bạn về dấu nhắc ngay. Xem đầu ra bằng <code>docker logs ${esc(name)}</code>.`]);
+ if(it&&d&&im!=="ubuntu")R.push(["",`<code>-it</code> không cần cho dịch vụ chạy nền, nhưng cũng không hại.`]);
+ /* mạng và truy cập */
+ const ip=net==="my-net"?"172.18.0.2":"172.17.0.2";
+ let outTxt,arrow,arrowOff=false;
+ if(st!=="run"){outTxt="Không có gì để truy cập";arrow="✕";arrowOff=true}
+ else if(!I.port){outTxt="Không có dịch vụ web";arrow="✕";arrowOff=true}
+ else if(net==="none"){outTxt="Không vào được";arrow="✕";arrowOff=true;R.push(["x",`Mạng <code>none</code>: container không có card mạng nào ngoài loopback, không ai gọi tới được${p?", <code>-p</code> vô tác dụng":""}.`])}
+ else if(net==="host"){outTxt=`http://192.168.1.5:${I.port}`;arrow=`${I.port}`;R.push(["w",`Mạng <code>host</code>: ứng dụng nghe thẳng cổng ${I.port} của host, không cần <code>-p</code>${p?" (Docker bỏ qua -p và cảnh báo)":""}. Không chạy được hai container cùng cổng ${I.port}.`])}
+ else if(p){outTxt=`http://192.168.1.5:${hp}`;arrow=`${hp}:${I.port}`;R.push(["ok",`Người dùng vào <code>192.168.1.5:${hp}</code>; Docker chuyển tới cổng ${I.port} trong container. Cổng ${hp} của host giờ đã bị chiếm.`])}
+ else{outTxt="Không vào được từ ngoài";arrow="✕";arrowOff=true;R.push(["w",`Chưa mở cổng: chỉ vào được từ chính Docker host qua IP nội bộ <code>${ip}:${I.port}</code>. Bật <code>-p</code> để người ngoài vào.`])}
+ if(st==="run"&&net==="my-net")R.push(["ok",`Mạng tự tạo có DNS nội bộ: container khác trong <code>my-net</code> gọi được bằng tên <code>${esc(name)}</code>.`]);
+ if(st==="run"&&net==="bridge"&&I.svc)R.push(["",`Trên bridge mặc định, container khác chỉ gọi được bằng IP ${ip}, không bằng tên.`]);
+ /* dữ liệu */
+ let volHtml="",volCls="";
+ if(I.data){if(v){volCls="keep";volHtml=`${vt==="vol"?"Volume <b>data</b> (/var/lib/docker/volumes/data)":"Thư mục host <b>/opt/data</b>"} → <code>${I.data}</code>`;R.push(["ok",`${I.dataWhat[0].toUpperCase()+I.dataWhat.slice(1)} nằm ngoài container: <code>docker rm</code> rồi chạy lại với cùng <code>-v</code> vẫn thấy đủ.`])}
+  else{volCls="lose";volHtml=`Lớp ghi của container: ${esc(I.dataWhat)} ở <code>${I.data}</code>`;if(st!=="err")R.push(["w",`${I.dataWhat[0].toUpperCase()+I.dataWhat.slice(1)} nằm trong lớp ghi: <code>docker rm</code> là mất. Bật <code>-v</code> để giữ.`])}}
+ if(e&&I.env==="APP_COLOR")R.push(["ok",`Ứng dụng đọc <code>APP_COLOR=${esc(ev)}</code>: trang web có nền màu ${esc(ev)} mà không sửa code.`]);
+ if(e&&I.env==="MYSQL_ROOT_PASSWORD")R.push(["w",`Mật khẩu truyền bằng <code>-e</code> hiện trong <code>docker inspect</code>; tạm được khi học, production dùng secrets.`]);
+ if(!nm)R.push(["",`Không đặt <code>--name</code>: Docker tự đặt tên ngẫu nhiên như ${name}.`]);
+ const netLbl=net==="none"?"mạng none: không IP":net==="host"?"mạng host: dùng chung IP 192.168.1.5":`mạng ${net} · IP ${ip}`;
+ $("dg").innerHTML=`<div class="dg-out"><b>Bên ngoài</b>Trình duyệt người dùng<br>${outTxt.startsWith("http")?`<code>${esc(outTxt)}</code>`:`<span style="color:var(--bad)">${esc(outTxt)}</span>`}</div><div class="dg-ar ${arrowOff?"off":""}"><i>${arrowOff?"✕":"→"}</i>${arrowOff?"":esc(arrow)}</div><div class="dg-host"><div class="dg-h">Docker host 192.168.1.5</div><div class="dg-net"><span>${esc(netLbl)}</span><div class="dg-ctr" data-s="${st}"><b>${esc(name)}</b><span class="badge">${esc(stTxt)}</span><div class="meta"><span>image <code>${esc(im)}</code></span><span>PID 1: <code>${esc(cmdSel||I.proc||"bash")}</code></span>${I.port?`<span>nghe cổng ${I.port}</span>`:""}</div></div></div>${volHtml?`<div class="dg-vol ${volCls}">${volHtml}</div>`:""}</div>`;
+ $("res").innerHTML=R.map(r=>`<li class="${r[0]}">${r[1]}</li>`).join("");
+}
+F.forEach(id=>{$(id).addEventListener("input",rb);$(id).addEventListener("change",rb)});
+const base={fCmd:"",fD:false,fIt:false,fName:"",fNet:"bridge",fP:false,fHp:"8080",fV:false,fVt:"vol",fE:false,fEv:""};
+const PRES=[
+["Nginx ra cổng 8080",{fImg:"nginx",fD:true,fName:"web",fP:true,fHp:"8080"}],
+["Ubuntu thoát ngay",{fImg:"ubuntu"}],
+["Vào shell Ubuntu",{fImg:"ubuntu",fIt:true}],
+["MySQL thiếu mật khẩu",{fImg:"mysql",fD:true,fName:"db"}],
+["MySQL giữ dữ liệu",{fImg:"mysql",fD:true,fName:"db",fV:true,fE:true,fEv:"matkhau"}],
+["Web màu xanh trên my-net",{fImg:"kodekloud/simple-webapp",fD:true,fName:"webapp",fNet:"my-net",fP:true,fHp:"80",fE:true,fEv:"blue"}],
+["Jenkins như bài 8",{fImg:"jenkins/jenkins:lts",fD:true,fName:"jenkins",fP:true,fHp:"8080",fV:true,fVt:"bind"}]];
+$("pres").innerHTML=PRES.map((p,i)=>`<button type="button" data-i="${i}">${esc(p[0])}</button>`).join("");
+$("pres").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const o=Object.assign({},base,PRES[+b.dataset.i][1]);setState(o);rb.k=IMG[o.fImg].env;rb()});
+setState(Object.assign({},base,PRES[0][1]));rb();
+
+
+</script>
+<style is:global>
+
+.lab{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px 32px;margin-top:18px;align-items:start}
+.ctl{display:grid;gap:12px}
+.grp{border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
+.grp>b{display:block;font:600 15px/1.3 "Space Grotesk",sans-serif;color:var(--mute);margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.ck{display:inline-flex;gap:8px;align-items:center;min-height:40px;font-size:15px;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--co)}
+.ck code{background:var(--pale);padding:1px 5px;border-radius:4px}
+.sel,.inp{font:15px Inter,sans-serif;min-height:42px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.inp{width:9ch}.inp.w{width:16ch}
+.sel:focus,.inp:focus{outline:2px solid var(--co)}
+.sub{font-size:13.5px;color:var(--mute);margin:2px 0 0}
+.pres{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.pres button{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.pres button:hover,.pres button:focus-visible{border-color:var(--co);outline:none}
+.cmd{position:relative;background:var(--code);color:#dbe7ff;border-radius:8px;padding:14px 84px 14px 16px;margin:0;white-space:pre-wrap;word-break:break-word;line-height:1.6;min-height:60px}
+.cmd .p{color:#7aa7ff}
+.cmd .cm{color:#8b9bb8}
+.dg{display:grid;grid-template-columns:minmax(0,170px) minmax(0,84px) minmax(0,1fr);gap:10px;align-items:center;margin-top:14px}
+.dg-out{border:1px dashed var(--rule);border-radius:8px;padding:10px 12px;font-size:14px}
+.dg-out b{display:block;font-family:"Space Grotesk",sans-serif}
+.dg-out code{font-size:12.5px;overflow-wrap:anywhere}
+.dg-ar{text-align:center;font:600 13px "JetBrains Mono",monospace;color:var(--co)}
+.dg-ar.off{color:var(--bad)}
+.dg-ar i{display:block;font-style:normal;font-size:22px;line-height:1}
+.dg-host{border:2px solid var(--co);border-radius:10px;padding:10px 12px 12px;background:var(--pale)}
+.dg-h{font:600 14px "Space Grotesk",sans-serif;color:var(--co);margin-bottom:8px}
+.dg-net{border:1px solid var(--rule);border-radius:8px;padding:8px 10px 10px;background:var(--bg)}
+.dg-net>span{font-size:13px;color:var(--mute);display:block;margin-bottom:6px}
+.dg-ctr{border:2px solid var(--good);border-radius:8px;padding:8px 10px;font-size:14px}
+.dg-ctr[data-s=exit]{border-color:var(--mute);border-style:dashed;opacity:.85}
+.dg-ctr[data-s=err]{border-color:var(--bad)}
+.dg-ctr b{font-family:"Space Grotesk",sans-serif;font-size:15.5px}
+.dg-ctr code{font-size:12.5px}
+.dg-ctr .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin-top:4px}
+.badge{display:inline-block;font:600 12.5px Inter,sans-serif;padding:2px 8px;border-radius:99px;margin-left:6px;color:#fff;background:var(--good)}
+.dg-ctr[data-s=exit] .badge{background:var(--mute)}
+.dg-ctr[data-s=err] .badge{background:var(--bad)}
+.dg-vol{margin-top:8px;border:1px solid var(--rule);border-radius:8px;padding:6px 10px;font-size:13.5px;background:var(--bg)}
+.dg-vol.keep{border-color:var(--good)}
+.dg-vol.lose{border-color:var(--bad);border-style:dashed}
+.res{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.res li{border-left:4px solid var(--co);background:var(--pale);padding:8px 12px;font-size:15px}
+.res li.w{border-left-color:var(--warn)}
+.res li.x{border-left-color:var(--bad)}
+.res li.ok{border-left-color:var(--good)}
+.copyc{position:absolute;right:8px;top:8px;font:500 13px Inter,sans-serif;background:#ffffff1a;color:#fff;border:1px solid #ffffff40;border-radius:6px;padding:0 12px;min-height:34px;cursor:pointer}
+.copyc:hover,.copyc:focus-visible{background:#ffffff33;outline:2px solid #fff}
+@media(max-width:940px){.lab{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.dg{grid-template-columns:minmax(0,1fr)}.dg-ar i{transform:rotate(90deg)}}
+
+</style>

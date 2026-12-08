@@ -1,0 +1,134 @@
+---
+// Sân tập Git: vẽ cây commit
+---
+<section id="san-tap" class="band">
+ <div class="wrap">
+  <h2>Sân tập Git: bấm lệnh, nhìn cây commit thay đổi</h2>
+  <p class="lead">Mỗi chấm là một commit, mỗi màu là một nhánh, nhãn đậm có HEAD là nhánh bạn đang đứng. Thử một kịch bản có sẵn hoặc tự bấm. Đây là mô phỏng để hiểu, không chạy Git thật.</p>
+  <div class="pres" id="pres"></div>
+  <div class="lab">
+   <div>
+    <div class="graph" id="graph" role="img" aria-label="Đồ thị commit"></div>
+    <div class="leg"><span>● commit trên nhánh</span><span>○ mờ: commit không còn nhánh nào trỏ tới, chỉ tìm lại được bằng reflog</span><span>◆ commit hợp nhất (merge)</span></div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <pre class="term" id="term"></pre>
+   </div>
+   <div class="side">
+    <div class="grp"><h3>Trên nhánh hiện tại</h3><div class="btns"><button class="btn" type="button" id="bCommit">git commit</button><button class="btn" type="button" id="bBranch">git checkout -b</button><button class="btn ghost" type="button" id="bRevert">git revert HEAD</button><button class="btn ghost" type="button" id="bReset">git reset --hard HEAD~1</button><button class="btn ghost" type="button" id="bReflog">Cứu bằng reflog</button></div></div>
+    <div class="grp"><h3>Với nhánh khác</h3><label for="selB" style="font-size:14px;font-weight:600">Nhánh</label><div class="btns" style="margin-top:4px"><select class="sel" id="selB"></select><button class="btn" type="button" id="bCheckout">checkout</button><button class="btn" type="button" id="bMerge">merge vào nhánh hiện tại</button><button class="btn" type="button" id="bRebase">rebase lên nhánh này</button></div></div>
+    <div class="grp"><h3>Cherry-pick một commit</h3><label for="selC" style="font-size:14px;font-weight:600">Commit không có trên nhánh hiện tại</label><div class="btns" style="margin-top:4px"><select class="sel" id="selC"></select><button class="btn" type="button" id="bPick">git cherry-pick</button></div></div>
+    <button class="btn ghost" type="button" id="bClear">Làm lại từ đầu</button>
+   </div>
+  </div>
+ </div>
+</section>
+<script>
+// @ts-nocheck
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+/* ===== Sân tập Git ===== */
+const NAMES=["sarah","max","tej","feature/signup","hotfix"];
+const COLORS=["--b1","--b2","--b3","--b4","--b5"];
+let S;
+const hid=n=>((n*2654435761)>>>0).toString(16).padStart(8,"0").slice(0,7);
+const reset0=()=>{S={commits:[],branches:{},lanes:{},head:"master",n:0,story:1,log:[],reflog:[],msg:""};mk(["Khởi tạo kho truyện"],"master",[]);S.log.push("git init","git commit -m \"Khởi tạo kho truyện\"");S.msg="Kho mới có một commit trên nhánh master. HEAD trỏ vào master."};
+function mk(m,br,parents,extra){S.n++;const c=Object.assign({id:hid(S.n),parents,msg:m[0],lane:S.lanes[br]??0,merge:parents.length>1},extra||{});if(S.lanes[br]===undefined){S.lanes[br]=Object.keys(S.lanes).length}c.lane=S.lanes[br];S.commits.push(c);S.branches[br]=c.id;return c}
+const byId=id=>S.commits.find(c=>c.id===id);
+const anc=id=>{const s=new Set(),st=[id];while(st.length){const x=st.pop();if(!x||s.has(x))continue;s.add(x);byId(x).parents.forEach(p=>st.push(p))}return s};
+const move=(br,to,act)=>{S.reflog.push({br,from:S.branches[br],to,act});S.branches[br]=to};
+const curId=()=>S.branches[S.head];
+function doCommit(){const m="Thêm truyện "+S.story++;const from=curId();const c=mk([m],S.head,[from]);S.reflog.push({br:S.head,from,to:c.id,act:"commit"});S.log.push(`git add story${S.story-1}.txt`,`git commit -m "${m}"`);S.msg=`Commit ${c.id} mới trên ${S.head}. Nhánh ${S.head} và HEAD dịch tới commit này.`}
+function doBranch(){const name=NAMES.find(n=>!(n in S.branches));if(!name){S.msg="Sân tập giới hạn 6 nhánh; bấm Làm lại để bắt đầu lại.";return}S.branches[name]=curId();S.lanes[name]=Object.keys(S.lanes).length;S.head=name;S.log.push(`git checkout -b ${name}`);S.msg=`Tạo nhánh ${name} trỏ vào cùng commit với nhánh cũ và chuyển sang đó. Nhánh chỉ là một con trỏ, chưa sao chép gì cả.`}
+function doCheckout(b){if(b===S.head){S.msg="Bạn đang ở nhánh này rồi.";return}S.head=b;S.log.push(`git checkout ${b}`);S.msg=`HEAD chuyển sang ${b}. File trong thư mục làm việc đổi theo commit ${curId()}.`}
+function doMerge(b){if(b===S.head){S.msg="Không merge một nhánh vào chính nó.";return}const a=curId(),t=S.branches[b];S.log.push(`git merge ${b}`);
+ if(anc(a).has(t)){S.msg=`Already up to date: ${S.head} đã chứa mọi commit của ${b}.`;return}
+ if(anc(t).has(a)){move(S.head,t,"merge ff");S.msg=`Fast-forward: ${S.head} không có commit nào mà ${b} thiếu, nên Git chỉ dời con trỏ ${S.head} tới ${t}. Không tạo commit mới.`;return}
+ const c=mk([`Merge branch '${b}' into ${S.head}`],S.head,[a,t]);S.reflog.push({br:S.head,from:a,to:c.id,act:"merge"});S.msg=`No fast-forward: cả hai nhánh đều có commit riêng, Git tạo commit hợp nhất ${c.id} có hai cha.`}
+function doRebase(b){if(b===S.head){S.msg="Không rebase lên chính nó.";return}const base=S.branches[b],A=anc(curId()),B=anc(base);const todo=S.commits.filter(c=>A.has(c.id)&&!B.has(c.id)&&!c.merge);S.log.push(`git rebase ${b}`);
+ if(A.has(base)&&!todo.length){S.msg=`Nhánh ${S.head} đã nằm trên ${b}, không có gì để rebase.`;return}
+ const from=curId();let last=base;const ids=[];todo.forEach(c=>{const n=mk([c.msg],S.head,[last],{copyOf:c.id});last=n.id;ids.push(n.id)});S.branches[S.head]=last;S.reflog.push({br:S.head,from,to:last,act:"rebase"});
+ S.msg=todo.length?`Rebase: ${todo.length} commit của ${S.head} được chép lên trên ${b} với mã mới (${ids.join(", ")}). Commit cũ mờ đi: lịch sử đã bị viết lại.`:`${S.head} được dời lên đầu ${b}.`}
+function doReset(){const c=byId(curId());if(!c.parents.length){S.msg="Commit đầu tiên không có cha, không reset được.";return}move(S.head,c.parents[0],"reset");S.log.push("git reset --hard HEAD~1");S.msg=`Nhánh ${S.head} lùi về ${c.parents[0]}. Commit ${c.id} không còn nhánh nào trỏ tới (mờ đi). Với --soft, thay đổi vẫn còn trong vùng chuẩn bị; với --hard, mất khỏi thư mục làm việc.`}
+function doRevert(){const c=byId(curId());if(!c.parents.length){S.msg="Không revert commit khởi tạo trong sân tập này.";return}const from=curId();const n=mk([`Revert "${c.msg}"`],S.head,[from]);S.reflog.push({br:S.head,from,to:n.id,act:"revert"});S.log.push("git revert HEAD");S.msg=`Commit mới ${n.id} làm ngược lại thay đổi của ${c.id}. Lịch sử giữ nguyên, an toàn với nhánh đã chia sẻ.`}
+function doReflog(){for(let i=S.reflog.length-1;i>=0;i--){const r=S.reflog[i];if(r.br===S.head&&r.act==="reset"){S.reflog.splice(i,1);S.branches[S.head]=r.from;S.log.push("git reflog",`git reset --hard HEAD@{1}`);S.msg=`Reflog còn nhớ ${S.head} từng ở ${r.from} trước lần reset. Đã đưa nhánh về đó, commit sống lại.`;return}}S.msg="Reflog chưa ghi lần reset nào trên nhánh này. Thử bấm reset --hard trước."}
+function doPick(id){if(!id){S.msg="Không có commit nào để cherry-pick.";return}const c=byId(id);const from=curId();const n=mk([c.msg],S.head,[from],{copyOf:id});S.reflog.push({br:S.head,from,to:n.id,act:"cherry-pick"});S.log.push(`git cherry-pick ${id}`);S.msg=`Chép riêng commit ${id} (“${c.msg}”) thành ${n.id} trên ${S.head}, không kéo theo các commit khác của nhánh kia.`}
+
+const gEl=document.getElementById("graph");
+function draw(){
+ const reach=new Set();Object.values(S.branches).forEach(id=>anc(id).forEach(x=>reach.add(x)));
+ const lanesUsed=[...new Set(S.commits.map(c=>c.lane))].sort((a,b)=>a-b);const laneY={};lanesUsed.forEach((l,i)=>laneY[l]=i);
+ const nL=lanesUsed.length,stepX=(gEl.clientWidth||600)<520?66:88,padX=50,top=54,stepY=74;
+ const W=Math.max(gEl.clientWidth||600,padX*2+(S.commits.length-1)*stepX+120),H=top+(nL-1)*stepY+48;
+ const pos={};S.commits.forEach((c,i)=>{pos[c.id]={x:padX+i*stepX,y:top+laneY[c.lane]*stepY}});
+ const laneColor=l=>`var(${COLORS[l%COLORS.length]})`;
+ let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+ S.commits.forEach(c=>c.parents.forEach(p=>{const a=pos[p],b=pos[c.id];const mx=(a.x+b.x)/2;const op=reach.has(c.id)?1:.28;s+=`<path d="M${a.x} ${a.y} C${mx} ${a.y},${mx} ${b.y},${b.x} ${b.y}" fill="none" stroke="${laneColor(c.lane)}" stroke-width="3" opacity="${op}"/>`}));
+ S.commits.forEach(c=>{const p=pos[c.id],r=reach.has(c.id),col=laneColor(c.lane);
+  if(c.merge)s+=`<rect x="${p.x-10}" y="${p.y-10}" width="20" height="20" transform="rotate(45 ${p.x} ${p.y})" fill="${col}" opacity="${r?1:.3}"/>`;
+  else s+=`<circle cx="${p.x}" cy="${p.y}" r="11" fill="${r?col:"var(--bg)"}" stroke="${col}" stroke-width="3" opacity="${r?1:.45}"/>`;
+  s+=`<text x="${p.x}" y="${p.y+30}" text-anchor="middle" font-size="12" fill="var(--mute)" opacity="${r?1:.5}">${c.id}</text>`});
+ const at={};Object.entries(S.branches).forEach(([b,id])=>{(at[id]=at[id]||[]).push(b)});
+ Object.entries(at).forEach(([id,bs])=>{const p=pos[id];bs.sort((a,b)=>(a===S.head?-1:b===S.head?1:0));bs.forEach((b,k)=>{const label=(b===S.head?"HEAD → ":"")+b;const w=label.length*7.6+14;const y=p.y-24-k*24;const col=laneColor(S.lanes[b]);
+  s+=`<rect x="${p.x-w/2}" y="${y-15}" width="${w}" height="21" rx="5" fill="${b===S.head?col:"var(--bg)"}" stroke="${col}" stroke-width="1.5"/><text x="${p.x}" y="${y}" text-anchor="middle" font-size="13" font-weight="600" fill="${b===S.head?"var(--bg)":col}">${esc(label)}</text>`})});
+ s+=`</svg>`;
+ const maxStack=Math.max(...Object.values(at).map(a=>a.length));gEl.innerHTML=s.replace(`height="${H}"`,`height="${H+Math.max(0,maxStack-1)*24}"`).replace(`viewBox="0 0 ${W} ${H}"`,`viewBox="0 ${-Math.max(0,maxStack-1)*24} ${W} ${H+Math.max(0,maxStack-1)*24}"`);
+ gEl.scrollLeft=gEl.scrollWidth;
+ document.getElementById("msg").textContent=S.msg;
+ const tm=document.getElementById("term");tm.innerHTML=S.log.slice(-14).map(l=>`<span class="c">$</span> ${esc(l)}`).join("\n");tm.scrollTop=tm.scrollHeight;
+ const sb=document.getElementById("selB");const others=Object.keys(S.branches).filter(b=>b!==S.head);sb.innerHTML=others.length?others.map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join(""):`<option value="">(chưa có nhánh khác)</option>`;
+ const mine=anc(curId());const cand=S.commits.filter(c=>reach.has(c.id)&&!mine.has(c.id)&&!c.merge);const sc=document.getElementById("selC");sc.innerHTML=cand.length?cand.map(c=>`<option value="${c.id}">${c.id} · ${esc(c.msg)}</option>`).join(""):`<option value="">(không có)</option>`;
+}
+const act=f=>()=>{f();draw()};
+document.getElementById("bCommit").addEventListener("click",act(doCommit));
+document.getElementById("bBranch").addEventListener("click",act(doBranch));
+document.getElementById("bRevert").addEventListener("click",act(doRevert));
+document.getElementById("bReset").addEventListener("click",act(doReset));
+document.getElementById("bReflog").addEventListener("click",act(doReflog));
+const selB=()=>document.getElementById("selB").value;
+document.getElementById("bCheckout").addEventListener("click",act(()=>{selB()?doCheckout(selB()):S.msg="Tạo nhánh khác trước đã."}));
+document.getElementById("bMerge").addEventListener("click",act(()=>{selB()?doMerge(selB()):S.msg="Tạo nhánh khác trước đã."}));
+document.getElementById("bRebase").addEventListener("click",act(()=>{selB()?doRebase(selB()):S.msg="Tạo nhánh khác trước đã."}));
+document.getElementById("bPick").addEventListener("click",act(()=>doPick(document.getElementById("selC").value)));
+document.getElementById("bClear").addEventListener("click",act(reset0));
+const PRES=[
+["Nhánh của Sarah và Max",()=>{reset0();doCommit();doBranch();doCommit();doCheckout("master");doBranch();doCommit();S.msg="Như bài 9: Sarah và Max mỗi người một nhánh, mỗi nhánh có commit riêng; master đứng yên."}],
+["Merge fast-forward",()=>{reset0();doBranch();doCommit();doCommit();doCheckout("master");doMerge("sarah")}],
+["Merge no fast-forward",()=>{reset0();doBranch();doCommit();doCheckout("master");doCommit();doMerge("sarah")}],
+["Rebase nhánh Sarah",()=>{reset0();doBranch();doCommit();doCommit();doCheckout("master");doCommit();doCheckout("sarah");doRebase("master")}],
+["Cherry-pick",()=>{reset0();doBranch();doCommit();doCommit();doCheckout("master");doPick(S.commits[1].id)}],
+["Reset rồi cứu bằng reflog",()=>{reset0();doCommit();doCommit();doReset();S.msg+=" Giờ bấm “Cứu bằng reflog”."}]];
+document.getElementById("pres").innerHTML=PRES.map((p,i)=>`<button type="button" data-i="${i}">${esc(p[0])}</button>`).join("");
+document.getElementById("pres").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;PRES[+b.dataset.i][1]();draw()});
+reset0();doCommit();
+let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(draw,60)});ro.observe(gEl);
+draw();
+
+
+</script>
+<style is:global>
+:root { --b1: light-dark(#15803d, #4ade80); --b2: light-dark(#2563eb, #7aa7ff); --b3: light-dark(#c2410c, #fb923c); --b4: light-dark(#9333ea, #c084fc); --b5: light-dark(#0e7490, #22d3ee); }
+
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:20px 28px;margin-top:20px;align-items:start}
+.graph{border:1px solid var(--rule);border-radius:10px;background:var(--pale);overflow-x:auto}
+.graph svg{display:block}
+.graph text{font-family:"JetBrains Mono",monospace}
+.side{display:grid;gap:12px}
+.grp{border:1px solid var(--rule);border-radius:8px;padding:12px}
+.grp h3{font:600 15px/1.3 "Space Grotesk",sans-serif;margin:0 0 8px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btn{font:500 14.5px Inter,sans-serif;min-height:42px;padding:0 12px;border-radius:6px;border:1px solid var(--co);background:var(--bg);color:var(--co);cursor:pointer}
+.btn:hover,.btn:focus-visible{background:var(--co);color:#fff;outline:none}
+.btn.ghost{border-color:var(--rule);color:var(--ink)}
+.btn.ghost:hover,.btn.ghost:focus-visible{background:var(--pale);color:var(--ink);outline:2px solid var(--co)}
+.sel{font:15px Inter,sans-serif;min-height:42px;padding:0 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.sel:focus{outline:2px solid var(--co)}
+.msg{margin:12px 0 0;background:var(--bg);border-left:4px solid var(--co);padding:10px 14px;font-size:15.5px;min-height:52px}
+.term{margin:10px 0 0;background:var(--code);color:#d9f2e2;border-radius:8px;padding:10px 14px;max-height:190px;overflow:auto;font-size:13px;line-height:1.6}
+.term .c{color:#86efac}
+.pres{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pres button{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.pres button:hover,.pres button:focus-visible{border-color:var(--co);outline:none}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--mute);margin-top:8px}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+
+</style>

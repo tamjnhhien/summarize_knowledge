@@ -1,0 +1,248 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import TopicCard from '../components/course/TopicCard.astro';
+import DockerRun from '../components/labs/DockerRun.astro';
+import GitGraph from '../components/labs/GitGraph.astro';
+import { md, url, pad } from '../lib/text';
+import '../styles/course.css';
+
+export async function getStaticPaths() {
+  const all = await getCollection('courses');
+  return all.map((c) => ({ params: { course: c.id }, props: { entry: c, all } }));
+}
+
+const { entry, all } = Astro.props;
+const c = entry.data;
+const course = entry.id;
+const playgrounds: Record<string, any> = { 'docker-run': DockerRun, 'git-graph': GitGraph };
+const Play = c.playground ? playgrounds[c.playground] : null;
+if (c.playground && !Play) throw new Error(`Khóa ${course}: không có sân tập "${c.playground}"`);
+
+const nums = Object.fromEntries(c.topics.map((t, i) => [t.id, pad(i + 1)]));
+const topicTitles = Object.fromEntries(all.map((x) => [x.id, Object.fromEntries(x.data.topics.map((t) => [t.id, t.title]))]));
+for (const t of c.topics)
+  for (const r of t.related ?? [])
+    if (!topicTitles[r.course]?.[r.topic]) throw new Error(`Khóa ${course}, chủ đề ${t.id}: liên kết tới ${r.course}#${r.topic} không tồn tại`);
+
+const glossary = c.topics
+  .flatMap((t) => t.terms.map((g) => ({ term: g.term, def: g.def, topic: t.id, n: nums[t.id] })))
+  .sort((a, b) => a.term.localeCompare(b.term, 'vi'));
+const quiz = c.quiz.map((q) => ({ ...q, n: nums[q.topic] }));
+const copyData = c.topics.map((t) => (t.code ? t.code.lines.map((l) => l.cmd).join('\n') : ''));
+const nTopics = c.topics.length;
+---
+<Base title={`${c.shortName} Sổ tay`} description={c.summary} theme={c.theme}>
+  <header class="strip band">
+    <div class="wrap">
+      <div>
+        <a class="back" href={url()}>← Thư viện khóa học</a>
+        <h1>{c.hero.title}</h1>
+        <p>{c.hero.lead}</p>
+      </div>
+      <div>
+        <div class="facts">{c.hero.facts.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+        <div class="prog" aria-live="polite">
+          <span id="progTxt">Đã học 0/{nTopics} chủ đề</span>
+          <div class="prog-bar"><i id="progBar"></i></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="cnav" aria-label="Mục lục">
+    <div class="scroll">
+      {Play && <a href="#san-tap">Sân tập</a>}
+      {c.why && <a href="#vi-sao">Vì sao</a>}
+      <a href="#ban-do">{c.chapters.length} chương</a>
+      <a href="#bai">{nTopics} chủ đề</a>
+      {c.next && <a href="#hoc-tiep">Học tiếp</a>}
+      <a href="#tra-cuu">Bảng tra lệnh</a>
+      <a href="#thuat-ngu">Thuật ngữ</a>
+      <a href="#trac-nghiem">Trắc nghiệm</a>
+    </div>
+  </nav>
+
+  {Play && <Play />}
+
+  {c.why && (
+    <section id="vi-sao" class="band why">
+      <div class="wrap"><h2>{c.why.title}</h2><div class="wg" set:html={c.why.html} /></div>
+    </section>
+  )}
+
+  <section id="ban-do" class="band">
+    <div class="wrap">
+      <h2>{c.chapters.length} chương, {nTopics} chủ đề</h2>
+      <p class="lead">Bấm một chủ đề để tới thẻ bài. Chủ đề đã đánh dấu học xong có viền xanh.</p>
+      <div class="map6">
+        {c.chapters.map((ch) => {
+          const ls = c.topics.filter((t) => t.chapter === ch.id);
+          return (
+            <div class="ch">
+              <h3><i>{ch.id}</i>{ch.title}</h3>
+              <p class="les">{ch.range} · {ls.length} chủ đề</p>
+              {ls.map((t) => <a class="chip" href={`#b-${t.id}`} data-topic={t.id}><b>{nums[t.id]}</b><span>{t.title}</span><em class="ok">✓ đã học</em></a>)}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section id="bai">
+    <div class="band" style="padding-bottom:8px">
+      <div class="wrap">
+        <h2>{nTopics} chủ đề, giải thích từ dễ đến sâu</h2>
+        <p class="lead">Ví von, đính chính, bảng so sánh và mục “Nâng cao” là phần biên soạn thêm. Khung viền đỏ ghi chỗ phụ đề sai hoặc đã lỗi thời.</p>
+      </div>
+    </div>
+    {c.topics.map((t, i) => {
+      const ch = c.chapters.find((x) => x.id === t.chapter)!;
+      const head = i === 0 || c.topics[i - 1].chapter !== t.chapter;
+      return (
+        <>
+          {head && (
+            <div class="chhead band" style="padding-block:18px">
+              <div class="wrap"><h2>Chương {ch.id}: {ch.title}</h2><span>{ch.range}</span></div>
+            </div>
+          )}
+          <TopicCard course={course} topic={t} n={nums[t.id]} chapter={ch.id} reviewed={c.reviewed} topicTitles={topicTitles} />
+        </>
+      );
+    })}
+  </section>
+
+  {c.next && (
+    <section id="hoc-tiep" class="band next">
+      <div class="wrap">
+        <h2 style="max-width:34ch">{c.next.title}</h2>
+        <p style="max-width:72ch">{c.next.lead}</p>
+        <div class="g">{c.next.items.map((x) => <div><h3>{x.h}</h3><p set:html={x.html} /></div>)}</div>
+      </div>
+    </section>
+  )}
+
+  <section id="tra-cuu" class="band cheat">
+    <div class="wrap">
+      <h2>Bảng tra lệnh nhanh</h2>
+      <p class="lead">Mọi lệnh trong khóa, gom theo việc cần làm.</p>
+      <div class="cgrid">
+        {c.cheatsheet.map((g) => (
+          <div class="ct"><h3>{g.title}</h3><table>{g.rows.map((r) => <tr><td><code>{r.cmd}</code></td><td>{r.desc}</td></tr>)}</table></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="thuat-ngu" class="band">
+    <div class="wrap">
+      <h2>Bảng tra thuật ngữ</h2>
+      <p class="lead">Gõ một từ để lọc, gõ không dấu cũng được. Muốn tìm trong mọi khóa, dùng nút Tìm kiếm ở trên cùng.</p>
+      <div style="margin-top:18px"><input class="search-box" id="gq" type="search" placeholder="Ví dụ: volume, branch, layer" aria-label="Lọc thuật ngữ" /></div>
+      <div class="glist" id="glist">
+        {glossary.map((g) => (
+          <div class="gi" data-k={`${g.term} ${g.def}`}><b>{g.term}</b><a href={`#b-${g.topic}`}>Chủ đề {g.n}</a><p>{g.def}</p></div>
+        ))}
+      </div>
+      <p id="gempty" hidden style="color:var(--mute)">Không có thuật ngữ khớp. Thử từ ngắn hơn.</p>
+    </div>
+  </section>
+
+  <section id="trac-nghiem" class="band cheat">
+    <div class="wrap">
+      <h2>{quiz.length} câu trắc nghiệm theo tình huống</h2>
+      <p class="lead">Chọn đáp án để xem giải thích và link về chủ đề liên quan.</p>
+      <div class="quiz">
+        <div id="quiz"></div>
+        <aside class="panel" aria-live="polite">
+          <div class="big" id="qsc">0/{quiz.length}</div>
+          <p id="qmsg" style="margin:8px 0 14px">Đúng 0 câu, đã làm 0 câu.</p>
+          <button class="btn" id="qreset" type="button">Làm lại</button>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    Nguồn: phụ đề {c.lessons} bài khóa {c.fullName} ({c.source}). Sân tập là mô phỏng đơn giản hóa. Ví von, đính chính, mục “Nâng cao”, thuật ngữ và trắc nghiệm là phần biên soạn thêm; nội dung kiểm tra lại lần cuối tháng {c.reviewed.split('-').reverse().join('/')}.
+    <a href={url()}>Về Thư viện khóa học</a>.
+  </footer>
+
+  <script type="application/json" id="courseData" set:html={JSON.stringify({ course, ids: c.topics.map((t) => t.id), quiz, copy: copyData })} />
+</Base>
+
+<script>
+  import { load, toggle, norm } from '../lib/progress';
+  import { esc, md } from '../lib/text';
+
+  const D = JSON.parse(document.getElementById('courseData')!.textContent!);
+  const $ = (id: string) => document.getElementById(id)!;
+
+  // Tiến độ học
+  const paint = () => {
+    const done = load()[D.course] || {};
+    let n = 0;
+    document.querySelectorAll<HTMLButtonElement>('.done-btn').forEach((b) => {
+      const on = !!done[b.dataset.topic!];
+      if (on) n++;
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? '✓ Đã học xong' : 'Đánh dấu đã học';
+    });
+    document.querySelectorAll<HTMLElement>('.chip').forEach((a) => a.classList.toggle('done', !!done[a.dataset.topic!]));
+    $('progTxt').textContent = `Đã học ${n}/${D.ids.length} chủ đề`;
+    ($('progBar') as HTMLElement).style.width = `${(100 * n) / D.ids.length}%`;
+  };
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.done-btn');
+    if (b) { toggle(D.course, b.dataset.topic!); paint(); }
+  });
+  paint();
+
+  // Copy lệnh
+  document.querySelectorAll<HTMLButtonElement>('.code .copy').forEach((b) => {
+    b.addEventListener('click', () => {
+      const v = b.parentElement!.querySelector('pre')!.textContent!;
+      try {
+        navigator.clipboard.writeText(v).then(() => { b.textContent = 'Đã copy'; setTimeout(() => (b.textContent = 'Copy'), 1500); }, () => (b.textContent = 'Không copy được'));
+      } catch { b.textContent = 'Không copy được'; }
+    });
+  });
+
+  // Lọc thuật ngữ
+  const items = [...document.querySelectorAll<HTMLElement>('#glist .gi')].map((el) => [el, norm(el.dataset.k!)] as const);
+  $('gq').addEventListener('input', (e) => {
+    const q = norm((e.target as HTMLInputElement).value.trim());
+    let shown = 0;
+    items.forEach(([el, k]) => { const on = !q || k.includes(q); el.hidden = !on; if (on) shown++; });
+    $('gempty').hidden = shown > 0;
+  });
+
+  // Trắc nghiệm
+  const Q = D.quiz as { topic: string; q: string; options: string[]; answer: number; explain: string; n: string }[];
+  let ans: Record<number, number> = {};
+  const drawQ = () => {
+    $('quiz').innerHTML = Q.map((q, i) => {
+      const a = ans[i];
+      return `<div class="qq"><h3><b>${q.n}</b>${md(q.q)}</h3><div class="opts">${q.options.map((o, j) => {
+        const cls = a === undefined ? '' : j === q.answer ? 'ok' : j === a ? 'no' : '';
+        return `<button class="opt ${cls}" type="button" data-q="${i}" data-o="${j}" ${a !== undefined ? 'disabled' : ''}>${md(o)}</button>`;
+      }).join('')}</div>${a !== undefined ? `<p class="exp"><b>${a === q.answer ? 'Chính xác.' : 'Chưa đúng.'}</b> ${md(q.explain)} <a href="#b-${esc(q.topic)}">Xem lại chủ đề ${q.n}</a></p>` : ''}</div>`;
+    }).join('');
+    const done = Object.keys(ans).length, right = Object.entries(ans).filter(([i, a]) => Q[+i].answer === a).length;
+    $('qsc').textContent = `${right}/${Q.length}`;
+    $('qmsg').textContent = done === Q.length
+      ? right === Q.length ? 'Xuất sắc, bạn đã nắm chắc khóa này.' : `Đúng ${right} trên ${Q.length} câu. Xem lại chủ đề bị sai qua đường link dưới mỗi câu.`
+      : `Đúng ${right} câu, đã làm ${done} câu.`;
+  };
+  $('quiz').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.opt');
+    if (!b || b.disabled) return;
+    ans[+b.dataset.q!] = +b.dataset.o!;
+    const y = window.scrollY;
+    drawQ();
+    try { window.scrollTo(0, y); } catch {}
+  });
+  $('qreset').addEventListener('click', () => { ans = {}; drawQ(); });
+  drawQ();
+</script>

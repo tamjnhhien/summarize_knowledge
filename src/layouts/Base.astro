@@ -1,0 +1,71 @@
+---
+import '../styles/global.css';
+import { url } from '../lib/text';
+
+interface Props {
+  title: string;
+  description?: string;
+  theme?: { accent: [string, string]; strip: [string, string]; pale: [string, string] };
+}
+const { title, description = 'Sổ tay tiếng Việt tóm tắt các khóa học DevOps.', theme } = Astro.props;
+const vars = theme
+  ? `--acc-l:${theme.accent[0]};--acc-d:${theme.accent[1]};--strip-l:${theme.strip[0]};--strip-d:${theme.strip[1]};--pale-l:${theme.pale[0]};--pale-d:${theme.pale[1]}`
+  : undefined;
+---
+<!doctype html>
+<html lang="vi" style={vars}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      try { const t = localStorage.getItem('sk-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="topbar-in">
+        <a class="brand" href={url()}>Thư viện DevOps</a>
+        <div class="topbar-act">
+          <a class="tb-btn" href={url('tim-kiem/')}>Tìm kiếm</a>
+          <button class="tb-btn" type="button" id="themeBtn" aria-label="Đổi giao diện sáng tối">Giao diện</button>
+        </div>
+      </div>
+    </div>
+    <slot />
+    <script>
+      const btn = document.getElementById('themeBtn')!;
+      const root = document.documentElement;
+      const label = () => {
+        const t = root.dataset.theme;
+        btn.textContent = t === 'dark' ? 'Tối' : t === 'light' ? 'Sáng' : 'Theo máy';
+        btn.title = 'Giao diện: ' + btn.textContent + '. Bấm để đổi.';
+      };
+      btn.addEventListener('click', () => {
+        const order = [undefined, 'light', 'dark'];
+        const next = order[(order.indexOf(root.dataset.theme) + 1) % 3];
+        if (next) root.dataset.theme = next; else delete root.dataset.theme;
+        try { next ? localStorage.setItem('sk-theme', next) : localStorage.removeItem('sk-theme'); } catch (e) {}
+        label();
+      });
+      label();
+    </script>
+    <style is:global>
+      .topbar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+      .topbar-in { max-width: 1240px; margin-inline: auto; padding: 6px max(5vw, 16px); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+      .brand { font: 600 16px 'Space Grotesk', sans-serif; color: var(--ink); text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
+      .brand:hover, .brand:focus-visible { color: var(--co); outline: none; }
+      .topbar-act { display: flex; gap: 6px; }
+      .tb-btn { font: 500 14px Inter, sans-serif; min-height: 38px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+      .tb-btn:hover, .tb-btn:focus-visible { border-color: var(--co); color: var(--co); outline: none; }
+    </style>
+  </body>
+</html>

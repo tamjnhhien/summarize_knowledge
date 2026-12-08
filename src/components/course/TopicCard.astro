@@ -1,0 +1,56 @@
+---
+import { md, url } from '../../lib/text';
+import LayerLab from '../labs/LayerLab.astro';
+
+interface Props { course: string; topic: any; n: string; chapter: string; reviewed: string; topicTitles: Record<string, Record<string, string>> }
+const { course, topic: f, n, chapter, reviewed, topicTitles } = Astro.props;
+const labs: Record<string, any> = { layers: LayerLab };
+const Lab = f.lab ? labs[f.lab] : null;
+const [y, m] = reviewed.split('-');
+---
+<article class="fx band" id={`b-${f.id}`}>
+  <div class="wrap">
+    <aside>
+      <div class="num">{n}</div>
+      <h3>{f.title}</h3>
+      <p class="rule">{f.subtitle}</p>
+      <span class="stage">Chương {chapter}</span>
+      <div class="mem"><small>Nhớ một câu</small>{f.remember}</div>
+      <button class="done-btn" type="button" data-topic={f.id} aria-pressed="false">Đánh dấu đã học</button>
+      {f.tryIt && <a class="try" href="#san-tap">Thử trong sân tập ↑</a>}
+    </aside>
+    <div class="body">
+      <div class="easy"><b>Hiểu đơn giản</b><p>{f.easy}</p></div>
+      <div class="note full"><b>Ví von đời thường</b>{f.analogy}</div>
+      <div class="box full"><h4>Chuyện gì xảy ra trong khóa học</h4><ul>{f.events.map((x: string) => <li set:html={md(x)} />)}</ul></div>
+      {f.table && (
+        <div class="full scroll">
+          <table class="tb">
+            <thead><tr>{f.table.head.map((h: string) => <th>{h}</th>)}</tr></thead>
+            <tbody>{f.table.rows.map((r: string[]) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      )}
+      {Lab && <div class="full"><Lab /></div>}
+      {f.code && (
+        <div class="code">
+          <div class="cap">{f.code.caption}</div>
+          <pre><code>{f.code.lines.map((l: any) => l.cmd).join('\n')}</code></pre>
+          <button class="copy" type="button">Copy</button>
+          <ol>{f.code.lines.map((l: any) => <li set:html={md(l.note)} />)}</ol>
+        </div>
+      )}
+      {f.fixes && (
+        <div class="box fixn"><h4>Đính chính so với phụ đề <span class="rv">kiểm tra lại tháng {m}/{y}</span></h4><ul>{f.fixes.map((x: string) => <li set:html={md(x)} />)}</ul></div>
+      )}
+      <div class="box bad"><h4>Sai lầm thường gặp</h4><ul>{f.mistakes.map((x: string) => <li set:html={md(x)} />)}</ul></div>
+      <div class="box"><h4>Thuật ngữ trong bài</h4><dl class="tl2">{f.terms.map((t: any) => <div><dt>{t.term}</dt><dd>{t.def}</dd></div>)}</dl></div>
+      <div class="box sen"><h4>Nâng cao: góc senior</h4><ul>{f.senior.map((x: string) => <li set:html={md(x)} />)}</ul></div>
+      {f.related && (
+        <div class="box rel"><h4>Liên quan ở khóa khác</h4><ul>{f.related.map((r: any) => (
+          <li><a href={url(`${r.course}/#b-${r.topic}`)}>{topicTitles[r.course]?.[r.topic] ?? r.topic}</a>: <span set:html={md(r.why)} /></li>
+        ))}</ul></div>
+      )}
+    </div>
+  </div>
+</article>

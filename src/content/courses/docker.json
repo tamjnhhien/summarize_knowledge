@@ -1,0 +1,2470 @@
+{
+ "order": 5,
+ "station": "docker",
+ "shortName": "Docker",
+ "fullName": "Docker Training Course for the Absolute Beginner",
+ "instructors": "Mumshad Mannambeth",
+ "source": "KodeKloud",
+ "lessons": 26,
+ "level": "Người mới",
+ "category": "Container",
+ "summary": "Từ docker run đầu tiên tới tự viết Dockerfile, dựng ứng dụng bỏ phiếu 5 thành phần bằng Compose, cách Docker chạy bên dưới (namespace, cgroups, lớp, mạng) và nhập môn Swarm, Kubernetes; có bàn lắp lệnh docker run tương tác.",
+ "tags": [
+  "Docker",
+  "Compose",
+  "Dockerfile",
+  "Kubernetes"
+ ],
+ "theme": {
+  "accent": [
+   "#1a56db",
+   "#7aa7ff"
+  ],
+  "strip": [
+   "#1a56db",
+   "#0f2a5c"
+  ],
+  "pale": [
+   "#eef4ff",
+   "#111c33"
+  ]
+ },
+ "playground": "docker-run",
+ "reviewed": "2026-12",
+ "hero": {
+  "title": "Docker cho người mới: đóng gói một lần, chạy ở đâu cũng giống nhau",
+  "lead": "Tóm tắt khóa Docker Training Course for the Absolute Beginner của KodeKloud (giảng viên Mumshad Mannambeth): từ lệnh docker run đầu tiên, tự viết Dockerfile, dựng cả ứng dụng bằng Compose, tới cách Docker chạy bên dưới và bước sang Kubernetes.",
+  "facts": [
+   [
+    "26",
+    "bài giảng"
+   ],
+   [
+    "27",
+    "chủ đề"
+   ],
+   [
+    "6",
+    "chương"
+   ]
+  ]
+ },
+ "why": {
+  "title": "Vì sao cần Docker: chuyện “ma trận địa ngục”",
+  "html": "<div>\n    <p style=\"margin-top:0\">Một dự án cần web Node.js, MongoDB, Redis và Ansible. Mỗi thứ đòi một phiên bản hệ điều hành và thư viện riêng; hai dịch vụ cần hai bản khác nhau của cùng một thư viện. Nâng cấp một thành phần là phải kiểm tra lại cả bảng tương thích. Giảng viên gọi đó là <b>matrix from hell</b>.</p>\n    <p>Thêm nữa: người mới vào mất nhiều ngày chạy hàng trăm lệnh để dựng môi trường, còn dev, test, production mỗi nơi một kiểu nên “máy em chạy được” mà lên server thì lỗi.</p>\n    <p><b>Docker cho mỗi thành phần chạy trong một container riêng</b> với thư viện riêng, cùng trên một máy. Cấu hình một lần; ai cũng chỉ cần cài Docker và gõ <code>docker run</code>.</p>\n   </div>\n   <div>\n    <div class=\"note\"><b>Ví von đời thường</b>Container như thùng hàng chuẩn trên tàu biển: bên trong đựng gì cũng được, bên ngoài cùng kích thước nên cần cẩu ở cảng nào cũng bốc được, tàu nào cũng chở được.</div>\n    <div class=\"stack\" aria-label=\"So sánh máy ảo và container\">\n     <div class=\"stk\"><h4>Máy ảo</h4><div class=\"row3\"><div class=\"a\">App A</div><div class=\"a\">App B</div><div class=\"a\">App C</div></div><div class=\"row3\"><div>Thư viện</div><div>Thư viện</div><div>Thư viện</div></div><div class=\"row3\"><div class=\"k\">HĐH + kernel</div><div class=\"k\">HĐH + kernel</div><div class=\"k\">HĐH + kernel</div></div><div>Hypervisor</div><div>Phần cứng</div></div>\n     <div class=\"stk\"><h4>Container</h4><div class=\"row3\"><div class=\"a\">App A</div><div class=\"a\">App B</div><div class=\"a\">App C</div></div><div class=\"row3\"><div>Thư viện</div><div>Thư viện</div><div>Thư viện</div></div><div>Docker</div><div class=\"k\">HĐH + kernel dùng chung</div><div>Phần cứng</div></div>\n    </div>\n   </div>"
+ },
+ "chapters": [
+  {
+   "id": "1",
+   "title": "Vì sao cần Docker",
+   "range": "Bài 1–4"
+  },
+  {
+   "id": "2",
+   "title": "Chạy container",
+   "range": "Bài 5–8, 11"
+  },
+  {
+   "id": "3",
+   "title": "Tự đóng gói image",
+   "range": "Bài 9–11"
+  },
+  {
+   "id": "4",
+   "title": "Docker Compose",
+   "range": "Bài 12–15, 26"
+  },
+  {
+   "id": "5",
+   "title": "Bên dưới Docker",
+   "range": "Bài 16–19"
+  },
+  {
+   "id": "6",
+   "title": "Windows, Mac và điều phối",
+   "range": "Bài 20–24"
+  }
+ ],
+ "topics": [
+  {
+   "chapter": "1",
+   "id": "vi-sao",
+   "title": "Vì sao cần Docker",
+   "subtitle": "Bài 1–2: ma trận địa ngục",
+   "remember": "Docker đóng gói ứng dụng cùng mọi thứ nó cần, để chạy giống hệt nhau ở mọi nơi có Docker.",
+   "easy": "Một ứng dụng thật gồm nhiều thành phần, mỗi thứ đòi phiên bản hệ điều hành và thư viện riêng; nâng cấp một thứ là phải kiểm tra lại cả bảng tương thích. Người mới mất nhiều ngày dựng môi trường, còn dev, test, production mỗi nơi một kiểu. Docker cho mỗi thành phần chạy trong container riêng với thư viện riêng, trên cùng một máy; cấu hình một lần, ai cũng chỉ cần docker run.",
+   "analogy": "Như thùng hàng chuẩn trên tàu biển: đựng gì bên trong cũng được, bên ngoài cùng kích thước nên cảng nào cũng bốc xếp được.",
+   "events": [
+    "Giảng viên Mumshad cần dựng stack: web Node.js, MongoDB, Redis làm hệ thống nhắn tin, Ansible điều phối.",
+    "Vấn đề 1: tương thích với hệ điều hành; có lúc phải đổi hệ điều hành vì một dịch vụ không hỗ trợ.",
+    "Vấn đề 2: hai dịch vụ cần hai phiên bản khác nhau của cùng một thư viện.",
+    "Vấn đề 3: người mới phải chạy hàng trăm lệnh để dựng môi trường; dev, test, production khác nhau nên không chắc ứng dụng chạy giống nhau.",
+    "Với Docker: mỗi thành phần một container, cùng chạy trên một máy ảo; người mới chỉ cần cài Docker.",
+    "Mỗi bài có lab trên trình duyệt: terminal tới một Docker host và cổng câu hỏi chấm điểm tự động."
+   ],
+   "table": {
+    "head": [
+     "Vấn đề",
+     "Không có Docker",
+     "Có Docker"
+    ],
+    "rows": [
+     [
+      "Xung đột thư viện",
+      "Hai dịch vụ tranh một thư viện",
+      "Mỗi container một bộ thư viện"
+     ],
+     [
+      "Người mới vào",
+      "Hàng trăm lệnh cài đặt",
+      "Cài Docker rồi docker run"
+     ],
+     [
+      "Dev, test, production",
+      "Mỗi nơi một kiểu",
+      "Cùng một image ở mọi nơi"
+     ]
+    ]
+   },
+   "mistakes": [
+    "Nghĩ Docker là “máy ảo nhẹ”: Docker đóng gói ứng dụng, không ảo hóa phần cứng (xem chủ đề 02)."
+   ],
+   "terms": [
+    {
+     "term": "Container",
+     "def": "Môi trường cô lập chạy một ứng dụng."
+    },
+    {
+     "term": "Matrix from hell",
+     "def": "Bảng tương thích chằng chịt giữa các thành phần."
+    },
+    {
+     "term": "Docker host",
+     "def": "Máy cài Docker, nơi container chạy."
+    }
+   ],
+   "senior": [
+    "Container giúp cả CI: build và test trong đúng image sẽ chạy ở production nên ít lỗi do môi trường.",
+    "Ghi rõ phiên bản image nền (node:20-alpine) thay vì latest để lần build sau không tự đổi."
+   ]
+  },
+  {
+   "chapter": "1",
+   "id": "container-vm",
+   "title": "Container khác máy ảo thế nào",
+   "subtitle": "Bài 2: chia sẻ kernel",
+   "remember": "Container dùng chung kernel của máy chủ; máy ảo mang theo cả hệ điều hành riêng.",
+   "easy": "Hệ điều hành gồm kernel (nói chuyện với phần cứng) và phần mềm bên trên. Ubuntu, Fedora, CentOS cùng dùng kernel Linux, khác nhau ở phần mềm bên trên. Container chỉ mang phần mềm đó và dùng chung kernel của host, nên máy Ubuntu chạy được container Debian, CentOS, nhưng không chạy được container Windows. Máy ảo thì mỗi máy có hệ điều hành và kernel riêng trên hypervisor.",
+   "analogy": "Máy ảo như nhà riêng: móng, điện nước riêng, kiên cố nhưng tốn đất. Container như căn hộ chung cư: chung móng và đường điện (kernel), mỗi căn khóa cửa riêng, xây nhanh và rẻ.",
+   "events": [
+    "Container cô lập tiến trình, mạng, mount như máy ảo, nhưng chung kernel.",
+    "Container không mới: LXC, LXD có từ lâu nhưng khó dùng; Docker là công cụ cấp cao giúp dùng dễ.",
+    "Docker trên Windows chạy container Linux thực ra là container Linux trong một máy ảo Linux trên Windows.",
+    "Container nhẹ (MB), khởi động vài giây; máy ảo nặng (GB), khởi động vài phút.",
+    "Đổi lại container cô lập kém hơn vì chia sẻ kernel.",
+    "Không phải chọn một trong hai: hệ thống lớn chạy hàng nghìn container trên các máy ảo làm Docker host."
+   ],
+   "table": {
+    "head": [
+     "",
+     "Máy ảo",
+     "Container"
+    ],
+    "rows": [
+     [
+      "Hệ điều hành",
+      "Mỗi máy một bộ đầy đủ",
+      "Dùng chung kernel host"
+     ],
+     [
+      "Kích thước",
+      "GB",
+      "MB"
+     ],
+     [
+      "Khởi động",
+      "Phút",
+      "Giây"
+     ],
+     [
+      "Cô lập",
+      "Hoàn toàn",
+      "Ít hơn"
+     ],
+     [
+      "Khác kernel",
+      "Được (Windows cạnh Linux)",
+      "Không"
+     ]
+    ]
+   },
+   "fixes": [
+    "Phụ đề nói Docker “dùng LXC”. Chỉ đúng với các bản đầu; từ Docker 0.9 (2014) Docker dùng libcontainer của riêng mình, nay là runc chạy dưới containerd."
+   ],
+   "mistakes": [
+    "Nhét vào một container cả SSH, cron và nhiều dịch vụ như một máy ảo thu nhỏ: mỗi container nên chạy một tiến trình chính."
+   ],
+   "terms": [
+    {
+     "term": "Kernel",
+     "def": "Lõi hệ điều hành, làm việc với phần cứng."
+    },
+    {
+     "term": "Hypervisor",
+     "def": "Phần mềm chạy máy ảo (ESX, Hyper-V)."
+    },
+    {
+     "term": "LXC",
+     "def": "Công nghệ container Linux có trước Docker."
+    }
+   ],
+   "senior": [
+    "Vì chia sẻ kernel, lỗ hổng kernel ảnh hưởng mọi container; nền tảng nhiều khách hàng dùng thêm gVisor, Kata Containers hoặc Firecracker.",
+    "Đừng chạy `--privileged` nếu không thật cần: nó gỡ phần lớn hàng rào cô lập."
+   ]
+  },
+  {
+   "chapter": "1",
+   "id": "image-container",
+   "title": "Image, container và Docker Hub",
+   "subtitle": "Bài 2: khuôn và sản phẩm",
+   "remember": "Image là khuôn chỉ đọc; container là một lần chạy của khuôn đó.",
+   "easy": "Image là gói mẫu chứa ứng dụng và mọi thứ nó cần, giống template máy ảo. Từ một image tạo được nhiều container; mỗi container là một bản chạy cô lập với tiến trình riêng. Docker Hub là kho image công khai: hệ điều hành, cơ sở dữ liệu, công cụ phổ biến đều có sẵn; không có thì tự build rồi đẩy lên.",
+   "analogy": "Image như khuôn bánh; container là từng chiếc bánh nướng ra. Một khuôn nướng bao nhiêu chiếc cũng được, ăn một chiếc không làm hỏng khuôn.",
+   "events": [
+    "Đã cài Docker thì dựng ứng dụng chỉ cần docker run tên-image: ansible, mongodb, redis, nodejs.",
+    "Cần nhiều bản web: chạy thêm container, đặt bộ cân bằng tải phía trước; bản nào hỏng thì xóa, chạy bản mới.",
+    "Trước đây dev viết hướng dẫn cài đặt cho ops; ops dựng theo, vướng lỗi lại quay sang hỏi dev.",
+    "Với Docker, dev và ops cùng viết Dockerfile; image build ra chạy giống nhau mọi nơi, ops chỉ việc chạy image. Một ví dụ của văn hóa DevOps."
+   ],
+   "fixes": [
+    "Phụ đề nhắc “Docker Store”; Docker Store đã gộp vào Docker Hub (hub.docker.com)."
+   ],
+   "mistakes": [
+    "Sửa trực tiếp trong container đang chạy rồi mong lần sau còn: container mới tạo từ image sẽ không có thay đổi đó."
+   ],
+   "terms": [
+    {
+     "term": "Image",
+     "def": "Gói mẫu chỉ đọc để tạo container."
+    },
+    {
+     "term": "Docker Hub",
+     "def": "Registry công khai mặc định của Docker."
+    },
+    {
+     "term": "Official image",
+     "def": "Image chính thức do Docker và nhà phát hành duy trì."
+    }
+   ],
+   "senior": [
+    "Ưu tiên Docker Official Images hoặc của nhà phát hành đã xác minh; image lạ có thể chứa mã độc đào tiền ảo.",
+    "Ghim theo digest (nginx@sha256:...) khi cần chắc tuyệt đối image không đổi."
+   ]
+  },
+  {
+   "chapter": "1",
+   "id": "cai-dat",
+   "title": "Cài Docker và chạy container đầu tiên",
+   "subtitle": "Bài 3–4: script cài nhanh, cá voi nói Hello",
+   "remember": "Cài xong: docker version, rồi docker run một image nhỏ để thử.",
+   "easy": "Trên Linux cài Docker Engine; trên Mac và Windows cài Docker Desktop hoặc dựng một máy ảo Linux. Cách nhanh trên Linux là script cài đặt của Docker. Kiểm tra bằng docker version và chạy thử một container.",
+   "analogy": "Như cài game xong thì chơi thử màn hướng dẫn để chắc mọi thứ chạy.",
+   "events": [
+    "Máy demo là một Ubuntu VM; xem phiên bản bằng cat /etc/lsb-release.",
+    "Gỡ bản Docker cũ nếu có.",
+    "Hai cách cài: qua apt (thêm kho, khóa GPG) hoặc script tiện lợi; bài chọn script.",
+    "docker version cho ra 19.03.1.",
+    "Chạy image docker/whalesay: con cá voi nói “Hello World”.",
+    "Không bắt buộc tự cài: khóa có lab với Docker host sẵn trên trình duyệt."
+   ],
+   "code": {
+    "caption": "Cài trên Ubuntu và chạy thử",
+    "lines": [
+     {
+      "cmd": "curl -fsSL https://get.docker.com -o get-docker.sh",
+      "note": "Tải script cài đặt của Docker."
+     },
+     {
+      "cmd": "sudo sh get-docker.sh",
+      "note": "Chạy script: tự thêm kho và cài Docker Engine."
+     },
+     {
+      "cmd": "sudo docker version",
+      "note": "In phiên bản client và server."
+     },
+     {
+      "cmd": "sudo docker run docker/whalesay cowsay Hello-World!",
+      "note": "Tải image cá voi và chạy, in lời chào."
+     },
+     {
+      "cmd": "sudo usermod -aG docker $USER",
+      "note": "Cho người dùng hiện tại dùng docker không cần sudo (đăng nhập lại để có hiệu lực)."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề chia bản Community và Enterprise. Docker Enterprise đã bán cho Mirantis năm 2019; nay Docker Engine miễn phí, Docker Desktop miễn phí cho cá nhân và doanh nghiệp nhỏ, doanh nghiệp lớn phải mua gói.",
+    "Các bản Ubuntu trong phụ đề (Disco, Cosmic, Bionic, “Sanyo” tức Xenial) và Docker 19.03 đã cũ; xem danh sách hỗ trợ hiện tại trên docs.docker.com."
+   ],
+   "mistakes": [
+    "Dùng script tiện lợi trên máy production: Docker khuyên dùng kho apt chính thức để kiểm soát phiên bản.",
+    "Thêm người dùng vào nhóm docker mà không biết rằng nhóm này tương đương quyền root trên máy."
+   ],
+   "terms": [
+    {
+     "term": "Docker Engine",
+     "def": "Phần lõi Docker trên Linux."
+    },
+    {
+     "term": "Docker Desktop",
+     "def": "Ứng dụng Docker cho Mac, Windows (kèm máy ảo Linux)."
+    },
+    {
+     "term": "Nhóm docker",
+     "def": "Nhóm người dùng được gọi Docker không cần sudo."
+    }
+   ],
+   "senior": [
+    "`docker info` cho biết storage driver, cgroup driver, số container: lệnh đầu tiên khi chẩn đoán một máy lạ.",
+    "Muốn chạy không cần root thật sự: Docker rootless mode hoặc Podman."
+   ]
+  },
+  {
+   "chapter": "2",
+   "id": "run-ps-rm",
+   "title": "run, ps, stop, rm",
+   "subtitle": "Bài 5–6: vòng đời cơ bản",
+   "remember": "run tạo và chạy; ps xem; stop dừng; rm xóa container đã dừng.",
+   "easy": "docker run tạo container từ image và chạy; chưa có image thì tự tải từ Docker Hub (chỉ lần đầu). docker ps liệt kê container đang chạy, thêm -a để thấy cả container đã dừng. docker stop dừng; docker rm xóa hẳn container đã dừng để giải phóng chỗ. Mọi lệnh nhận tên hoặc ID, và chỉ cần vài ký tự đầu của ID.",
+   "analogy": "Như thuê xe: run là nhận xe và chạy, ps là xem xe nào đang chạy, stop là đỗ lại, rm là trả xe.",
+   "events": [
+    "docker run nginx chạy nginx; lần sau dùng lại image đã tải.",
+    "docker ps: ID, image, lệnh, trạng thái, cổng và tên ngẫu nhiên như silly_sammet.",
+    "docker ps -a: cả container đã thoát (Exited).",
+    "docker stop theo tên hoặc ID, rồi docker rm để xóa.",
+    "docker rm 345 e0a 773: xóa nhiều container một lần, chỉ cần vài ký tự đầu của ID.",
+    "Container bị dừng bằng stop có mã thoát 137; thoát bình thường là 0."
+   ],
+   "code": {
+    "caption": "Một vòng đời",
+    "lines": [
+     {
+      "cmd": "docker run -d --name web nginx",
+      "note": "Chạy nền, đặt tên web để dễ gọi."
+     },
+     {
+      "cmd": "docker ps",
+      "note": "Thấy web đang Up."
+     },
+     {
+      "cmd": "docker stop web",
+      "note": "Dừng container."
+     },
+     {
+      "cmd": "docker ps -a",
+      "note": "web ở trạng thái Exited."
+     },
+     {
+      "cmd": "docker rm web",
+      "note": "Xóa hẳn."
+     },
+     {
+      "cmd": "docker container prune",
+      "note": "Xóa mọi container đã dừng (có hỏi xác nhận)."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề nói “rmi dùng để xóa container” rồi mới tự sửa: `docker rm` xóa container, `docker rmi` xóa image."
+   ],
+   "mistakes": [
+    "Để hàng trăm container Exited tích tụ chiếm đĩa; khi chạy thử thêm `--rm` để container tự xóa khi thoát."
+   ],
+   "terms": [
+    {
+     "term": "docker run",
+     "def": "Tạo và chạy container."
+    },
+    {
+     "term": "docker ps",
+     "def": "Liệt kê container."
+    },
+    {
+     "term": "docker stop",
+     "def": "Dừng container."
+    },
+    {
+     "term": "docker rm",
+     "def": "Xóa container."
+    },
+    {
+     "term": "Exit code",
+     "def": "Mã thoát của tiến trình chính."
+    }
+   ],
+   "senior": [
+    "Mã 137 = 128 + 9 (SIGKILL). docker stop gửi SIGTERM, đợi 10 giây rồi SIGKILL; sleep chạy làm PID 1 không xử lý SIGTERM nên bị giết. Ứng dụng thật nên bắt SIGTERM để tắt êm.",
+    "`docker run --init` thêm một tiến trình init nhỏ làm PID 1 để chuyển tín hiệu và dọn tiến trình zombie."
+   ]
+  },
+  {
+   "chapter": "2",
+   "id": "images-pull",
+   "title": "images, rmi, pull",
+   "subtitle": "Bài 5–6: quản lý image trên máy",
+   "remember": "Muốn xóa image, phải xóa hết container dùng nó trước.",
+   "easy": "docker images liệt kê image và dung lượng. docker rmi xóa image; nếu còn container (kể cả đã dừng) dùng image đó, Docker từ chối. docker pull chỉ tải image về mà không chạy. Tên ngắn như ubuntu là image chính thức; image của cá nhân có dạng tài-khoản/tên.",
+   "analogy": "Không thể vứt khuôn khi vẫn còn bánh đang nằm trong khuôn.",
+   "events": [
+    "docker images: nginx, redis, ubuntu, alpine kèm dung lượng.",
+    "busybox chỉ khoảng 1 MB, hợp để thử nhanh.",
+    "docker rmi centos thất bại vì còn container dùng; docker rm -f container trước rồi mới rmi.",
+    "docker pull ubuntu tải sẵn image để lần run sau khỏi chờ.",
+    "centos ngầm hiểu là library/centos; image cá nhân dạng mumshad/ansible-playbook."
+   ],
+   "code": {
+    "caption": "Dọn image",
+    "lines": [
+     {
+      "cmd": "docker images",
+      "note": "Liệt kê image."
+     },
+     {
+      "cmd": "docker pull ubuntu",
+      "note": "Tải sẵn ubuntu."
+     },
+     {
+      "cmd": "docker rm -f $(docker ps -aq --filter ancestor=centos)",
+      "note": "Xóa mọi container tạo từ centos (bổ sung ngoài khóa)."
+     },
+     {
+      "cmd": "docker rmi centos",
+      "note": "Giờ mới xóa được image."
+     },
+     {
+      "cmd": "docker image prune",
+      "note": "Xóa image lơ lửng (dangling) không còn tên."
+     }
+    ]
+   },
+   "mistakes": [
+    "Dùng `docker rmi -f` ép xóa image đang có container dùng: container vẫn còn, image chỉ bị gỡ nhãn, dễ rối."
+   ],
+   "terms": [
+    {
+     "term": "docker images",
+     "def": "Liệt kê image."
+    },
+    {
+     "term": "docker rmi",
+     "def": "Xóa image."
+    },
+    {
+     "term": "docker pull",
+     "def": "Chỉ tải image."
+    },
+    {
+     "term": "library",
+     "def": "Không gian tên của image chính thức."
+    },
+    {
+     "term": "Dangling image",
+     "def": "Image không còn tag."
+    }
+   ],
+   "senior": [
+    "`docker system df` xem image, container, volume, cache build chiếm bao nhiêu; `docker system prune -a` dọn mạnh tay trên máy CI.",
+    "Runner CI tự host hay đầy đĩa vì image: đặt lịch prune định kỳ."
+   ]
+  },
+  {
+   "chapter": "2",
+   "id": "vong-doi",
+   "title": "Container sống bao lâu, và docker exec",
+   "subtitle": "Bài 5–6: vì sao ubuntu thoát ngay",
+   "remember": "Container sống đúng bằng tiến trình chính của nó.",
+   "easy": "Container không phải máy ảo để bật lên rồi để đó. Nó chạy một tiến trình (web server, database, một tác vụ tính toán); tiến trình xong hay chết thì container thoát. docker run ubuntu thoát ngay vì ubuntu không chạy dịch vụ gì. Có thể truyền lệnh khi chạy (sleep 5), và dùng docker exec để chạy thêm lệnh trong container đang chạy.",
+   "analogy": "Như đèn cảm ứng hành lang: có người đi qua (tiến trình) thì sáng, người đi khỏi là tắt.",
+   "events": [
+    "docker run ubuntu: chạy rồi Exited ngay.",
+    "docker run ubuntu sleep 5: sống 5 giây rồi thoát.",
+    "docker run -it centos bash: vào thẳng shell; exit là container dừng.",
+    "Trong container, cat /etc/*release* cho thấy đang ở CentOS dù host là Ubuntu.",
+    "docker exec ID cat /etc/hosts: chạy lệnh trong container đang chạy."
+   ],
+   "code": {
+    "caption": "Giữ sống và chui vào",
+    "lines": [
+     {
+      "cmd": "docker run ubuntu",
+      "note": "Thoát ngay: không có tiến trình nào giữ."
+     },
+     {
+      "cmd": "docker run -d --name ngu ubuntu sleep 100",
+      "note": "Sống 100 giây ở chế độ nền."
+     },
+     {
+      "cmd": "docker exec ngu cat /etc/os-release",
+      "note": "Chạy một lệnh trong container đang chạy."
+     },
+     {
+      "cmd": "docker exec -it ngu bash",
+      "note": "Mở shell tương tác; exit chỉ thoát shell, container vẫn chạy."
+     }
+    ]
+   },
+   "mistakes": [
+    "Dùng sleep infinity hay tail -f /dev/null để giữ container “sống” cho có: hãy chạy đúng tiến trình ứng dụng."
+   ],
+   "terms": [
+    {
+     "term": "Main process, PID 1",
+     "def": "Tiến trình chính quyết định container sống hay chết."
+    },
+    {
+     "term": "docker exec",
+     "def": "Chạy lệnh trong container đang chạy."
+    },
+    {
+     "term": "Base image",
+     "def": "Image nền như ubuntu, để image khác xây lên."
+    }
+   ],
+   "senior": [
+    "Image tối giản (distroless) không có shell; debug bằng `docker debug` hoặc chạy container công cụ chung namespace: docker run -it --pid container:ten --network container:ten nicolaka/netshoot.",
+    "Trong Kubernetes, ý tương tự là kubectl exec và kubectl debug."
+   ],
+   "tryIt": true
+  },
+  {
+   "chapter": "2",
+   "id": "tag",
+   "title": "Tag: chọn phiên bản image",
+   "subtitle": "Bài 7–8: redis:4.0, ubuntu:17.10",
+   "remember": "Không ghi tag thì Docker hiểu là :latest.",
+   "easy": "Tag là nhãn phiên bản sau dấu hai chấm: redis:4.0. Không ghi tag thì là latest, do tác giả image quyết định trỏ tới bản nào. Danh sách tag xem trên trang image ở Docker Hub; một phiên bản có thể có nhiều tag (5.0.5, 5.0, 5, latest).",
+   "analogy": "Tag như số tái bản của cuốn sách: “tái bản lần 4” chỉ đúng một bản; “bản mới nhất” thì mỗi năm một khác.",
+   "events": [
+    "docker run redis chạy bản latest (lúc quay là 5.0.5); docker run redis:4.0 chạy bản 4.0.",
+    "docker run ubuntu cat /etc/lsb-release cho 16.04, bản latest khi đó.",
+    "ubuntu:17.10, artful, artful-20180123 là các tag cùng trỏ một phiên bản.",
+    "Tag còn dùng để đánh số phiên bản cho image tự build."
+   ],
+   "code": {
+    "caption": "Chạy đúng phiên bản",
+    "lines": [
+     {
+      "cmd": "docker run redis:4.0",
+      "note": "Chạy Redis 4.0."
+     },
+     {
+      "cmd": "docker run ubuntu:17.10 cat /etc/lsb-release",
+      "note": "In phiên bản Ubuntu 17.10."
+     },
+     {
+      "cmd": "docker image tag myapp:latest myapp:1.2.0",
+      "note": "Gắn thêm tag 1.2.0 cho cùng một image."
+     }
+    ]
+   },
+   "mistakes": [
+    "Dùng :latest trong production: hôm nay và tuần sau có thể là hai phiên bản khác nhau, khó tái hiện lỗi."
+   ],
+   "terms": [
+    {
+     "term": "Tag",
+     "def": "Nhãn phiên bản sau dấu hai chấm."
+    },
+    {
+     "term": "latest",
+     "def": "Tag mặc định khi không ghi tag."
+    },
+    {
+     "term": "Digest",
+     "def": "Mã sha256 cố định của một image."
+    }
+   ],
+   "senior": [
+    "Ở CI hay tag theo commit SHA (app:3f2a1c9) để truy vết, cộng tag semver cho bản phát hành.",
+    "Tag có thể bị ghi đè; digest thì không bao giờ đổi."
+   ]
+  },
+  {
+   "chapter": "2",
+   "id": "it",
+   "title": "-i và -t: chạy tương tác",
+   "subtitle": "Bài 7: ứng dụng hỏi tên",
+   "remember": "-i để gửi được bàn phím vào; -t để có terminal; thường đi đôi -it.",
+   "easy": "Mặc định container không đọc bàn phím (standard input). Ứng dụng hỏi tên sẽ không chờ bạn gõ. -i nối bàn phím của bạn vào container; -t tạo một terminal giả để dòng hỏi hiện ra đúng. Dùng cả hai cho shell và chương trình hỏi đáp.",
+   "analogy": "-i là mở micro cho bạn nói; -t là bật màn hình để bạn thấy câu hỏi. Thiếu một trong hai thì cuộc nói chuyện rất kỳ cục.",
+   "events": [
+    "Ứng dụng hỏi tên rồi in lời chào; chạy trong container thì không chờ nhập.",
+    "Thêm -i: nhập được tên nhưng không thấy dòng hỏi.",
+    "Thêm -t: thấy dòng hỏi, như chạy trên máy thường."
+   ],
+   "table": {
+    "head": [
+     "Cờ",
+     "Tác dụng",
+     "Thiếu thì sao"
+    ],
+    "rows": [
+     [
+      "-i",
+      "Giữ standard input mở",
+      "Gõ phím không vào ứng dụng"
+     ],
+     [
+      "-t",
+      "Cấp terminal giả",
+      "Không thấy dòng hỏi, màu, phím mũi tên"
+     ],
+     [
+      "-it",
+      "Cả hai",
+      "Dùng cho bash, sh, chương trình hỏi đáp"
+     ]
+    ]
+   },
+   "code": {
+    "caption": "Vào shell",
+    "lines": [
+     {
+      "cmd": "docker run -it ubuntu bash",
+      "note": "Mở bash trong ubuntu; exit là container dừng."
+     },
+     {
+      "cmd": "docker run -it --rm python:3.12 python",
+      "note": "Mở trình thông dịch Python, container tự xóa khi thoát."
+     }
+    ]
+   },
+   "mistakes": [
+    "Dùng -it trong job CI không có terminal: lỗi “the input device is not a TTY”; bỏ -t."
+   ],
+   "terms": [
+    {
+     "term": "stdin",
+     "def": "Đầu vào chuẩn, thường là bàn phím."
+    },
+    {
+     "term": "TTY, pseudo-terminal",
+     "def": "Terminal giả cấp cho container."
+    },
+    {
+     "term": "-it",
+     "def": "Tương tác và có terminal."
+    }
+   ],
+   "senior": [
+    "Thoát khỏi container đang gắn mà không dừng nó: Ctrl+P rồi Ctrl+Q (khi chạy với -it)."
+   ],
+   "tryIt": true
+  },
+  {
+   "chapter": "2",
+   "id": "detach-logs",
+   "title": "Chạy nền, attach, logs và inspect",
+   "subtitle": "Bài 5, 7, 8: -d, attach, logs, inspect",
+   "remember": "-d chạy nền; logs xem đầu ra; inspect xem mọi chi tiết dạng JSON.",
+   "easy": "Mặc định docker run chạy ở chế độ gắn (attached): bạn thấy đầu ra và không làm được gì khác cho tới khi container dừng. -d chạy nền (detached) và trả lại dấu nhắc ngay. docker attach gắn lại vào. docker logs xem những gì container đã in ra. docker inspect trả về toàn bộ thông tin: trạng thái, mount, cấu hình, địa chỉ IP.",
+   "analogy": "Attached như ngồi trong phòng máy nhìn máy chạy; detached như để máy chạy rồi về nhà; logs là sổ nhật ký máy; inspect là hồ sơ kỹ thuật.",
+   "events": [
+    "kodekloud/simple-webapp chạy ở chế độ gắn: chỉ nhìn được đầu ra, Ctrl+C để dừng.",
+    "Thêm -d: về dấu nhắc ngay, container chạy nền.",
+    "docker attach 043d: gắn lại, chỉ cần vài ký tự ID.",
+    "Image timer in giờ mỗi giây: chạy nền rồi attach để xem.",
+    "docker logs: xem đầu ra của container chạy nền.",
+    "docker inspect: tìm IP 172.17.0.2 trong mục mạng."
+   ],
+   "code": {
+    "caption": "Theo dõi container chạy nền",
+    "lines": [
+     {
+      "cmd": "docker run -d --name app kodekloud/simple-webapp",
+      "note": "Chạy nền."
+     },
+     {
+      "cmd": "docker logs -f --tail 50 app",
+      "note": "Xem 50 dòng cuối và theo dõi tiếp (Ctrl+C chỉ dừng xem log)."
+     },
+     {
+      "cmd": "docker inspect app",
+      "note": "JSON đầy đủ: State, Mounts, Config, NetworkSettings."
+     },
+     {
+      "cmd": "docker inspect -f '{{.NetworkSettings.IPAddress}}' app",
+      "note": "Lấy riêng địa chỉ IP (bổ sung ngoài khóa)."
+     }
+    ]
+   },
+   "mistakes": [
+    "Ctrl+C khi đang docker attach: dừng luôn container. Muốn xem đầu ra an toàn thì dùng docker logs -f."
+   ],
+   "terms": [
+    {
+     "term": "Attached mode",
+     "def": "Chạy gắn với terminal."
+    },
+    {
+     "term": "Detached mode (-d)",
+     "def": "Chạy nền."
+    },
+    {
+     "term": "docker attach",
+     "def": "Gắn lại vào container chạy nền."
+    },
+    {
+     "term": "docker logs",
+     "def": "Xem đầu ra của container."
+    },
+    {
+     "term": "docker inspect",
+     "def": "Xem chi tiết dạng JSON."
+    }
+   ],
+   "senior": [
+    "Log mặc định ghi bằng driver json-file, không giới hạn dung lượng; đặt max-size, max-file trong /etc/docker/daemon.json kẻo đầy đĩa.",
+    "Production ghi log ra stdout rồi gom bằng Fluent Bit, Loki hoặc dịch vụ cloud."
+   ],
+   "tryIt": true
+  },
+  {
+   "chapter": "2",
+   "id": "port",
+   "title": "Mở cổng với -p",
+   "subtitle": "Bài 7–8: web app cổng 5000, Jenkins cổng 8080",
+   "remember": "-p CỔNG_HOST:CỔNG_CONTAINER; trái là ngoài, phải là trong.",
+   "easy": "Ứng dụng trong container nghe cổng của riêng nó, ở IP nội bộ (172.17.x.x) chỉ truy cập được từ chính Docker host. Muốn người bên ngoài vào, ánh xạ một cổng trống của host vào cổng container bằng -p. Mỗi cổng host chỉ dùng được một lần; chạy nhiều bản thì dùng nhiều cổng host khác nhau.",
+   "analogy": "Docker host như tòa nhà có lễ tân; container là phòng bên trong. -p 80:5000 là dặn lễ tân: khách hỏi cửa 80 thì dẫn tới phòng 5000.",
+   "events": [
+    "Web app nghe cổng 5000; IP container 172.17.0.2 chỉ vào được từ trong host.",
+    "Host có IP 192.168.1.5; docker run -p 80:5000 cho người dùng vào http://192.168.1.5:80.",
+    "Hai MySQL: một ra cổng 3306, một ra cổng 8306 của host, bên trong đều là 3306.",
+    "Demo Jenkins: vào bằng 172.17.0.2:8080 từ trong host; muốn vào từ ngoài phải dừng rồi chạy lại với -p 8080:8080."
+   ],
+   "code": {
+    "caption": "Ánh xạ cổng",
+    "lines": [
+     {
+      "cmd": "docker run -d -p 80:5000 kodekloud/webapp",
+      "note": "Cổng 80 của host vào cổng 5000 của container."
+     },
+     {
+      "cmd": "docker run -d -p 3306:3306 -e MYSQL_ROOT_PASSWORD=pw mysql",
+      "note": "MySQL thứ nhất ra cổng 3306."
+     },
+     {
+      "cmd": "docker run -d -p 8306:3306 -e MYSQL_ROOT_PASSWORD=pw mysql",
+      "note": "MySQL thứ hai ra cổng 8306, bên trong vẫn 3306."
+     },
+     {
+      "cmd": "docker port <container>",
+      "note": "Xem ánh xạ cổng của một container."
+     }
+    ]
+   },
+   "fixes": [
+    "Không thêm được ánh xạ cổng cho container đang chạy; phải xóa và chạy lại (đúng như demo Jenkins)."
+   ],
+   "mistakes": [
+    "Đảo thứ tự: viết -p 5000:80 khi ý muốn là host 80 vào container 5000.",
+    "Mở cổng database ra mọi địa chỉ: -p 3306:3306 nghe trên 0.0.0.0; chỉ cho máy mình thì dùng -p 127.0.0.1:3306:3306."
+   ],
+   "terms": [
+    {
+     "term": "Port mapping, publish",
+     "def": "Ánh xạ cổng host vào cổng container."
+    },
+    {
+     "term": "Internal IP",
+     "def": "IP 172.17.x.x chỉ dùng trong host."
+    }
+   ],
+   "senior": [
+    "Cổng do Docker mở đi qua luật iptables riêng và có thể lọt qua ufw: tưởng tường lửa chặn mà cổng vẫn ra Internet.",
+    "-P (viết hoa) tự ánh xạ mọi cổng EXPOSE sang cổng ngẫu nhiên của host."
+   ],
+   "tryIt": true
+  },
+  {
+   "chapter": "2",
+   "id": "volume",
+   "title": "Giữ dữ liệu với -v",
+   "subtitle": "Bài 7–8: MySQL và Jenkins mất dữ liệu",
+   "remember": "Xóa container là mất dữ liệu bên trong, trừ phần nằm trên volume.",
+   "easy": "Mỗi container có hệ thống file riêng. Xóa container MySQL là xóa luôn dữ liệu trong /var/lib/mysql. Muốn giữ, gắn một thư mục của host (hoặc một volume) vào thư mục dữ liệu trong container bằng -v ngoài:trong. Container mới gắn cùng thư mục sẽ thấy lại dữ liệu cũ.",
+   "analogy": "Container như phòng khách sạn: trả phòng là dọn sạch. Volume như két gửi đồ ở quầy lễ tân: đổi phòng bao nhiêu lần đồ vẫn còn.",
+   "events": [
+    "MySQL lưu dữ liệu ở /var/lib/mysql trong container; xóa container là mất.",
+    "-v /opt/datadir:/var/lib/mysql: dữ liệu nằm ở /opt/datadir trên host.",
+    "Demo Jenkins: cấu hình xong, tạo job, rồi chạy container mới thì quay về màn hình cài đặt ban đầu.",
+    "Chạy lại với -v /root/my-jenkins-data:/var/jenkins_home và -u root: lần sau đăng nhập thấy đủ job cũ."
+   ],
+   "code": {
+    "caption": "Jenkins giữ được cấu hình",
+    "lines": [
+     {
+      "cmd": "mkdir -p ~/my-jenkins-data",
+      "note": "Tạo thư mục trên host."
+     },
+     {
+      "cmd": "docker run -d --name jenkins -p 8080:8080 -u root -v ~/my-jenkins-data:/var/jenkins_home jenkins/jenkins:lts",
+      "note": "Gắn thư mục vào nơi Jenkins lưu dữ liệu."
+     },
+     {
+      "cmd": "docker rm -f jenkins",
+      "note": "Xóa container; dữ liệu vẫn nằm trên host."
+     },
+     {
+      "cmd": "docker run -d --name jenkins -p 8080:8080 -u root -v ~/my-jenkins-data:/var/jenkins_home jenkins/jenkins:lts",
+      "note": "Container mới đọc lại cấu hình cũ."
+     }
+    ]
+   },
+   "fixes": [
+    "Image `jenkins` trong demo đã bị khai tử; dùng `jenkins/jenkins:lts`.",
+    "`-u root` chỉ để vượt lỗi quyền cho nhanh; cách sạch hơn là đổi chủ thư mục cho UID 1000 mà Jenkins dùng."
+   ],
+   "mistakes": [
+    "Gắn nhầm đường dẫn trong container: dữ liệu vẫn ghi vào lớp container và mất khi xóa."
+   ],
+   "terms": [
+    {
+     "term": "Volume",
+     "def": "Vùng lưu trữ nằm ngoài vòng đời container."
+    },
+    {
+     "term": "-v",
+     "def": "Gắn thư mục hoặc volume vào container."
+    },
+    {
+     "term": "Persist",
+     "def": "Giữ dữ liệu bền vững."
+    }
+   ],
+   "senior": [
+    "Chủ đề 22 giải thích kỹ: volume mount khác bind mount, cú pháp --mount.",
+    "Volume không phải bản sao lưu: vẫn cần backup định kỳ, ví dụ docker run --rm -v data:/data -v $PWD:/b alpine tar czf /b/data.tgz /data."
+   ],
+   "tryIt": true
+  },
+  {
+   "chapter": "3",
+   "id": "dockerfile",
+   "title": "Viết Dockerfile",
+   "subtitle": "Bài 9–10: đóng gói ứng dụng Flask",
+   "remember": "Làm tay một lần, ghi lại từng bước, rồi chép thành Dockerfile.",
+   "easy": "Dockerfile là file văn bản gồm các chỉ dẫn (viết hoa) và tham số. FROM chọn image nền (bắt buộc ở đầu); RUN chạy lệnh khi build; COPY chép file từ máy vào image; ENTRYPOINT là lệnh chạy khi container khởi động. Cách viết: thử dựng ứng dụng bằng tay trong một container trống, ghi lại các lệnh, rồi chuyển thành Dockerfile.",
+   "analogy": "Dockerfile như công thức nấu ăn: lấy nồi (FROM), nấu nước dùng (RUN), cho nguyên liệu (COPY), dọn ra bàn (ENTRYPOINT). Ai làm theo cũng ra cùng một món.",
+   "events": [
+    "Ứng dụng: Flask một file app.py, trả lời “Welcome” và đường dẫn /how are you.",
+    "Làm tay trong docker run -it ubuntu bash: apt-get update, cài python và python-pip, pip install flask, chép app.py vào /opt, chạy flask.",
+    "Dùng lệnh history để chép lại các bước đã làm.",
+    "Viết Dockerfile trong thư mục my-simple-webapp, cạnh file app.py.",
+    "apt-get install -y để không dừng lại chờ hỏi."
+   ],
+   "code": {
+    "caption": "Dockerfile cho app Flask (cập nhật Python 3)",
+    "lines": [
+     {
+      "cmd": "FROM ubuntu:22.04",
+      "note": "Image nền."
+     },
+     {
+      "cmd": "RUN apt-get update && apt-get install -y python3 python3-pip",
+      "note": "Cập nhật chỉ mục và cài Python trong cùng một lớp."
+     },
+     {
+      "cmd": "RUN pip3 install flask",
+      "note": "Cài Flask."
+     },
+     {
+      "cmd": "COPY app.py /opt/app.py",
+      "note": "Chép mã nguồn vào image."
+     },
+     {
+      "cmd": "ENTRYPOINT FLASK_APP=/opt/app.py flask run --host=0.0.0.0",
+      "note": "Lệnh chạy khi container khởi động; --host=0.0.0.0 để nhận kết nối từ ngoài container."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề đọc đích COPY là “/pt/source_code”; ý là `/opt/source-code`.",
+    "Bài dùng Python 2.7 và python-pip, đã ngừng hỗ trợ. Ubuntu mới dùng python3, python3-pip; từ Ubuntu 23.04 còn chặn pip cài vào hệ thống (PEP 668), nên dùng image python:3.12-slim hoặc venv."
+   ],
+   "mistakes": [
+    "Tách apt-get update và apt-get install thành hai RUN: lớp update bị cache cũ, lần build sau cài nhầm gói lỗi thời.",
+    "Thiếu --host=0.0.0.0: Flask chỉ nghe 127.0.0.1 bên trong container, -p cũng không vào được."
+   ],
+   "terms": [
+    {
+     "term": "Dockerfile",
+     "def": "File công thức để build image."
+    },
+    {
+     "term": "FROM",
+     "def": "Chọn image nền."
+    },
+    {
+     "term": "RUN",
+     "def": "Chạy lệnh khi build."
+    },
+    {
+     "term": "COPY",
+     "def": "Chép file vào image."
+    },
+    {
+     "term": "ENTRYPOINT",
+     "def": "Lệnh chạy khi container khởi động."
+    }
+   ],
+   "senior": [
+    "Image nền gọn hơn: python:3.12-slim thay cho ubuntu rồi cài Python.",
+    "Thêm USER để không chạy ứng dụng bằng root; thêm .dockerignore để không chép .git, node_modules vào ngữ cảnh build."
+   ]
+  },
+  {
+   "chapter": "3",
+   "id": "build-push",
+   "title": "Build và đẩy image lên Docker Hub",
+   "subtitle": "Bài 9–10: docker build, login, push",
+   "remember": "Muốn push, tên image phải có tài khoản: tài-khoản/tên-image.",
+   "easy": "docker build đọc Dockerfile trong thư mục chỉ định (dấu chấm là thư mục hiện tại) và tạo image; -t đặt tên. Muốn chia sẻ thì đăng nhập Docker Hub rồi docker push. Tên không có tài khoản bị hiểu là kho chính thức library, nơi bạn không có quyền đẩy.",
+   "analogy": "Build là in sách; tag là in tên tác giả lên bìa; push là gửi sách tới thư viện. Thư viện chỉ nhận sách vào kệ mang tên bạn.",
+   "events": [
+    "docker build . không có -t: image không tên.",
+    "docker build . -t my-simple-webapp: build lại rất nhanh nhờ cache.",
+    "docker push my-simple-webapp báo “requested access to the resource is denied” vì đẩy vào library.",
+    "Build lại với tên mmumshad/my-simple-webapp, docker login rồi push thành công.",
+    "Image hiện trên Docker Hub, ai cũng docker run được; muốn riêng tư thì đặt repo private."
+   ],
+   "code": {
+    "caption": "Từ mã nguồn tới Docker Hub",
+    "lines": [
+     {
+      "cmd": "docker build -t my-simple-webapp .",
+      "note": "Build và đặt tên."
+     },
+     {
+      "cmd": "docker run -d -p 5000:5000 my-simple-webapp",
+      "note": "Chạy thử, mở cổng 5000."
+     },
+     {
+      "cmd": "docker tag my-simple-webapp mmumshad/my-simple-webapp",
+      "note": "Gắn tên có tài khoản."
+     },
+     {
+      "cmd": "docker login",
+      "note": "Đăng nhập Docker Hub."
+     },
+     {
+      "cmd": "docker push mmumshad/my-simple-webapp",
+      "note": "Đẩy lên."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề nói tài khoản miễn phí chỉ có một repo private. Giới hạn của Docker Hub thay đổi theo thời gian; xem trang giá hiện tại."
+   ],
+   "mistakes": [
+    "Để mật khẩu, token, file .env lọt vào image rồi push công khai: ai pull về cũng đọc được qua docker history hoặc giải nén lớp."
+   ],
+   "terms": [
+    {
+     "term": "docker build",
+     "def": "Tạo image từ Dockerfile."
+    },
+    {
+     "term": "Build context",
+     "def": "Thư mục gửi cho Docker khi build."
+    },
+    {
+     "term": "docker push",
+     "def": "Đẩy image lên registry."
+    },
+    {
+     "term": "docker login",
+     "def": "Đăng nhập registry."
+    }
+   ],
+   "senior": [
+    "Trong CI, đăng nhập bằng access token: echo $TOKEN | docker login -u user --password-stdin.",
+    "`docker buildx build --platform linux/amd64,linux/arm64 --push` build một lần cho cả máy x86 và ARM."
+   ]
+  },
+  {
+   "chapter": "3",
+   "id": "layer",
+   "title": "Lớp image và bộ nhớ đệm build",
+   "subtitle": "Bài 9, 17: mỗi dòng một lớp",
+   "remember": "Đổi một dòng thì dòng đó và mọi dòng phía dưới build lại; phía trên dùng cache.",
+   "easy": "Mỗi chỉ dẫn trong Dockerfile tạo một lớp chỉ chứa phần thay đổi so với lớp trước. Docker cache mọi lớp. Build lại mà một bước đổi (hoặc lỗi rồi sửa), Docker dùng lại các bước phía trên và chỉ build từ bước đó trở xuống. Nhiều image chung lớp nền thì lớp đó chỉ lưu một lần trên đĩa.",
+   "analogy": "Như xếp bánh nhiều tầng: sửa tầng ba thì phải làm lại tầng ba và mọi tầng trên nó, hai tầng dưới giữ nguyên.",
+   "events": [
+    "Lớp ubuntu khoảng 120 MB, lớp gói apt khoảng 300 MB, các lớp còn lại nhỏ; xem bằng docker history.",
+    "Bước 3 lỗi: sửa rồi build lại, bước 1–2 lấy từ cache.",
+    "Ứng dụng thứ hai cùng nền Ubuntu, Python, Flask: Docker dùng lại ba lớp đầu, chỉ build lớp mã nguồn và ENTRYPOINT.",
+    "Sửa app.py: chỉ lớp COPY và các lớp sau nó build lại."
+   ],
+   "code": {
+    "caption": "Xem lớp",
+    "lines": [
+     {
+      "cmd": "docker history my-simple-webapp",
+      "note": "Từng lớp, lệnh tạo ra nó và dung lượng."
+     },
+     {
+      "cmd": "docker build -t my-simple-webapp .",
+      "note": "Build lại: các bước không đổi hiện CACHED."
+     },
+     {
+      "cmd": "docker build --no-cache -t my-simple-webapp .",
+      "note": "Bỏ qua cache, build lại toàn bộ."
+     }
+    ]
+   },
+   "mistakes": [
+    "Đặt COPY . . trước bước cài thư viện: sửa một dòng code là cài lại toàn bộ thư viện."
+   ],
+   "terms": [
+    {
+     "term": "Layer",
+     "def": "Lớp thay đổi do một chỉ dẫn tạo ra."
+    },
+    {
+     "term": "Build cache",
+     "def": "Bộ nhớ đệm các lớp đã build."
+    },
+    {
+     "term": "docker history",
+     "def": "Xem các lớp của image."
+    }
+   ],
+   "senior": [
+    "Quy tắc: thứ ít đổi để trên, thứ hay đổi để dưới. Với Node: COPY package*.json, npm ci, rồi mới COPY phần còn lại.",
+    "Multi-stage build: stage đầu có công cụ build, stage cuối chỉ chép kết quả; image Go có thể chỉ còn vài MB.",
+    "Trong GitHub Actions, giữ cache lớp giữa các lần chạy bằng docker/build-push-action với cache-from và cache-to type=gha."
+   ],
+   "lab": "layers"
+  },
+  {
+   "chapter": "3",
+   "id": "env",
+   "title": "Biến môi trường với -e",
+   "subtitle": "Bài 11: đổi màu nền không sửa code",
+   "remember": "Đưa cấu hình ra biến môi trường; cùng một image, chạy với -e khác nhau.",
+   "easy": "Đừng viết cứng cấu hình (màu nền, địa chỉ database) vào code. Đọc từ biến môi trường, rồi khi chạy container truyền bằng -e TÊN=giá-trị. Chạy nhiều container với giá trị khác nhau từ cùng một image. Xem biến của container đang chạy bằng docker inspect, mục Config.Env.",
+   "analogy": "Image như chiếc áo đồng phục may sẵn; biến môi trường như bảng tên cài ngực: cùng áo, đổi bảng tên là thành người khác.",
+   "events": [
+    "app.py có dòng color = \"red\"; đổi sang đọc os.environ.get(\"APP_COLOR\").",
+    "Ngoài Docker: export APP_COLOR=blue rồi chạy python app.py.",
+    "Trong Docker: docker run -e APP_COLOR=blue simple-webapp-color.",
+    "Nhiều màu: chạy nhiều lần với giá trị khác nhau.",
+    "docker inspect: mục Config liệt kê các biến."
+   ],
+   "code": {
+    "caption": "Một image, ba màu",
+    "lines": [
+     {
+      "cmd": "docker run -d -p 8081:8080 -e APP_COLOR=blue kodekloud/simple-webapp",
+      "note": "Bản xanh dương ở cổng 8081."
+     },
+     {
+      "cmd": "docker run -d -p 8082:8080 -e APP_COLOR=green kodekloud/simple-webapp",
+      "note": "Bản xanh lá ở cổng 8082."
+     },
+     {
+      "cmd": "docker run -d -p 8083:8080 --env-file ./pink.env kodekloud/simple-webapp",
+      "note": "Đọc biến từ file (bổ sung ngoài khóa)."
+     },
+     {
+      "cmd": "docker inspect -f '{{.Config.Env}}' <container>",
+      "note": "Xem các biến đã đặt."
+     }
+    ]
+   },
+   "mistakes": [
+    "Truyền mật khẩu bằng -e rồi tưởng là bí mật: docker inspect và lịch sử shell đều thấy."
+   ],
+   "terms": [
+    {
+     "term": "Environment variable",
+     "def": "Biến môi trường."
+    },
+    {
+     "term": "-e",
+     "def": "Đặt biến môi trường khi chạy."
+    },
+    {
+     "term": "--env-file",
+     "def": "Đọc nhiều biến từ file."
+    }
+   ],
+   "senior": [
+    "Đây chính là nguyên tắc III (Config) của 12-Factor App.",
+    "Bí mật thật nên dùng Docker secrets, Kubernetes Secret hoặc vault; Compose có mục secrets đọc từ file."
+   ],
+   "tryIt": true
+  },
+  {
+   "chapter": "4",
+   "id": "yaml",
+   "title": "YAML trong 10 phút",
+   "subtitle": "Bài 26: nền tảng cho Compose và Kubernetes",
+   "remember": "Khóa: giá trị; gạch đầu dòng là phần tử danh sách; thụt lề bằng dấu cách quyết định cấu trúc.",
+   "easy": "YAML là cách viết dữ liệu dễ đọc, giống JSON nhưng ít ngoặc. Có ba dạng: cặp khóa giá trị (Fruit: Apple), danh sách (mỗi dòng bắt đầu bằng gạch ngang) và từ điển (nhóm thuộc tính thụt lề cùng mức dưới một khóa). Lồng nhau tùy ý: danh sách các từ điển là dạng gặp nhiều nhất.",
+   "analogy": "Thụt lề trong YAML như mục lục sách: mục con lùi vào trong. Lùi sai một nấc là “Mỡ” thành mục con của “Calo”, vô nghĩa.",
+   "events": [
+    "So sánh cùng dữ liệu danh sách server viết bằng XML, JSON và YAML.",
+    "Sau dấu hai chấm phải có một dấu cách.",
+    "Banana: calories, fat, carbs thụt lề bằng nhau; lùi fat, carbs vào dưới calories sẽ lỗi “mapping values are not allowed here”.",
+    "Một chiếc xe là một từ điển (color, model, transmission, price); model có thể là từ điển con (name, year).",
+    "Nhiều chiếc xe là một danh sách các từ điển.",
+    "Từ điển không có thứ tự; danh sách có thứ tự; dòng bắt đầu bằng # là chú thích."
+   ],
+   "code": {
+    "caption": "Danh sách các từ điển",
+    "lines": [
+     {
+      "cmd": "# Danh sách xe",
+      "note": "Chú thích, bị bỏ qua."
+     },
+     {
+      "cmd": "cars:",
+      "note": "Khóa cars, giá trị là một danh sách."
+     },
+     {
+      "cmd": "  - color: blue",
+      "note": "Gạch ngang: phần tử thứ nhất, là một từ điển."
+     },
+     {
+      "cmd": "    model:",
+      "note": "model là từ điển lồng bên trong."
+     },
+     {
+      "cmd": "      name: Corvette",
+      "note": "name thuộc model (thụt sâu hơn)."
+     },
+     {
+      "cmd": "      year: 1995",
+      "note": "year cũng thuộc model."
+     },
+     {
+      "cmd": "    price: 20000",
+      "note": "price thụt ngang color: thuộc chiếc xe, không thuộc model."
+     },
+     {
+      "cmd": "  - color: grey",
+      "note": "Phần tử thứ hai của danh sách."
+     },
+     {
+      "cmd": "    price: 22000",
+      "note": "Thuộc tính của chiếc xe thứ hai."
+     }
+    ]
+   },
+   "mistakes": [
+    "Thụt lề bằng phím Tab: YAML không chấp nhận tab.",
+    "Giá trị như no, on, 08 bị hiểu thành boolean hay số; đặt trong ngoặc kép cho chắc: \"no\"."
+   ],
+   "terms": [
+    {
+     "term": "YAML",
+     "def": "Định dạng dữ liệu dựa trên thụt lề."
+    },
+    {
+     "term": "Key-value",
+     "def": "Cặp khóa và giá trị."
+    },
+    {
+     "term": "List, array",
+     "def": "Danh sách có thứ tự."
+    },
+    {
+     "term": "Dictionary, map",
+     "def": "Nhóm thuộc tính không thứ tự."
+    }
+   ],
+   "senior": [
+    "Kiểm tra cú pháp: yamllint, hoặc docker compose config để Compose in lại file đã chuẩn hóa.",
+    "YAML là siêu tập của JSON: một file JSON hợp lệ cũng là YAML hợp lệ."
+   ]
+  },
+  {
+   "chapter": "4",
+   "id": "voting-app",
+   "title": "Ứng dụng bỏ phiếu với docker run và --link",
+   "subtitle": "Bài 12–13: 5 container nói chuyện với nhau",
+   "remember": "Container cần tìm nhau bằng tên; --link là cách cũ, mạng tự tạo là cách mới.",
+   "easy": "Ứng dụng mẫu example-voting-app của Docker: trang bỏ phiếu (Python) ghi phiếu vào Redis; worker (.NET) lấy phiếu ra cập nhật PostgreSQL; trang kết quả (Node.js) đọc PostgreSQL. Chạy từng container bằng docker run, đặt tên redis và db. Ban đầu không chạy được vì các app tìm máy tên redis, db mà không phân giải được. --link thêm dòng vào /etc/hosts của container để giải quyết.",
+   "analogy": "Năm nhân viên ở năm phòng, ai cũng có điện thoại nhưng không có danh bạ. --link là chép tay số điện thoại vào sổ từng người; mạng tự tạo có DNS là tổng đài tra tên tự động.",
+   "events": [
+    "Luồng: vote (Python) → Redis → worker (.NET) → PostgreSQL → result (Node.js).",
+    "Build ba image tự viết: voting-app, worker-app, result-app; Redis và PostgreSQL lấy sẵn từ Docker Hub.",
+    "Chạy vote trước: bấm bỏ phiếu báo Internal Server Error vì chưa có Redis.",
+    "Chạy redis (đặt tên redis), chạy lại vote với --link redis:redis: bỏ phiếu thành công.",
+    "Chạy postgres:9.4 tên db, worker với hai link, result với -p 5001:80 và link db.",
+    "Chạy lại cùng tên báo lỗi trùng: phải docker rm container cũ trước."
+   ],
+   "code": {
+    "caption": "Dựng bằng tay (cách cũ, để hiểu)",
+    "lines": [
+     {
+      "cmd": "docker run -d --name redis redis",
+      "note": "Redis giữ phiếu tạm."
+     },
+     {
+      "cmd": "docker run -d --name db -e POSTGRES_PASSWORD=postgres postgres:15",
+      "note": "PostgreSQL lưu kết quả; bản mới bắt buộc có mật khẩu."
+     },
+     {
+      "cmd": "docker run -d --name vote -p 5000:80 --link redis:redis voting-app",
+      "note": "Trang bỏ phiếu ở cổng 5000, tìm được máy tên redis."
+     },
+     {
+      "cmd": "docker run -d --name result -p 5001:80 --link db:db result-app",
+      "note": "Trang kết quả ở cổng 5001, tìm được db."
+     },
+     {
+      "cmd": "docker run -d --name worker --link db:db --link redis:redis worker-app",
+      "note": "Worker cần cả hai."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề nói worker ở “thư mục main Java worker, worker.java” rồi lại gọi là ứng dụng .NET. Repo từng có cả bản Java lẫn .NET; bản hiện tại là .NET.",
+    "--link đã lỗi thời. Cách đúng hiện nay: tạo mạng bằng docker network create và chạy các container trong mạng đó; tên container tự phân giải."
+   ],
+   "mistakes": [
+    "Dùng IP nội bộ 172.17.x.x để nối các container: khởi động lại là IP có thể đổi."
+   ],
+   "terms": [
+    {
+     "term": "example-voting-app",
+     "def": "Ứng dụng mẫu nhiều thành phần của Docker."
+    },
+    {
+     "term": "--link",
+     "def": "Cách cũ để container gọi nhau bằng tên."
+    },
+    {
+     "term": "/etc/hosts",
+     "def": "File ánh xạ tên máy sang IP."
+    }
+   ],
+   "senior": [
+    "Cùng việc đó theo cách mới: docker network create vote-net, thêm --network vote-net cho cả năm container, bỏ hết --link.",
+    "Worker phải chịu được lúc Redis, DB chưa sẵn sàng (thử lại có độ trễ), đừng chỉ trông vào thứ tự gõ lệnh."
+   ]
+  },
+  {
+   "chapter": "4",
+   "id": "compose-file",
+   "title": "Docker Compose: cả stack trong một file",
+   "subtitle": "Bài 12, 14, 15: từ docker run sang file YAML",
+   "remember": "Mỗi docker run thành một mục trong services; docker compose up dựng tất cả.",
+   "easy": "Thay vì gõ năm lệnh docker run, ghi tất cả vào file docker-compose.yml: mỗi dịch vụ một mục, kèm image (hoặc build), ports, environment. docker compose up dựng toàn bộ; mọi thay đổi nằm trong file nên dễ chia sẻ và bảo trì. Compose chỉ dành cho một Docker host. Định dạng file đã qua các phiên bản 1, 2, 3; từ bản 2, Compose tự tạo mạng riêng và các dịch vụ gọi nhau bằng tên, không cần links.",
+   "analogy": "Compose như tổng phổ cho cả dàn nhạc: thay vì chỉ đạo từng nhạc công, phát bản nhạc ra và mọi người cùng chơi đúng phần.",
+   "events": [
+    "Chuyển từng docker run: tên container thành khóa; image, ports, links thành thuộc tính.",
+    "Thay image bằng build: ./vote để Compose tự build từ thư mục có Dockerfile.",
+    "Phiên bản 1: dịch vụ ở gốc file, dùng bridge mặc định và links.",
+    "Phiên bản 2: thêm version và services; tự tạo mạng riêng; có depends_on.",
+    "Phiên bản 3: cấu trúc như 2, hỗ trợ Docker Swarm.",
+    "Demo: đổi file sang version 3, bỏ links; tên dự án lấy theo thư mục (code_default, code_worker).",
+    "Lỗi “waiting for db”: PostgreSQL bản mới đòi POSTGRES_PASSWORD; thêm biến môi trường thì chạy được."
+   ],
+   "table": {
+    "head": [
+     "",
+     "Phiên bản 1",
+     "Phiên bản 2",
+     "Phiên bản 3"
+    ],
+    "rows": [
+     [
+      "Cấu trúc",
+      "Dịch vụ ở gốc file",
+      "version + services",
+      "Như 2"
+     ],
+     [
+      "Mạng",
+      "bridge mặc định + links",
+      "Tự tạo mạng riêng",
+      "Như 2"
+     ],
+     [
+      "depends_on",
+      "Không",
+      "Có",
+      "Có"
+     ],
+     [
+      "Swarm",
+      "Không",
+      "Không",
+      "Có"
+     ]
+    ]
+   },
+   "code": {
+    "caption": "docker-compose.yml cho ứng dụng bỏ phiếu",
+    "lines": [
+     {
+      "cmd": "services:",
+      "note": "Danh sách dịch vụ (không cần dòng version nữa)."
+     },
+     {
+      "cmd": "  redis:",
+      "note": "Dịch vụ redis."
+     },
+     {
+      "cmd": "    image: redis",
+      "note": "Dùng image redis chính thức."
+     },
+     {
+      "cmd": "  db:",
+      "note": "Dịch vụ db."
+     },
+     {
+      "cmd": "    image: postgres:15",
+      "note": "PostgreSQL 15."
+     },
+     {
+      "cmd": "    environment:",
+      "note": "Khai báo biến môi trường:"
+     },
+     {
+      "cmd": "      POSTGRES_USER: postgres",
+      "note": "Tên người dùng mà worker và result đang viết cứng."
+     },
+     {
+      "cmd": "      POSTGRES_PASSWORD: postgres",
+      "note": "Mật khẩu bắt buộc với image postgres hiện nay."
+     },
+     {
+      "cmd": "  vote:",
+      "note": "Dịch vụ vote."
+     },
+     {
+      "cmd": "    build: ./vote",
+      "note": "Build từ thư mục ./vote có Dockerfile."
+     },
+     {
+      "cmd": "    ports: [\"5000:80\"]",
+      "note": "Mở cổng 5000 ra host."
+     },
+     {
+      "cmd": "  result:",
+      "note": "Dịch vụ result."
+     },
+     {
+      "cmd": "    build: ./result",
+      "note": "Build từ ./result."
+     },
+     {
+      "cmd": "    ports: [\"5001:80\"]",
+      "note": "Mở cổng 5001."
+     },
+     {
+      "cmd": "  worker:",
+      "note": "Dịch vụ worker."
+     },
+     {
+      "cmd": "    build: ./worker",
+      "note": "Build từ ./worker; không cần links, các dịch vụ gọi nhau bằng tên."
+     }
+    ]
+   },
+   "fixes": [
+    "Ngày nay dùng Compose Specification: dòng `version:` đã lỗi thời và bị bỏ qua (Compose v2 còn in cảnh báo).",
+    "Compose v1 viết bằng Python (`docker-compose`, cài bằng curl như demo) đã ngừng từ 2023; nay là plugin `docker compose` (có dấu cách), có sẵn trong Docker Desktop và gói docker-compose-plugin.",
+    "Tên container giờ dùng gạch ngang và số thứ tự: code-worker-1 thay vì code_worker_1."
+   ],
+   "mistakes": [
+    "Ghi mật khẩu thật vào file Compose rồi commit lên Git: dùng file .env (thêm vào .gitignore) hoặc secrets."
+   ],
+   "terms": [
+    {
+     "term": "Docker Compose",
+     "def": "Công cụ dựng nhiều container từ một file."
+    },
+    {
+     "term": "docker-compose.yml",
+     "def": "File khai báo các dịch vụ."
+    },
+    {
+     "term": "services",
+     "def": "Mục chứa các dịch vụ."
+    },
+    {
+     "term": "build",
+     "def": "Build image từ thư mục thay vì kéo về."
+    },
+    {
+     "term": "Project name",
+     "def": "Tiền tố tên lấy theo thư mục."
+    }
+   ],
+   "senior": [
+    "Lệnh hằng ngày: docker compose up -d, ps, logs -f vote, down (thêm -v để xóa cả volume).",
+    "Nhiều môi trường: một file chung cộng docker-compose.override.yml, hoặc -f compose.prod.yml.",
+    "docker compose watch tự đồng bộ code khi sửa, tiện cho phát triển."
+   ]
+  },
+  {
+   "chapter": "4",
+   "id": "compose-net",
+   "title": "Mạng và thứ tự khởi động trong Compose",
+   "subtitle": "Bài 12: front-end, back-end, depends_on",
+   "remember": "networks tách luồng người dùng khỏi luồng nội bộ; depends_on chỉ lo thứ tự khởi động.",
+   "easy": "Muốn tách lưu lượng từ người dùng khỏi lưu lượng nội bộ: khai báo hai mạng front-end và back-end ở cấp gốc file, rồi gắn từng dịch vụ vào mạng nó cần. Redis và DB chỉ ở back-end; vote và result ở cả hai; worker ở back-end. depends_on yêu cầu khởi động dịch vụ kia trước.",
+   "analogy": "Nhà hàng có cửa trước cho khách (front-end) và cửa sau cho bếp và kho (back-end). Bồi bàn đi được cả hai cửa; khách không bao giờ vào được kho.",
+   "events": [
+    "Mạng front-end cho người dùng, back-end cho nội bộ.",
+    "Khai báo networks ở cấp gốc, ngang hàng với services.",
+    "Redis, db chỉ ở back-end; vote, result ở cả hai; worker ở back-end (slide bỏ sót vì thiếu chỗ).",
+    "depends_on: vote phụ thuộc redis nên redis khởi động trước."
+   ],
+   "code": {
+    "caption": "Tách mạng",
+    "lines": [
+     {
+      "cmd": "services:",
+      "note": "Danh sách dịch vụ."
+     },
+     {
+      "cmd": "  vote:",
+      "note": "Dịch vụ vote."
+     },
+     {
+      "cmd": "    build: ./vote",
+      "note": "Build từ ./vote."
+     },
+     {
+      "cmd": "    networks: [front-end, back-end]",
+      "note": "Nối cả hai mạng."
+     },
+     {
+      "cmd": "    depends_on: [redis]",
+      "note": "Khởi động sau redis."
+     },
+     {
+      "cmd": "  redis:",
+      "note": "Dịch vụ redis."
+     },
+     {
+      "cmd": "    image: redis",
+      "note": "Image redis."
+     },
+     {
+      "cmd": "    networks: [back-end]",
+      "note": "Chỉ ở back-end: người dùng không chạm tới."
+     },
+     {
+      "cmd": "networks:",
+      "note": "Khai báo các mạng ở cấp gốc."
+     },
+     {
+      "cmd": "  front-end:",
+      "note": "Mạng cho người dùng."
+     },
+     {
+      "cmd": "  back-end:",
+      "note": "Mạng nội bộ."
+     }
+    ]
+   },
+   "fixes": [
+    "depends_on chỉ đợi container được khởi động, không đợi ứng dụng bên trong sẵn sàng. Muốn đợi thật: thêm healthcheck cho redis và dùng `condition: service_healthy` trong depends_on."
+   ],
+   "mistakes": [
+    "Mở ports cho cả Redis và DB “cho tiện”: dịch vụ nội bộ chỉ cần chung mạng, không cần publish."
+   ],
+   "terms": [
+    {
+     "term": "networks",
+     "def": "Khai báo và gắn mạng cho dịch vụ."
+    },
+    {
+     "term": "depends_on",
+     "def": "Thứ tự khởi động."
+    },
+    {
+     "term": "healthcheck",
+     "def": "Lệnh kiểm tra ứng dụng còn khỏe."
+    }
+   ],
+   "senior": [
+    "Mạng có `internal: true` không ra được Internet, hợp cho tầng dữ liệu.",
+    "Dữ liệu PostgreSQL trong Compose nên dùng volume có tên (volumes: db-data:) để docker compose down không làm mất."
+   ]
+  },
+  {
+   "chapter": "5",
+   "id": "engine",
+   "title": "Docker Engine bên trong",
+   "subtitle": "Bài 16: daemon, REST API, CLI, namespace, cgroups",
+   "remember": "CLI gọi REST API, daemon làm việc; namespace cô lập, cgroups giới hạn tài nguyên.",
+   "easy": "Cài Docker là cài ba thứ: Docker daemon (tiến trình nền quản lý image, container, volume, mạng), REST API để chương trình nói chuyện với daemon, và Docker CLI (lệnh docker) gọi API đó. CLI có thể ở máy khác. Container cô lập nhờ namespace của Linux: mỗi container có cây tiến trình, mạng, mount riêng. cgroups giới hạn CPU, RAM mỗi container được dùng.",
+   "analogy": "CLI là khách gọi món; REST API là quầy nhận đơn; daemon là nhà bếp. Namespace là vách ngăn giữa các bàn; cgroups là khẩu phần tối đa mỗi bàn.",
+   "events": [
+    "Daemon quản lý đối tượng Docker; REST API cho công cụ tự viết; CLI dùng REST API.",
+    "CLI điều khiển Docker host khác: docker -H=10.123.2.1:2375 run nginx.",
+    "Namespace cô lập: PID, mạng, IPC, mount, UTS (tên máy).",
+    "PID namespace: tiến trình trong container thấy mình là PID 1; trên host cùng tiến trình đó có PID khác.",
+    "Mặc định container dùng tài nguyên không giới hạn.",
+    "--cpus=.5 và --memory=100m giới hạn CPU và RAM."
+   ],
+   "code": {
+    "caption": "Nhìn bên trong",
+    "lines": [
+     {
+      "cmd": "docker run -d --name web nginx",
+      "note": "Chạy nginx."
+     },
+     {
+      "cmd": "docker top web",
+      "note": "Liệt kê tiến trình của container (theo PID trên host)."
+     },
+     {
+      "cmd": "ps -ef | grep nginx",
+      "note": "Trên host: thấy chính các tiến trình nginx đó."
+     },
+     {
+      "cmd": "docker run -d --cpus=.5 --memory=100m nginx",
+      "note": "Giới hạn nửa lõi CPU và 100 MB RAM."
+     },
+     {
+      "cmd": "docker stats --no-stream",
+      "note": "Xem CPU, RAM thực tế từng container."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề viết `-h`; cờ đúng là `-H` (viết hoa) hoặc biến DOCKER_HOST.",
+    "Phụ đề đọc “three groups”; tên đúng là cgroups (control groups).",
+    "--cpus=.5 nghĩa là nửa lõi CPU, không phải 50% toàn bộ CPU của host (trừ khi host chỉ có một lõi)."
+   ],
+   "mistakes": [
+    "Mở cổng 2375 của daemon ra mạng: không mã hóa, không xác thực, ai vào được là có quyền root trên máy. Dùng ssh://user@host hoặc TLS cổng 2376."
+   ],
+   "terms": [
+    {
+     "term": "Docker daemon (dockerd)",
+     "def": "Tiến trình nền quản lý mọi thứ."
+    },
+    {
+     "term": "REST API",
+     "def": "Giao diện để chương trình điều khiển daemon."
+    },
+    {
+     "term": "Docker CLI",
+     "def": "Lệnh docker."
+    },
+    {
+     "term": "Namespace",
+     "def": "Cơ chế cô lập của kernel Linux."
+    },
+    {
+     "term": "cgroups",
+     "def": "Cơ chế giới hạn tài nguyên."
+    }
+   ],
+   "senior": [
+    "Docker context lưu sẵn nhiều host: docker context create prod --docker host=ssh://ops@prod, rồi docker --context prod ps.",
+    "Bên dưới dockerd còn containerd và runc; Kubernetes ngày nay nói chuyện thẳng với containerd.",
+    "Container vượt --memory bị kernel giết (OOMKilled), xem ở State.OOMKilled trong docker inspect."
+   ]
+  },
+  {
+   "chapter": "5",
+   "id": "storage",
+   "title": "Lưu trữ: lớp ghi, copy-on-write, volume",
+   "subtitle": "Bài 17: /var/lib/docker, volume mount, bind mount",
+   "remember": "Lớp image chỉ đọc; container thêm một lớp ghi mỏng, mất khi xóa container.",
+   "easy": "Docker lưu mọi thứ trong /var/lib/docker. Lớp image chỉ đọc và dùng chung cho mọi container tạo từ image. Mỗi container có thêm một lớp ghi để chứa log, file tạm, file bị sửa; xóa container là mất lớp này. Sửa một file thuộc image thì Docker chép file lên lớp ghi rồi mới sửa (copy-on-write). Muốn giữ dữ liệu: volume (Docker quản lý trong /var/lib/docker/volumes) hoặc bind mount (thư mục bất kỳ trên host).",
+   "analogy": "Image như bản in gốc đặt dưới tấm kính; container như tờ giấy can đặt lên trên để viết vẽ. Muốn sửa chữ trên bản gốc thì chép chữ đó lên giấy can rồi sửa. Bỏ tờ giấy can là mất hết nét vẽ, bản gốc vẫn nguyên.",
+   "events": [
+    "/var/lib/docker có overlay2, containers, image, volumes.",
+    "Tạo temp.txt trong container: file nằm ở lớp ghi.",
+    "Sửa app.py có sẵn trong image: Docker chép lên lớp ghi rồi sửa bản chép; image không đổi.",
+    "docker volume create data_volume tạo /var/lib/docker/volumes/data_volume.",
+    "docker run -v data_volume:/var/lib/mysql mysql là volume mount; volume chưa có thì Docker tự tạo (data_volume2).",
+    "docker run -v /data/mysql:/var/lib/mysql mysql là bind mount.",
+    "--mount type=bind,source=...,target=... rõ ràng hơn -v.",
+    "Storage driver lo phần lớp và copy-on-write: AUFS, BTRFS, ZFS, Device Mapper, Overlay, Overlay2."
+   ],
+   "table": {
+    "head": [
+     "",
+     "Volume",
+     "Bind mount"
+    ],
+    "rows": [
+     [
+      "Nằm ở đâu",
+      "/var/lib/docker/volumes",
+      "Bất kỳ thư mục nào của host"
+     ],
+     [
+      "Ai quản lý",
+      "Docker (docker volume ls)",
+      "Bạn"
+     ],
+     [
+      "Hợp cho",
+      "Dữ liệu database",
+      "Mã nguồn khi phát triển, file cấu hình"
+     ],
+     [
+      "Viết bằng -v",
+      "-v tên:/đích",
+      "-v /đường/dẫn:/đích"
+     ]
+    ]
+   },
+   "code": {
+    "caption": "Các cách gắn dữ liệu",
+    "lines": [
+     {
+      "cmd": "docker volume create data_volume",
+      "note": "Tạo volume."
+     },
+     {
+      "cmd": "docker run -d -v data_volume:/var/lib/mysql -e MYSQL_ROOT_PASSWORD=pw mysql",
+      "note": "Volume mount."
+     },
+     {
+      "cmd": "docker run -d -v /data/mysql:/var/lib/mysql -e MYSQL_ROOT_PASSWORD=pw mysql",
+      "note": "Bind mount bằng -v."
+     },
+     {
+      "cmd": "docker run -d --mount type=bind,source=/data/mysql,target=/var/lib/mysql -e MYSQL_ROOT_PASSWORD=pw mysql",
+      "note": "Bind mount bằng --mount."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề nói storage driver mặc định của Ubuntu là AUFS. Đã cũ: nay overlay2 là mặc định trên hầu hết bản phân phối; AUFS và devicemapper đã bị loại bỏ khỏi Docker.",
+    "“VTRFS” trong phụ đề là BTRFS."
+   ],
+   "mistakes": [
+    "Bind mount một đường dẫn chưa có bằng -v: Docker lặng lẽ tạo thư mục rỗng thuộc root; --mount thì báo lỗi, dễ phát hiện hơn.",
+    "Ghi nhiều dữ liệu vào lớp ghi của container: chậm (copy-on-write) và phình đĩa."
+   ],
+   "terms": [
+    {
+     "term": "Writable layer",
+     "def": "Lớp ghi của container."
+    },
+    {
+     "term": "Copy-on-write",
+     "def": "Chép lên lớp ghi rồi mới sửa."
+    },
+    {
+     "term": "Volume mount",
+     "def": "Gắn volume do Docker quản lý."
+    },
+    {
+     "term": "Bind mount",
+     "def": "Gắn thư mục bất kỳ của host."
+    },
+    {
+     "term": "Storage driver",
+     "def": "Thành phần quản lý các lớp (overlay2)."
+    }
+   ],
+   "senior": [
+    "--read-only cùng --tmpfs /tmp: container không ghi được gì ngoài chỗ cho phép, khó bị cài mã độc.",
+    "`docker diff tên` liệt kê file đã thêm, sửa, xóa trong lớp ghi."
+   ]
+  },
+  {
+   "chapter": "5",
+   "id": "network",
+   "title": "Mạng trong Docker",
+   "subtitle": "Bài 18: bridge, host, none, mạng tự tạo",
+   "remember": "Container trên mạng tự tạo gọi nhau bằng tên; trên bridge mặc định thì không.",
+   "easy": "Docker tạo sẵn ba mạng. bridge: mạng riêng mặc định, container nhận IP 172.17.x.x, ra ngoài qua -p. host: container dùng chung mạng của host, không cần -p nhưng không chạy được hai container cùng cổng. none: không có mạng. Có thể tự tạo mạng bridge riêng để tách nhóm container; trên mạng tự tạo, DNS nội bộ của Docker (127.0.0.11) cho container gọi nhau bằng tên.",
+   "analogy": "bridge như khu dân cư có bảo vệ, khách vào phải qua cổng (-p); host như dỡ tường rào, nhà nằm thẳng ra mặt đường; none như phòng cách ly không cửa.",
+   "events": [
+    "Chọn mạng khác bằng --network=host hoặc --network=none.",
+    "bridge: các container gọi nhau qua IP nội bộ.",
+    "host: web nghe cổng 5000 là ra ngoài ngay ở cổng 5000.",
+    "Tự tạo mạng: docker network create --driver bridge --subnet 182.18.0.0/16 custom-isolated-network.",
+    "docker network ls liệt kê; docker inspect xem IP, MAC trong mục mạng.",
+    "Web nên gọi MySQL bằng tên thay vì IP 172.17.0.3, vì IP có thể đổi khi khởi động lại.",
+    "Bên dưới: mỗi container một network namespace, nối với nhau bằng cặp virtual ethernet."
+   ],
+   "table": {
+    "head": [
+     "Mạng",
+     "Ra vào",
+     "Dùng khi"
+    ],
+    "rows": [
+     [
+      "bridge (mặc định)",
+      "IP riêng, ra ngoài qua -p",
+      "Chạy thử nhanh"
+     ],
+     [
+      "bridge tự tạo",
+      "Như bridge, gọi nhau bằng tên",
+      "Nhóm container của một ứng dụng"
+     ],
+     [
+      "host",
+      "Dùng thẳng mạng host",
+      "Cần hiệu năng mạng tối đa (chỉ Linux)"
+     ],
+     [
+      "none",
+      "Không mạng",
+      "Tác vụ không cần mạng"
+     ]
+    ]
+   },
+   "code": {
+    "caption": "Mạng tự tạo",
+    "lines": [
+     {
+      "cmd": "docker network create --driver bridge --subnet 182.18.0.0/16 custom-isolated-network",
+      "note": "Tạo mạng bridge riêng với dải địa chỉ chỉ định."
+     },
+     {
+      "cmd": "docker run -d --name mysql-db --network custom-isolated-network -e MYSQL_ROOT_PASSWORD=pw mysql",
+      "note": "Database trong mạng đó."
+     },
+     {
+      "cmd": "docker run -d --name web --network custom-isolated-network -p 80:8080 kodekloud/simple-webapp",
+      "note": "Web cùng mạng, mở cổng 80 ra ngoài."
+     },
+     {
+      "cmd": "docker exec web getent hosts mysql-db",
+      "note": "Web phân giải được tên mysql-db thành IP."
+     },
+     {
+      "cmd": "docker network ls",
+      "note": "Liệt kê mạng."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề gọi mạng thứ ba là “null”, “non”; tên đúng là `none`.",
+    "Phụ đề nói “mọi container trên host gọi nhau được bằng tên”. Không đúng với bridge mặc định: ở đó chỉ dùng IP (hoặc --link). Gọi bằng tên chỉ chạy trên mạng tự tạo, và trong Compose vì Compose tự tạo mạng.",
+    "172.17.0.1 là địa chỉ gateway (docker0) của mạng bridge, không phải “network ID”."
+   ],
+   "mistakes": [
+    "Dùng --network host trên Docker Desktop (Mac, Windows) rồi thắc mắc không vào được: “host” ở đây là máy ảo Linux bên dưới."
+   ],
+   "terms": [
+    {
+     "term": "bridge",
+     "def": "Mạng riêng mặc định."
+    },
+    {
+     "term": "host network",
+     "def": "Dùng chung mạng của host."
+    },
+    {
+     "term": "none",
+     "def": "Không có mạng."
+    },
+    {
+     "term": "User-defined network",
+     "def": "Mạng tự tạo, có DNS theo tên."
+    },
+    {
+     "term": "Embedded DNS",
+     "def": "DNS nội bộ của Docker ở 127.0.0.11."
+    }
+   ],
+   "senior": [
+    "`docker network connect tên-mạng container` gắn thêm mạng cho container đang chạy.",
+    "Mạng nhiều host (Swarm) dùng driver overlay; Kubernetes dùng CNI như Calico, Cilium."
+   ],
+   "tryIt": true
+  },
+  {
+   "chapter": "5",
+   "id": "registry",
+   "title": "Registry: nơi chứa image",
+   "subtitle": "Bài 19: Docker Hub, gcr.io, registry riêng",
+   "remember": "Tên đầy đủ: registry/tài-khoản/image:tag; thiếu phần nào Docker điền mặc định.",
+   "easy": "Registry là kho trung tâm chứa image; push lên và pull về từ đó. Tên nginx thực chất là docker.io/library/nginx:latest: registry mặc định Docker Hub, tài khoản library cho image chính thức. Có registry khác như gcr.io của Google, và registry riêng (AWS, Azure, GCP đều có). Repo riêng tư thì phải docker login trước. Tự dựng registry: chạy image registry ở cổng 5000.",
+   "analogy": "Giảng viên ví: nếu container là mưa thì registry là mây, mọi image đều “rơi” xuống từ đó.",
+   "events": [
+    "nginx thực chất là library/nginx; library dành cho image chính thức.",
+    "Phần tài khoản là tên người dùng hoặc tổ chức trên Docker Hub.",
+    "Registry mặc định là Docker Hub, tên DNS docker.io; Google có gcr.io chứa nhiều image Kubernetes.",
+    "Image riêng: docker login private-registry.io rồi docker run private-registry.io/apps/internal-app.",
+    "Chưa đăng nhập thì Docker báo không tìm thấy image.",
+    "Dựng registry nội bộ bằng image registry, rồi tag và push lên localhost:5000; máy khác pull bằng IP hoặc tên miền của host."
+   ],
+   "code": {
+    "caption": "Registry riêng trên máy",
+    "lines": [
+     {
+      "cmd": "docker run -d -p 5000:5000 --restart=always --name registry registry:2",
+      "note": "Chạy registry, tự khởi động lại cùng Docker."
+     },
+     {
+      "cmd": "docker image tag my-image localhost:5000/my-image",
+      "note": "Gắn tên có địa chỉ registry."
+     },
+     {
+      "cmd": "docker push localhost:5000/my-image",
+      "note": "Đẩy lên registry riêng."
+     },
+     {
+      "cmd": "docker pull localhost:5000/my-image",
+      "note": "Kéo về trên cùng host."
+     },
+     {
+      "cmd": "docker pull 192.168.56.100:5000/my-image",
+      "note": "Kéo từ máy khác (cần TLS hoặc khai báo insecure-registries)."
+     }
+    ]
+   },
+   "fixes": [
+    "Máy khác pull từ registry không có HTTPS sẽ bị từ chối; phải cấu hình chứng chỉ TLS hoặc thêm vào insecure-registries trong /etc/docker/daemon.json. localhost là ngoại lệ được phép."
+   ],
+   "mistakes": [
+    "Pull nhiều lần từ Docker Hub mà không đăng nhập trên CI: dễ chạm giới hạn số lượt pull; đăng nhập hoặc dùng registry mirror."
+   ],
+   "terms": [
+    {
+     "term": "Registry",
+     "def": "Kho chứa image."
+    },
+    {
+     "term": "Repository",
+     "def": "Một image với các tag của nó."
+    },
+    {
+     "term": "docker.io",
+     "def": "Địa chỉ của Docker Hub."
+    },
+    {
+     "term": "Private registry",
+     "def": "Registry riêng, cần đăng nhập."
+    }
+   ],
+   "senior": [
+    "Doanh nghiệp hay dùng Harbor, Artifactory, ECR, ACR, GHCR thay cho registry:2 trần trụi: có phân quyền, quét lỗ hổng, dọn image cũ.",
+    "Ký và xác minh image (cosign) để chắc image chạy là image mình build."
+   ]
+  },
+  {
+   "chapter": "6",
+   "id": "win-mac",
+   "title": "Docker trên Windows và Mac",
+   "subtitle": "Bài 20–21: Toolbox, Docker Desktop, container Windows",
+   "remember": "Container Linux trên Windows hay Mac luôn chạy trong một máy ảo Linux ẩn bên dưới.",
+   "easy": "Container chia sẻ kernel nên không chạy container Linux trực tiếp trên Windows hay Mac. Docker Toolbox (cũ) cài VirtualBox và máy ảo Boot2Docker. Docker Desktop (mới) dùng ảo hóa có sẵn của hệ điều hành để tạo máy ảo Linux ẩn. Windows còn có container Windows thật sự từ Windows Server 2016, với hai kiểu: Windows Server container (chung kernel) và Hyper-V isolation (mỗi container một máy ảo tối ưu).",
+   "analogy": "Như mở file của một phần mềm chỉ chạy trên máy khác: phải dựng thêm một máy ảo nhỏ (máy ảo Linux) thì mới mở được.",
+   "events": [
+    "Toolbox gồm VirtualBox, Docker Engine, Docker Machine, Docker Compose, giao diện Kitematic; cần Windows 7 64-bit trở lên và bật ảo hóa.",
+    "Docker Desktop for Windows dùng Hyper-V, cần Windows 10 Pro, Enterprise hoặc Windows Server 2016 (thời điểm quay).",
+    "Mặc định Docker Desktop chạy container Linux; muốn container Windows phải chuyển chế độ.",
+    "Image nền Windows: Windows Server Core (nặng) và Nano Server (gọn, giống Alpine).",
+    "VirtualBox và Hyper-V không chạy cùng lúc trên một máy (thời điểm quay).",
+    "Mac: Toolbox cần macOS 10.8+; Docker Desktop for Mac dùng HyperKit, cần macOS 10.12+; không có container macOS."
+   ],
+   "table": {
+    "head": [
+     "",
+     "Docker Toolbox (cũ)",
+     "Docker Desktop (nay)"
+    ],
+    "rows": [
+     [
+      "Trên Windows",
+      "VirtualBox",
+      "WSL 2 (hoặc Hyper-V)"
+     ],
+     [
+      "Trên Mac",
+      "VirtualBox",
+      "Virtualization framework của Apple"
+     ],
+     [
+      "Tình trạng",
+      "Đã ngừng",
+      "Đang phát triển"
+     ],
+     [
+      "Container chạy được",
+      "Linux",
+      "Linux; Windows (chỉ trên Windows)"
+     ]
+    ]
+   },
+   "fixes": [
+    "Docker Toolbox đã ngừng phát triển từ khoảng năm 2020.",
+    "Docker Desktop for Windows nay mặc định dùng backend WSL 2 và chạy được cả trên Windows 10/11 Home; không còn bắt buộc bản Pro.",
+    "Trên Mac, HyperKit đã được thay bằng Virtualization framework của Apple; Mac chip Apple chạy image ARM64."
+   ],
+   "mistakes": [
+    "Build image trên Mac chip Apple rồi đẩy lên server x86: báo “exec format error”. Build với --platform linux/amd64 hoặc buildx đa nền tảng.",
+    "Bind mount thư mục ổ C: của Windows vào container khi dùng WSL 2: rất chậm; để mã nguồn trong hệ thống file của WSL."
+   ],
+   "terms": [
+    {
+     "term": "Docker Toolbox",
+     "def": "Bộ cài cũ dùng VirtualBox."
+    },
+    {
+     "term": "Docker Desktop",
+     "def": "Ứng dụng Docker hiện nay cho Mac, Windows."
+    },
+    {
+     "term": "WSL 2",
+     "def": "Linux chạy trong Windows bằng máy ảo nhẹ."
+    },
+    {
+     "term": "Windows container",
+     "def": "Container chạy ứng dụng Windows."
+    },
+    {
+     "term": "Nano Server",
+     "def": "Image nền Windows tối giản."
+    }
+   ],
+   "senior": [
+    "Thay thế Docker Desktop: Colima, OrbStack (Mac), Rancher Desktop, Podman Desktop, hoặc cài thẳng Docker Engine trong WSL 2.",
+    "Kiểm tra kiến trúc image: docker image inspect -f '{{.Architecture}}' tên-image."
+   ]
+  },
+  {
+   "chapter": "6",
+   "id": "orchestration",
+   "title": "Điều phối container và Docker Swarm",
+   "subtitle": "Bài 22–23: khi một host không còn đủ",
+   "remember": "Một host thì docker run; nhiều host thì cần công cụ điều phối.",
+   "easy": "docker run chạy một bản trên một host. Khi người dùng tăng, bản hỏng, hay cả host chết, phải tự theo dõi và chạy lại bằng tay. Công cụ điều phối gom nhiều host thành cụm, chạy hàng trăm bản bằng một lệnh, tự thay bản hỏng, tự co giãn, cân bằng tải, chia sẻ mạng và lưu trữ giữa các host. Docker Swarm là công cụ của Docker: một máy làm manager, các máy khác tham gia làm worker; docker service create --replicas=3 chạy 3 bản trải trên các node.",
+   "analogy": "Tự quản lý ba quán nước thì được; quản lý ba trăm chi nhánh thì cần bộ máy quản lý chuỗi: tự mở thêm quầy khi đông khách, tự điều người khi một quán đóng cửa.",
+   "events": [
+    "Không có điều phối: tự theo dõi tải, tự chạy thêm bản, tự phát hiện bản chết; host chết là mất mọi container trên đó.",
+    "Các lựa chọn: Docker Swarm (dễ dựng, ít tính năng co giãn), Kubernetes (khó dựng hơn, linh hoạt, mọi cloud hỗ trợ), Mesos (khó, nhiều tính năng).",
+    "Swarm: docker swarm init trên manager, chép lệnh join chạy trên worker.",
+    "docker service create --replicas=3 my-web-server: 3 bản trên các worker.",
+    "Lệnh service phải chạy trên manager; tùy chọn giống docker run (-e, -p, --network)."
+   ],
+   "code": {
+    "caption": "Swarm tối thiểu",
+    "lines": [
+     {
+      "cmd": "docker swarm init --advertise-addr 192.168.1.10",
+      "note": "Trên manager: khởi tạo cụm, in ra lệnh join."
+     },
+     {
+      "cmd": "docker swarm join --token <token> 192.168.1.10:2377",
+      "note": "Trên mỗi worker: tham gia cụm."
+     },
+     {
+      "cmd": "docker service create --replicas=3 -p 80:80 --name web nginx",
+      "note": "Trên manager: chạy 3 bản nginx trải khắp cụm."
+     },
+     {
+      "cmd": "docker service ls",
+      "note": "Xem dịch vụ và số bản đang chạy."
+     },
+     {
+      "cmd": "docker service scale web=5",
+      "note": "Tăng lên 5 bản."
+     }
+    ]
+   },
+   "fixes": [
+    "Apache Mesos nay rất ít được dùng; thị trường điều phối gần như thuộc về Kubernetes."
+   ],
+   "mistakes": [
+    "Chỉ có một manager: manager chết là không quản lý được cụm; production nên có 3 hoặc 5 manager (số lẻ)."
+   ],
+   "terms": [
+    {
+     "term": "Orchestration",
+     "def": "Điều phối container trên nhiều host."
+    },
+    {
+     "term": "Docker Swarm",
+     "def": "Công cụ điều phối của Docker."
+    },
+    {
+     "term": "Manager, worker",
+     "def": "Node quản lý và node chạy việc."
+    },
+    {
+     "term": "docker service",
+     "def": "Một ứng dụng nhiều bản trong Swarm."
+    },
+    {
+     "term": "Replicas",
+     "def": "Số bản chạy."
+    }
+   ],
+   "senior": [
+    "File Compose phiên bản 3 triển khai thẳng lên Swarm bằng docker stack deploy -c docker-compose.yml app.",
+    "Swarm vẫn hợp với cụm nhỏ, đội ít người; quy mô lớn và hệ sinh thái rộng thì chọn Kubernetes."
+   ]
+  },
+  {
+   "chapter": "6",
+   "id": "kubernetes",
+   "title": "Kubernetes nhập môn",
+   "subtitle": "Bài 24: node, cluster, control plane, kubectl",
+   "remember": "Kubernetes chạy, co giãn, cập nhật cuốn chiếu và quay lui hàng nghìn container bằng vài lệnh.",
+   "easy": "Kubernetes (K8s) là công cụ điều phối phổ biến nhất. Cụm gồm nhiều node (máy chạy container); master, nay gọi là control plane, theo dõi và điều phối. Thành phần: API server (cửa trước), etcd (kho khóa giá trị lưu trạng thái cụm), scheduler (chọn node cho container), controller (phát hiện sự cố và sửa), container runtime (chạy container) và kubelet (tác tử trên mỗi node). kubectl là công cụ dòng lệnh.",
+   "analogy": "Control plane như ban điều hành sân bay: tháp điều khiển (scheduler) xếp máy bay vào cửa, sổ trực (etcd) ghi mọi thứ, đội ứng cứu (controller) xử lý sự cố; mỗi cửa có tổ trưởng (kubelet) lo máy bay ở cửa mình.",
+   "events": [
+    "Một lệnh chạy 1000 bản, một lệnh tăng lên 2000, hoặc tự co giãn theo tải.",
+    "Cập nhật cuốn chiếu từng bản, có lỗi thì quay lui một lệnh; thử A/B trên một phần số bản.",
+    "Hỗ trợ đủ loại mạng, lưu trữ, xác thực; mọi cloud lớn đều có Kubernetes dựng sẵn.",
+    "Runtime không nhất thiết là Docker: còn rkt (Rocket), CRI-O.",
+    "Lệnh: kubectl run, kubectl cluster-info, kubectl get nodes."
+   ],
+   "code": {
+    "caption": "Lệnh kubectl đầu tiên",
+    "lines": [
+     {
+      "cmd": "kubectl cluster-info",
+      "note": "Thông tin cụm."
+     },
+     {
+      "cmd": "kubectl get nodes",
+      "note": "Danh sách node."
+     },
+     {
+      "cmd": "kubectl create deployment web --image=nginx --replicas=1000",
+      "note": "Chạy 1000 bản nginx."
+     },
+     {
+      "cmd": "kubectl scale deployment web --replicas=2000",
+      "note": "Tăng lên 2000."
+     },
+     {
+      "cmd": "kubectl set image deployment/web nginx=nginx:1.27",
+      "note": "Cập nhật cuốn chiếu sang phiên bản mới."
+     },
+     {
+      "cmd": "kubectl rollout undo deployment/web",
+      "note": "Quay lui bản trước."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề dùng `kubectl run` để chạy hàng loạt bản. Từ Kubernetes 1.18, kubectl run chỉ tạo một Pod; chạy nhiều bản dùng `kubectl create deployment ... --replicas`.",
+    "Kubernetes 1.24 (2022) đã bỏ dockershim: cụm mới dùng containerd hoặc CRI-O chứ không dùng Docker Engine làm runtime. Image build bằng Docker vẫn chạy bình thường vì cùng chuẩn OCI.",
+    "rkt (Rocket) đã ngừng phát triển; “master” nay gọi là control plane."
+   ],
+   "mistakes": [
+    "Nhảy thẳng vào Kubernetes khi chưa vững Docker: phần lớn lỗi Pod là lỗi image, cổng, biến môi trường, volume, đúng những thứ học ở khóa này."
+   ],
+   "terms": [
+    {
+     "term": "Kubernetes (K8s)",
+     "def": "Công cụ điều phối container phổ biến nhất."
+    },
+    {
+     "term": "Node",
+     "def": "Máy chạy container trong cụm."
+    },
+    {
+     "term": "Control plane",
+     "def": "Bộ não điều phối cụm."
+    },
+    {
+     "term": "etcd",
+     "def": "Kho khóa giá trị lưu trạng thái cụm."
+    },
+    {
+     "term": "kubelet",
+     "def": "Tác tử trên mỗi node."
+    },
+    {
+     "term": "kubectl",
+     "def": "Công cụ dòng lệnh của Kubernetes."
+    }
+   ],
+   "senior": [
+    "Thử Kubernetes trên máy: kind, minikube, k3d, hoặc bật Kubernetes trong Docker Desktop.",
+    "Học tiếp theo thứ tự: Pod, Deployment, Service, ConfigMap và Secret, Ingress, rồi Helm."
+   ]
+  }
+ ],
+ "next": {
+  "title": "Phụ đề còn thiếu vài phần. Đây là những gì nên học tiếp",
+  "lead": "Bộ phụ đề không có bài CMD và ENTRYPOINT (vốn có trong khóa), và khóa nhập môn không đi vào cách viết image cho production. Tóm tắt nhanh:",
+  "items": [
+   {
+    "h": "CMD và ENTRYPOINT",
+    "html": "ENTRYPOINT là chương trình, CMD là tham số mặc định. <code>ENTRYPOINT [\"sleep\"]</code> + <code>CMD [\"5\"]</code>: <code>docker run img</code> ngủ 5 giây, <code>docker run img 10</code> ngủ 10 giây. Đổi chương trình: <code>--entrypoint</code>. Luôn dùng dạng mảng JSON."
+   },
+   {
+    "h": ".dockerignore",
+    "html": "Liệt kê <code>.git</code>, <code>node_modules</code>, <code>.env</code>, file build để không gửi vào ngữ cảnh build: build nhanh hơn và không lọt bí mật vào image."
+   },
+   {
+    "h": "Multi-stage build",
+    "html": "Stage đầu có trình biên dịch, stage cuối <code>COPY --from=build</code> chỉ lấy kết quả. Image Go, Java, Node gọn đi nhiều lần."
+   },
+   {
+    "h": "Tự hồi phục",
+    "html": "<code>--restart unless-stopped</code> cho container tự chạy lại; <code>HEALTHCHECK</code> trong Dockerfile để Docker, Compose, Swarm biết ứng dụng còn khỏe không."
+   },
+   {
+    "h": "Bảo mật image",
+    "html": "Chạy bằng <code>USER</code> không phải root, dùng image nền tối giản, quét lỗ hổng bằng <code>docker scout cves</code> hoặc Trivy trong CI."
+   },
+   {
+    "h": "Dọn dẹp",
+    "html": "<code>docker system df</code> xem dung lượng; <code>docker system prune</code> dọn container dừng, mạng thừa, image lơ lửng, cache build."
+   }
+  ]
+ },
+ "cheatsheet": [
+  {
+   "title": "Chạy và theo dõi",
+   "rows": [
+    {
+     "cmd": "docker run -d --name web nginx",
+     "desc": "Chạy nền, đặt tên"
+    },
+    {
+     "cmd": "docker run -it ubuntu bash",
+     "desc": "Vào shell"
+    },
+    {
+     "cmd": "docker ps  docker ps -a",
+     "desc": "Đang chạy; tất cả"
+    },
+    {
+     "cmd": "docker stop  docker rm",
+     "desc": "Dừng; xóa container"
+    },
+    {
+     "cmd": "docker exec -it web sh",
+     "desc": "Chạy lệnh trong container"
+    },
+    {
+     "cmd": "docker logs -f web",
+     "desc": "Xem đầu ra"
+    },
+    {
+     "cmd": "docker inspect web",
+     "desc": "Chi tiết JSON"
+    },
+    {
+     "cmd": "docker attach web",
+     "desc": "Gắn lại vào container"
+    }
+   ]
+  },
+  {
+   "title": "Image",
+   "rows": [
+    {
+     "cmd": "docker images",
+     "desc": "Liệt kê"
+    },
+    {
+     "cmd": "docker pull redis:4.0",
+     "desc": "Tải một phiên bản"
+    },
+    {
+     "cmd": "docker rmi nginx",
+     "desc": "Xóa image"
+    },
+    {
+     "cmd": "docker history img",
+     "desc": "Xem các lớp"
+    },
+    {
+     "cmd": "docker system prune",
+     "desc": "Dọn rác"
+    }
+   ]
+  },
+  {
+   "title": "Cổng, dữ liệu, cấu hình",
+   "rows": [
+    {
+     "cmd": "-p 8080:80",
+     "desc": "Cổng host:container"
+    },
+    {
+     "cmd": "-v data:/var/lib/mysql",
+     "desc": "Volume mount"
+    },
+    {
+     "cmd": "-v /opt/data:/var/lib/mysql",
+     "desc": "Bind mount"
+    },
+    {
+     "cmd": "--mount type=bind,source=...,target=...",
+     "desc": "Bind mount kiểu mới"
+    },
+    {
+     "cmd": "-e APP_COLOR=blue",
+     "desc": "Biến môi trường"
+    },
+    {
+     "cmd": "--cpus=.5 --memory=100m",
+     "desc": "Giới hạn tài nguyên"
+    }
+   ]
+  },
+  {
+   "title": "Build và chia sẻ",
+   "rows": [
+    {
+     "cmd": "docker build -t user/app .",
+     "desc": "Build từ Dockerfile"
+    },
+    {
+     "cmd": "docker login",
+     "desc": "Đăng nhập registry"
+    },
+    {
+     "cmd": "docker push user/app",
+     "desc": "Đẩy lên"
+    },
+    {
+     "cmd": "docker tag app localhost:5000/app",
+     "desc": "Tag cho registry riêng"
+    },
+    {
+     "cmd": "docker run -d -p 5000:5000 registry:2",
+     "desc": "Dựng registry riêng"
+    }
+   ]
+  },
+  {
+   "title": "Mạng và Compose",
+   "rows": [
+    {
+     "cmd": "docker network ls",
+     "desc": "Liệt kê mạng"
+    },
+    {
+     "cmd": "docker network create --driver bridge my-net",
+     "desc": "Tạo mạng"
+    },
+    {
+     "cmd": "--network my-net",
+     "desc": "Chạy trong mạng đó"
+    },
+    {
+     "cmd": "docker compose up -d",
+     "desc": "Dựng cả stack"
+    },
+    {
+     "cmd": "docker compose ps  logs -f",
+     "desc": "Xem trạng thái, log"
+    },
+    {
+     "cmd": "docker compose down",
+     "desc": "Gỡ cả stack"
+    }
+   ]
+  },
+  {
+   "title": "Swarm và Kubernetes",
+   "rows": [
+    {
+     "cmd": "docker swarm init",
+     "desc": "Tạo cụm Swarm"
+    },
+    {
+     "cmd": "docker service create --replicas=3 nginx",
+     "desc": "Dịch vụ 3 bản"
+    },
+    {
+     "cmd": "kubectl get nodes",
+     "desc": "Liệt kê node"
+    },
+    {
+     "cmd": "kubectl create deployment web --image=nginx",
+     "desc": "Chạy ứng dụng"
+    },
+    {
+     "cmd": "kubectl scale deployment web --replicas=5",
+     "desc": "Co giãn"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "topic": "container-vm",
+   "q": "Host chạy Ubuntu. Chạy được container nào?",
+   "options": [
+    "Container Windows Server",
+    "Container CentOS hoặc Debian",
+    "Cả hai"
+   ],
+   "answer": 1,
+   "explain": "Container dùng chung kernel Linux của host, nên chỉ chạy được bản phân phối Linux."
+  },
+  {
+   "topic": "image-container",
+   "q": "Quan hệ giữa image và container?",
+   "options": [
+    "Image là container đã dừng",
+    "Image là khuôn chỉ đọc, container là một bản đang chạy của nó",
+    "Hai tên gọi của cùng một thứ"
+   ],
+   "answer": 1,
+   "explain": "Một image tạo được nhiều container."
+  },
+  {
+   "topic": "vong-doi",
+   "q": "docker run ubuntu chạy xong là Exited ngay. Vì sao?",
+   "options": [
+    "Image bị lỗi",
+    "Không có tiến trình nào giữ container sống",
+    "Thiếu cổng"
+   ],
+   "answer": 1,
+   "explain": "Container sống đúng bằng tiến trình chính của nó."
+  },
+  {
+   "topic": "run-ps-rm",
+   "q": "Muốn thấy cả container đã dừng?",
+   "options": [
+    "docker ps -a",
+    "docker images",
+    "docker logs"
+   ],
+   "answer": 0,
+   "explain": "Không có -a, docker ps chỉ hiện container đang chạy."
+  },
+  {
+   "topic": "images-pull",
+   "q": "docker rmi centos báo image đang được dùng. Làm gì?",
+   "options": [
+    "Khởi động lại Docker",
+    "Xóa các container dùng centos trước",
+    "Dùng docker pull centos"
+   ],
+   "answer": 1,
+   "explain": "Image chỉ xóa được khi không còn container nào phụ thuộc."
+  },
+  {
+   "topic": "tag",
+   "q": "docker run redis không ghi tag thì chạy bản nào?",
+   "options": [
+    "Bản cũ nhất",
+    "Bản gắn tag latest",
+    "Hỏi người dùng"
+   ],
+   "answer": 1,
+   "explain": "Tag mặc định là latest, do tác giả image quyết định."
+  },
+  {
+   "topic": "port",
+   "q": "-p 80:5000 nghĩa là?",
+   "options": [
+    "Cổng 80 của host vào cổng 5000 của container",
+    "Cổng 80 của container vào cổng 5000 của host",
+    "Mở cả hai cổng trong container"
+   ],
+   "answer": 0,
+   "explain": "Bên trái là host, bên phải là container."
+  },
+  {
+   "topic": "volume",
+   "q": "Xóa container MySQL chạy không có -v thì dữ liệu?",
+   "options": [
+    "Vẫn còn trong image",
+    "Mất theo container",
+    "Tự chuyển vào volume"
+   ],
+   "answer": 1,
+   "explain": "Dữ liệu nằm ở lớp ghi của container."
+  },
+  {
+   "topic": "detach-logs",
+   "q": "Container chạy nền với -d. Xem nó in gì ra bằng?",
+   "options": [
+    "docker logs",
+    "docker history",
+    "docker ps -a"
+   ],
+   "answer": 0,
+   "explain": "docker logs -f để theo dõi tiếp."
+  },
+  {
+   "topic": "layer",
+   "q": "Dockerfile cài thư viện trước, COPY app.py sau. Sửa app.py rồi build lại thì?",
+   "options": [
+    "Build lại từ đầu",
+    "Chỉ bước COPY app.py và các bước sau nó",
+    "Không build gì"
+   ],
+   "answer": 1,
+   "explain": "Các bước phía trên dùng cache."
+  },
+  {
+   "topic": "build-push",
+   "q": "docker push my-app báo requested access is denied. Lý do thường gặp?",
+   "options": [
+    "Image quá lớn",
+    "Tên thiếu tài khoản nên bị đẩy vào library",
+    "Thiếu Dockerfile"
+   ],
+   "answer": 1,
+   "explain": "Đặt tên user/my-app và docker login trước khi push."
+  },
+  {
+   "topic": "env",
+   "q": "Đổi màu nền web mà không sửa code?",
+   "options": [
+    "docker run -e APP_COLOR=blue ...",
+    "docker build --color blue",
+    "Sửa file trong container"
+   ],
+   "answer": 0,
+   "explain": "Ứng dụng đọc màu từ biến môi trường."
+  },
+  {
+   "topic": "compose-file",
+   "q": "Trong Compose (từ phiên bản 2), dịch vụ vote gọi Redis bằng gì?",
+   "options": [
+    "IP 172.17.0.2",
+    "Tên dịch vụ redis",
+    "Phải khai báo links"
+   ],
+   "answer": 1,
+   "explain": "Compose tự tạo mạng riêng có DNS theo tên dịch vụ."
+  },
+  {
+   "topic": "network",
+   "q": "Hai container trên bridge mặc định, không --link. Gọi nhau bằng tên được không?",
+   "options": [
+    "Được",
+    "Không, cần mạng tự tạo",
+    "Chỉ khi cùng image"
+   ],
+   "answer": 1,
+   "explain": "DNS theo tên chỉ có trên mạng tự tạo."
+  },
+  {
+   "topic": "kubernetes",
+   "q": "Thành phần Kubernetes lưu toàn bộ trạng thái cụm?",
+   "options": [
+    "kubelet",
+    "etcd",
+    "scheduler"
+   ],
+   "answer": 1,
+   "explain": "etcd là kho khóa giá trị phân tán."
+  }
+ ]
+}
