@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shell Script Sổ tay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: sổ tay kỹ thuật thân thiện, người mới đọc được, người đi làm vẫn thấy chính xác
+   IDEA sổ tay của trạm điều khiển phóng tên lửa: dải cobalt, bảng điều khiển các bước, script là nhật ký phóng
+   PICTURE script phóng tên lửa lớn dần qua từng bài, dòng mới thêm được tô sáng, kèm đường ray 6 chặng
+   COLOUR trắng, mực đen, cobalt #1240e0, vùng nhạt #eef2ff, vàng ghi chú #fff4cc, đỏ #c41f35 cho lỗi
+   TYPE Space Grotesk 600 + Inter, JetBrains Mono cho code
+   LAYOUT dải tiêu đề, đường ray toàn chiều rộng, script lớn dần (danh sách bài trái, code phải); phone xếp dọc */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0d0f14,#e8ebf5);--mute:light-dark(#4a5060,#9aa3ba);--co:light-dark(#1240e0,#6f8fff);--coInk:#fff;--pale:light-dark(#eef2ff,#121a33);--note:light-dark(#fff4cc,#2a2410);--noteRule:light-dark(#e8c95a,#6b5a1e);--rule:light-dark(#d5dbea,#26304d);--bad:light-dark(#c41f35,#ff7a8a);--good:light-dark(#0b7a53,#3fd29b);--code:light-dark(#0d1430,#060912)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,3vw,36px);text-wrap:balance}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.lead{color:var(--mute);max-width:72ch;margin:10px 0 0}
+pre,.scroll{overflow-x:auto}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
+p code,li code,td code,dd code{background:var(--pale);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--co)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0!important;text-align:right}.stack td::before{content:attr(data-l);font-weight:600;color:var(--mute);text-align:left}}
+</style>
+</head>
+<body>
+
+<style>
+.strip{background:var(--co);color:var(--coInk)}
+.strip .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 48px;align-items:end}
+.strip h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
+.strip p{margin:14px 0 0;max-width:62ch;font-size:17px}
+.back{display:inline-flex;align-items:center;min-height:40px;color:#fff;font-weight:600;font-size:14.5px;margin-bottom:14px;text-decoration:none;border-bottom:1px solid #ffffff80}
+.back:hover,.back:focus-visible{border-bottom-color:#fff;outline:none}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ffffff55}
+.facts div{padding:12px 12px 0 0}
+.facts b{display:block;font:600 clamp(24px,3vw,32px)/1 "Space Grotesk",sans-serif}
+.facts span{font-size:13px}
+@media(max-width:760px){.strip .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="strip band">
+ <div class="wrap">
+  <div>
+   <a class="back" href="index.html">← Thư viện khóa học</a>
+   <h1>Shell Script cho người mới: tự động hóa bằng Bash</h1>
+   <p>Tóm tắt khóa Shell Scripts for Beginners của KodeKloud (Mumshad Mannambeth và Vijin Palazhi). Học qua một dự án vui: viết script phóng tên lửa vào vũ trụ, rồi áp dụng để triển khai một website bán hàng thật trên Linux.</p>
+  </div>
+  <div class="facts">
+   <div><b>17</b><span>bài giảng</span></div>
+   <div><b>0</b><span>kiến thức lập trình cần có</span></div>
+   <div><b>1</b><span>dự án LAMP thật</span></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.nav .scroll{display:flex;gap:4px;max-width:1240px;margin-inline:auto;padding:8px max(5vw,16px);white-space:nowrap}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:500;padding:10px 12px;border-radius:6px;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover,.nav a:focus-visible{background:var(--pale);outline:2px solid var(--co);outline-offset:-2px}
+@media(max-width:900px){.nav{position:static}}
+</style>
+<nav class="nav" aria-label="Mục lục"><div class="scroll">
+ <a href="#bat-dau">Đọc thế nào</a><a href="#nen-tang">Kiến thức nền</a><a href="#lo-trinh">Lộ trình bài</a><a href="#script-lon-dan">Script lớn dần</a><a href="#bai">15 bài học</a><a href="#tra-cuu">Bảng tra cú pháp</a><a href="#du-an">Dự án LAMP</a><a href="#thuat-ngu">Thuật ngữ</a><a href="#trac-nghiem">Trắc nghiệm</a><a href="#thoi-quen">Thói quen tốt</a>
+</div></nav>
+
+<style>
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.path{border:1px solid var(--rule);border-top:4px solid var(--co);border-radius:6px;padding:16px 18px}
+.path h3{font-size:19px;margin-bottom:6px}
+.path ol{margin:8px 0 0;padding-left:20px}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:22px}
+.uses div{background:var(--pale);border-radius:6px;padding:12px 14px;font-size:15px}
+.uses b{display:block;font-family:"Space Grotesk",sans-serif}
+@media(max-width:820px){.paths{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="bat-dau" class="band">
+ <div class="wrap">
+  <h2>Shell script là gì, và đọc trang này thế nào</h2>
+  <p class="lead">Shell script là một file văn bản chứa các lệnh Linux xếp theo thứ tự. Thay vì gõ tay từng lệnh mỗi ngày, bạn viết chúng vào file một lần rồi chạy file đó. Khóa học dành cho người chưa từng lập trình; chỉ cần biết gõ vài lệnh Linux cơ bản.</p>
+  <div class="uses">
+   <div><b>Sao lưu hằng ngày</b>Tự nén và chép dữ liệu đi nơi khác mỗi đêm.</div>
+   <div><b>Cài đặt hàng loạt</b>Cài, vá phần mềm trên nhiều server cùng lúc.</div>
+   <div><b>Giám sát</b>Kiểm tra CPU, RAM, ổ đĩa định kỳ, báo động khi vượt ngưỡng.</div>
+   <div><b>Kiểm tra hệ thống</b>Ai đang đăng nhập, process nào ngốn tài nguyên, tìm nguyên nhân lỗi trong nhiều file log.</div>
+  </div>
+  <div class="paths">
+   <div class="path"><h3>Chưa làm kỹ thuật</h3><ol><li>Đọc <a href="#nen-tang">7 khái niệm nền</a>.</li><li>Bấm qua từng bước ở <a href="#script-lon-dan">script lớn dần</a>.</li><li>Ở mỗi bài, đọc “Hiểu đơn giản” và “Ví von”.</li></ol></div>
+   <div class="path"><h3>Fresher, sinh viên</h3><ol><li>Đọc hết 15 bài, tự gõ lại code trên máy Linux hoặc WSL.</li><li>Giữ <a href="#tra-cuu">bảng tra cú pháp</a> bên cạnh.</li><li>Làm <a href="#trac-nghiem">trắc nghiệm</a> và <a href="#du-an">dự án LAMP</a>.</li></ol></div>
+   <div class="path"><h3>Đã đi làm</h3><ol><li>Lướt mục “Nâng cao” ở mỗi bài.</li><li>Xem script deploy hoàn chỉnh ở cuối <a href="#du-an">dự án</a>.</li><li>Rà script của bạn bằng <a href="#thoi-quen">danh sách thói quen tốt</a>.</li></ol></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.basics{background:var(--pale);border-block:1px solid var(--rule)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-top:22px}
+.bcard{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:16px 18px}
+.bcard h3{font-size:18px;margin-bottom:6px}
+.bcard p{margin:0 0 8px}
+.bcard pre{margin:0;background:var(--code);color:#dfe6ff;padding:10px 12px;border-radius:6px;font-size:13px}
+</style>
+<section id="nen-tang" class="band basics">
+ <div class="wrap">
+  <h2>7 khái niệm nền cần biết trước</h2>
+  <p class="lead">Khóa học yêu cầu kiến thức Linux cơ bản (khóa Linux Basics). Nếu bạn chưa học, 7 khái niệm này là đủ để theo kịp.</p>
+  <div class="bgrid" id="basics"></div>
+ </div>
+</section>
+
+<style>
+.rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative;margin-top:22px}
+.st{position:relative;padding:0 12px 0 0}
+.st h3{font-size:19px;display:flex;align-items:center;gap:10px;padding-bottom:14px}
+.st h3 i{width:18px;height:18px;border-radius:50%;background:var(--bg);border:4px solid var(--co);flex:none;position:relative;z-index:1}
+.st::before{content:"";position:absolute;left:0;right:0;top:10px;height:4px;background:var(--co)}
+.st:last-child::before{right:auto;width:30px}
+.chip{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--pale);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin:0 0 8px;min-height:44px;transition:transform .15s,border-color .15s}
+.chip:hover,.chip:focus-visible{border-color:var(--co);transform:translateY(-2px);outline:none}
+.chip b{font:700 14px/1.4 "Space Grotesk",sans-serif;color:var(--co);min-width:1.8em}
+.chip span{font-size:14px;line-height:1.35}
+.rocket{position:absolute;top:-2px;width:22px;height:16px;animation:fly 10s linear infinite;z-index:2}
+@keyframes fly{0%{left:0}100%{left:calc(100% - 44px)}}
+@media(max-width:900px){.rail{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}.rocket{display:none}.st:nth-child(4)::before{right:0;width:auto}}
+@media(max-width:600px){.rail{grid-template-columns:minmax(0,1fr)}.st{padding:0 0 8px 26px}.st::before,.st:nth-child(4)::before{left:7px;right:auto;top:0;bottom:0;width:4px;height:auto}.st:last-child::before{height:20px;bottom:auto}.st h3{margin-left:-26px}}
+</style>
+<section id="lo-trinh" class="band">
+ <div class="wrap">
+  <h2>15 bài học, 6 chặng, một tên lửa</h2>
+  <p class="lead">Khóa học đi theo trình tự: viết được script đầu tiên, cho nó nhận đầu vào, biết tự ra quyết định, biết lặp lại, đóng gói gọn gàng, rồi đem ra làm dự án thật.</p>
+  <div class="rail" id="rail"><svg class="rocket" viewBox="0 0 22 16" aria-hidden="true"><path d="M2 8 L14 3 Q21 8 14 13 Z" fill="var(--bad)"/><path d="M2 8 L0 4 L5 6 Z M2 8 L0 12 L5 10 Z" fill="var(--co)"/></svg></div>
+ </div>
+</section>
+
+<style>
+.grow{background:var(--pale);border-block:1px solid var(--rule)}
+.gw{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px 32px;margin-top:22px;align-items:start}
+.steps{display:grid;gap:6px}
+.sb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;text-align:left;font:15px/1.35 Inter,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.sb b{font:600 13px/1.4 "Space Grotesk",sans-serif;color:var(--mute)}
+.sb:hover,.sb:focus-visible{border-color:var(--co);outline:none}
+.sb[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
+.sb[aria-pressed=true] b{color:#ffffffcc}
+.term{background:var(--code);border-radius:10px;overflow:hidden;color:#dfe6ff;position:sticky;top:84px}
+.term .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#ffffff10;font:500 13px "JetBrains Mono",monospace;color:#b8c4ff}
+.term .bar i{width:11px;height:11px;border-radius:50%;background:#ff6b6b}.term .bar i:nth-child(2){background:#ffd166}.term .bar i:nth-child(3){background:#3fd29b}
+.term .bar span{margin-left:8px;overflow-wrap:anywhere}
+.term pre{margin:0;padding:12px 0;counter-reset:l;min-height:300px}
+.term pre div{padding:0 16px 0 52px;position:relative;white-space:pre;min-height:1.55em;line-height:1.55}
+.term pre div::before{counter-increment:l;content:counter(l);position:absolute;left:0;width:38px;text-align:right;color:#6d78a8}
+.term pre div.add{background:#3fd29b26;box-shadow:inset 3px 0 0 #3fd29b}
+.term .why{padding:12px 16px;background:#ffffff0d;font:15px/1.55 Inter,sans-serif;color:#e8ebf5;border-top:1px solid #ffffff1a}
+.term .why b{color:#7fe0b8}
+@media(max-width:860px){.gw{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}.term{position:static}}
+</style>
+<section id="script-lon-dan" class="band grow">
+ <div class="wrap">
+  <h2>Xem script phóng tên lửa lớn dần qua từng bài</h2>
+  <p class="lead">Đây là xương sống của khóa học: cùng một script, mỗi bài thêm một kỹ thuật để nó gọn hơn, thông minh hơn. Chọn một bước; dòng tô xanh là phần mới thêm hoặc vừa sửa ở bước đó. Các lệnh <code>rocket-...</code> là lệnh giả lập có sẵn trong phòng lab của khóa.</p>
+  <div class="gw">
+   <div class="steps" id="steps" role="group" aria-label="Chọn bước"></div>
+   <div class="term" aria-live="polite"><div class="bar"><i></i><i></i><i></i><span id="fname"></span></div><pre id="code"></pre><div class="why" id="why"></div></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.fx{border-top:1px solid var(--rule)}
+.fx>.wrap{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:24px 48px}
+.fx aside{align-self:start;position:sticky;top:84px}
+.fx .num{font:700 clamp(44px,6vw,68px)/.9 "Space Grotesk",sans-serif;color:var(--co)}
+.fx h3{font-size:clamp(24px,2.6vw,30px);margin-top:10px;text-wrap:balance}
+.fx .rule{margin:10px 0 0;font-size:15px;color:var(--mute)}
+.fx .stage{display:inline-block;margin-top:12px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--pale);color:var(--co)}
+.fx .mem{margin-top:16px;border-top:2px solid var(--ink);padding-top:10px;font-weight:600;font-size:15.5px}
+.fx .mem small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 28px}
+.easy{grid-column:1/-1;background:var(--pale);border-radius:8px;padding:16px 20px;font-size:17.5px;line-height:1.6}
+.easy b{font-family:"Space Grotesk",sans-serif;display:block;font-size:15px;color:var(--co);margin-bottom:4px}
+.easy p{margin:0}
+.note{grid-column:1/-1;background:var(--note);border:1px solid var(--noteRule);border-radius:6px;padding:12px 16px}
+.note b{display:block;font-family:"Space Grotesk",sans-serif;margin-bottom:2px}
+.box h4{font:600 16.5px/1.3 "Space Grotesk",sans-serif;margin:0 0 6px}
+.box ul{margin:0;padding-left:18px}
+.box li{margin-bottom:7px}
+.bad h4{color:var(--bad)}
+.bad li::marker{color:var(--bad)}
+.terms{grid-column:1/-1}
+.terms dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px 16px;margin:0}
+.terms dl div{border-left:3px solid var(--rule);padding:2px 0 2px 10px}
+.terms dt{font-weight:600;font-size:15px}
+.terms dd{margin:0;font-size:14.5px;color:var(--mute)}
+.code{grid-column:1/-1;position:relative}
+.code .cap{font-size:14px;color:var(--mute);margin-bottom:6px;font-weight:600}
+.code pre{margin:0;background:var(--code);color:#dfe6ff;padding:16px;border-radius:8px 8px 0 0;line-height:1.55}
+.code ol{margin:0;padding:12px 16px 12px 36px;background:var(--pale);border:1px solid var(--rule);border-top:0;border-radius:0 0 8px 8px;font-size:15px}
+.code ol li{margin-bottom:4px}
+.copy{position:absolute;right:8px;top:34px;font:500 13px Inter,sans-serif;background:#ffffff1a;color:#fff;border:1px solid #ffffff40;border-radius:6px;padding:0 12px;min-height:36px;cursor:pointer}
+.copy:hover,.copy:focus-visible{background:#ffffff33;outline:2px solid #fff}
+.sen{grid-column:1/-1;border:1px solid var(--rule);border-left:4px solid var(--co);border-radius:6px;padding:14px 18px}
+.sen h4{color:var(--co)}
+@media(max-width:860px){.fx>.wrap,.body{grid-template-columns:minmax(0,1fr)}.fx aside{position:static}}
+</style>
+<section id="bai">
+ <div class="band" style="padding-bottom:8px"><div class="wrap"><h2>15 bài học, giải thích từ dễ đến sâu</h2><p class="lead">Mỗi bài theo thứ tự: hiểu đơn giản, ví von đời thường, chuyện gì xảy ra trong khóa học, code giải thích từng dòng, sai lầm thường gặp, thuật ngữ và phần nâng cao. Phần nâng cao là bổ sung từ kinh nghiệm thực tế, không có trong khóa.</p></div></div>
+ <div id="cards"></div>
+</section>
+
+<style>
+.cheat{background:var(--pale);border-block:1px solid var(--rule)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin-top:22px}
+.ct{background:var(--bg);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.ct h3{font-size:17px;padding:12px 14px;border-bottom:1px solid var(--rule)}
+.ct table{width:100%;border-collapse:collapse;font-size:14.5px}
+.ct td{padding:8px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+.ct tr:last-child td{border-bottom:0}
+.ct td:first-child{width:45%}
+.ct code{background:none;padding:0;font-size:13.5px;color:var(--co);font-weight:600;overflow-wrap:anywhere}
+</style>
+<section id="tra-cuu" class="band cheat">
+ <div class="wrap">
+  <h2>Bảng tra cú pháp nhanh</h2>
+  <p class="lead">Gom mọi cú pháp trong khóa vào một chỗ để tra khi viết script. Chi tiết và ví dụ nằm ở từng bài phía trên.</p>
+  <div class="cgrid" id="cheat"></div>
+ </div>
+</section>
+
+<style>
+.proj .pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 40px;margin-top:22px}
+.stack3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.stack3 div{border-radius:8px;padding:14px;color:#fff;background:var(--co)}
+.stack3 div:nth-child(2){background:color-mix(in srgb,var(--co) 82%,#000)}
+.stack3 div:nth-child(3){background:color-mix(in srgb,var(--co) 66%,#000)}
+.stack3 div:nth-child(4){background:color-mix(in srgb,var(--co) 50%,#000)}
+.stack3 b{display:block;font:700 30px/1 "Space Grotesk",sans-serif}
+.stack3 span{font-size:14px}
+.ps{list-style:none;margin:0;padding:0;counter-reset:s}
+.ps li{counter-increment:s;position:relative;padding:12px 0 12px 46px;border-bottom:1px solid var(--rule)}
+.ps li::before{content:counter(s);position:absolute;left:0;top:12px;width:32px;height:32px;border-radius:50%;background:var(--pale);color:var(--co);font:700 15px/32px "Space Grotesk",sans-serif;text-align:center}
+.ps h4{margin:0 0 4px;font:600 17px/1.3 "Space Grotesk",sans-serif}
+.ps p{margin:0 0 6px}
+.ps pre{margin:6px 0 0;background:var(--code);color:#dfe6ff;padding:10px 12px;border-radius:6px;font-size:13px;line-height:1.5}
+.ps .chk{font-size:14.5px;color:var(--good);font-weight:600}
+.side h3{font-size:20px;margin:0 0 8px}
+.side .note{margin-bottom:16px}
+.full{margin-top:28px;position:relative}
+.full pre{margin:0;background:var(--code);color:#dfe6ff;padding:16px;border-radius:8px;line-height:1.5;max-height:560px;overflow:auto}
+@media(max-width:860px){.proj .pgrid{grid-template-columns:minmax(0,1fr)}.stack3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="du-an" class="band proj">
+ <div class="wrap">
+  <h2>Dự án cuối khóa: triển khai web bán hàng KodeKloud E-commerce</h2>
+  <p class="lead">Bài 16 và 17 chuyển từ tên lửa sang việc thật: dựng một cửa hàng điện tử giả lập trên một máy CentOS. Ứng dụng dùng bộ LAMP. Bạn không cần giỏi database hay lập trình web; việc chính là chạy đúng các lệnh theo đúng thứ tự, kiểm tra từng bước, rồi gói tất cả vào một script.</p>
+  <div class="stack3">
+   <div><b>L</b><span>Linux: hệ điều hành, ở đây là CentOS</span></div>
+   <div><b>A</b><span>Apache httpd: web server trả trang cho trình duyệt</span></div>
+   <div><b>M</b><span>MariaDB: bản tách nhánh cộng đồng của MySQL, gần như y hệt</span></div>
+   <div><b>P</b><span>PHP: ngôn ngữ của file index.php</span></div>
+  </div>
+  <div class="pgrid">
+   <ol class="ps" id="proj"></ol>
+   <div class="side">
+    <div class="note"><b>Ví von đời thường</b>Mở một tiệm bán hàng: lắp cửa và khóa (firewall), dựng kho hàng và nhập hàng (database), thuê nhân viên đứng quầy (Apache + PHP), treo bảng hàng (mã nguồn web), rồi nói cho nhân viên biết kho ở đâu (sửa địa chỉ database trong index.php).</div>
+    <h3>Một máy hay nhiều máy</h3>
+    <p>Trong bài, database, Apache và PHP nằm chung một máy (single node). Khi tách ra nhiều máy (multi node), các lệnh gần như giữ nguyên, chỉ khác phần kết nối:</p>
+    <ul>
+     <li>Trên web server: file <code>index.php</code> phải chứa địa chỉ IP của máy database.</li>
+     <li>Trên database: khi tạo user, cấp quyền cho địa chỉ IP của web server thay vì <code>localhost</code>.</li>
+    </ul>
+    <h3 style="margin-top:20px">Hai lỗi giảng viên cố ý cho xem</h3>
+    <ul>
+     <li><b>Báo lỗi database:</b> <code>index.php</code> đang trỏ tới 172.20.1.101, không tồn tại trong lab. Tìm dòng <code>mysqli_connect</code>, đổi IP thành <code>localhost</code>.</li>
+     <li><b>Vẫn thấy trang mặc định:</b> nếu thư mục có cả <code>index.html</code>, Apache ưu tiên file đó. Sửa <code>DirectoryIndex</code> trong <code>httpd.conf</code> thành <code>index.php</code> rồi <b>khởi động lại httpd</b>; quên khởi động lại thì thay đổi không có tác dụng.</li>
+    </ul>
+    <h3 style="margin-top:20px">Cách kiểm tra khi có sự cố</h3>
+    <ul>
+     <li>Dịch vụ có chạy không: <code>sudo systemctl status firewalld</code>, <code>mariadb</code>, <code>httpd</code>.</li>
+     <li>Cổng đã mở chưa: <code>sudo firewall-cmd --list-all</code>. Thêm rule xong phải <code>--reload</code> mới thấy.</li>
+     <li>Dữ liệu đã vào chưa: <code>SHOW DATABASES;</code>, <code>USE ecomdb;</code>, <code>SELECT * FROM products;</code></li>
+     <li>Web trả về gì: <code>curl http://localhost</code>.</li>
+    </ul>
+    <p style="font-size:14.5px;color:var(--mute)">Ghi chú: CentOS 7 đã hết hỗ trợ từ 6/2024; khi tự làm lab hãy dùng Rocky Linux hoặc AlmaLinux, các lệnh <code>yum</code>/<code>dnf</code> và <code>systemctl</code> giữ nguyên.</p>
+   </div>
+  </div>
+  <div class="full">
+   <h3 style="font-size:20px;margin-bottom:6px">Gộp mọi thứ đã học: script deploy hoàn chỉnh</h3>
+   <p style="margin:0 0 10px;color:var(--mute)">Phần biên soạn thêm, không có trong phụ đề. Script dùng gần đủ kiến thức của khóa: shebang, biến, hàm, tham số hàm, if, vòng lặp for, exit code. Mật khẩu ở đây là dữ liệu mẫu của lab; khi làm thật đừng ghi mật khẩu vào script.</p>
+   <pre><code id="deploy"></code></pre>
+   <button class="copy" type="button" id="copyDeploy" style="top:auto;bottom:12px">Copy</button>
+  </div>
+ </div>
+</section>
+
+<style>
+.gl{background:var(--pale);border-block:1px solid var(--rule)}
+.search{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.search input{font:16px Inter,sans-serif;flex:1 1 260px;min-height:46px;padding:0 14px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+.search input:focus{outline:2px solid var(--co);border-color:var(--co)}
+.glist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 18px;margin-top:16px}
+.gi{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:12px 14px}
+.gi b{font-family:"Space Grotesk",sans-serif;font-size:16px}
+.gi a{font-size:13px;margin-left:6px;text-decoration:none;font-weight:600}
+.gi p{margin:4px 0 0;font-size:15px}
+</style>
+<section id="thuat-ngu" class="band gl">
+ <div class="wrap">
+  <h2>Bảng tra thuật ngữ</h2>
+  <p class="lead">Gõ một từ để lọc, gõ không dấu cũng được. Đường link bên cạnh dẫn tới bài nói về từ đó.</p>
+  <div class="search"><input id="gq" type="search" placeholder="Ví dụ: PATH, chmod, exit code" aria-label="Tìm thuật ngữ"></div>
+  <div class="glist" id="glist"></div>
+  <p id="gempty" hidden style="color:var(--mute)">Không có thuật ngữ khớp. Thử từ ngắn hơn.</p>
+ </div>
+</section>
+
+<style>
+.quiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:28px 48px;align-items:start;margin-top:20px}
+.qq{border-bottom:1px solid var(--rule);padding:16px 0}
+.qq h3{font:600 17.5px/1.4 Inter,sans-serif;letter-spacing:0;margin-bottom:10px}
+.qq h3 b{color:var(--co);font-family:"Space Grotesk",sans-serif;margin-right:6px}
+.qq pre{margin:0 0 10px;background:var(--code);color:#dfe6ff;padding:10px 12px;border-radius:6px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;font:15.5px/1.4 Inter,sans-serif;padding:10px 14px;min-height:44px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opt code{background:var(--pale);padding:1px 5px;border-radius:4px}
+.opt:hover:not(:disabled),.opt:focus-visible{border-color:var(--co);outline:none;background:var(--pale)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--bg))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.exp{margin:10px 0 0;font-size:15px;padding:10px 14px;border-left:4px solid var(--co);background:var(--pale)}
+.panel{position:sticky;top:90px;border:1px solid var(--rule);border-radius:8px;padding:20px;background:var(--pale)}
+.panel .big{font:700 clamp(44px,6vw,64px)/1 "Space Grotesk",sans-serif;color:var(--co)}
+.meter{height:12px;background:var(--bg);border:1px solid var(--rule);border-radius:99px;overflow:hidden;margin:14px 0}
+.meter i{display:block;height:100%;background:var(--co);width:0;transition:width .3s}
+.btn{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--co);background:var(--bg);color:var(--co);cursor:pointer}
+.btn:hover,.btn:focus-visible{background:var(--co);color:#fff;outline:none}
+.chk label{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--rule);cursor:pointer;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--co);flex:none;margin-top:3px}
+@media(max-width:820px){.quiz{grid-template-columns:minmax(0,1fr)}.panel{position:static;order:-1}}
+</style>
+<section id="trac-nghiem" class="band">
+ <div class="wrap">
+  <h2>15 câu trắc nghiệm, mỗi bài một câu</h2>
+  <p class="lead">Chọn đáp án để xem giải thích ngay.</p>
+  <div class="quiz">
+   <div id="quiz"></div>
+   <aside class="panel" aria-live="polite"><div class="big" id="qsc">0/15</div><p id="qmsg" style="margin:8px 0 14px">Đúng 0 câu, đã làm 0 câu.</p><button class="btn" id="qreset" type="button">Làm lại</button></aside>
+  </div>
+ </div>
+</section>
+
+<section id="thoi-quen" class="band gl">
+ <div class="wrap">
+  <h2>12 thói quen của một script tốt</h2>
+  <p class="lead">Gom từ các “best practice” giảng viên nhắc trong khóa. Tick những điều script của bạn đã làm được; kết quả lưu trên trình duyệt này.</p>
+  <div class="quiz">
+   <div class="chk" id="habits"></div>
+   <aside class="panel" aria-live="polite"><div class="big" id="hsc">0/12</div><div class="meter"><i id="hbar"></i></div><p id="hmsg" style="margin:0 0 14px">Chưa tick mục nào.</p><button class="btn" id="hreset" type="button">Làm lại</button></aside>
+  </div>
+ </div>
+</section>
+
+<style>
+footer{padding:20px max(5vw,16px);font-size:13.5px;color:var(--mute)}
+</style>
+<footer>Nguồn: phụ đề 17 bài khóa Shell Scripts for Beginners (KodeKloud). Lệnh <code>rocket-...</code> là lệnh giả lập trong lab của khóa. Ví von, mục “Nâng cao”, bảng tra, script deploy hoàn chỉnh, thuật ngữ và trắc nghiệm là phần biên soạn thêm. <a href="index.html">Về Thư viện khóa học</a>.</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
+
+const B=[
+["Terminal và shell","Terminal là cửa sổ đen để gõ lệnh. Shell là chương trình đứng sau, đọc lệnh bạn gõ và thực hiện. Bash là shell phổ biến nhất trên Linux.","$ echo Xin chào\nXin chào"],
+["Lệnh và tham số","Một lệnh gồm tên lệnh và các phần đi sau nó (tham số, tùy chọn). Ví dụ ls liệt kê file, -l là tùy chọn hiển thị chi tiết.","$ ls -l /home"],
+["Thư mục và đường dẫn","Mọi file nằm trong cây thư mục bắt đầu từ /. Thư mục nhà của người dùng michael là /home/michael, viết tắt ~.","$ mkdir lunar-mission\n$ cd lunar-mission"],
+["Quyền file","Mỗi file có ba quyền: đọc (r), ghi (w), chạy (x). Script phải có quyền x mới chạy trực tiếp được.","-rw-r--r--  chưa chạy được\n-rwxr-xr-x  chạy được"],
+["Biến môi trường PATH","Danh sách các thư mục mà Linux tìm khi bạn gõ tên một lệnh. Không tìm thấy thì báo command not found.","$ echo $PATH\n/usr/local/bin:/usr/bin:/bin"],
+["Đầu ra và ống dẫn |","Lệnh in kết quả ra màn hình (đầu ra chuẩn). Dấu | đưa đầu ra của lệnh trước làm đầu vào cho lệnh sau.","$ cat log.txt | wc -l\n42"],
+["Script","File văn bản chứa nhiều lệnh, chạy lần lượt từ trên xuống. Đuôi .sh để báo đây là shell script.","$ bash create-and-launch-rocket.sh"]];
+document.getElementById("basics").innerHTML=B.map(b=>`<div class="bcard"><h3>${esc(b[0])}</h3><p>${esc(b[1])}</p><pre>${esc(b[2])}</pre></div>`).join("");
+
+const L=[
+{n:"01",id:"gioi-thieu",t:"Shell script là gì",s:"Tự động hóa việc lặp đi lặp lại của quản trị hệ thống",st:"Khởi đầu",
+mem:"Việc gì phải gõ đi gõ lại, hãy viết thành script.",
+easy:"Shell script là một file chứa các lệnh Linux theo thứ tự. Chạy file là chạy toàn bộ các lệnh đó. Nó giúp tiết kiệm thời gian, giảm sai sót, và là kỹ năng bắt buộc với ai làm việc với máy chủ.",
+ana:"Như công thức nấu ăn dán trên tủ lạnh: thay vì mỗi lần phải nhớ từng bước, bạn chỉ việc làm theo tờ giấy. Script là tờ công thức mà máy tính tự làm theo.",
+ex:["Giới thiệu khóa: dành cho người mới hoàn toàn với lập trình, kể cả quản trị hệ thống hay kỹ sư IT chưa từng viết code.","Ví dụ dùng script: sao lưu hằng ngày, cài và vá phần mềm trên nhiều server, giám sát CPU/RAM/ổ đĩa và báo động, kiểm tra ai đang đăng nhập, tìm process ngốn tài nguyên, tìm nguyên nhân lỗi trong nhiều file log.","Học qua ví dụ một trạm vũ trụ phóng tên lửa, có phòng lab thực hành chấm bài tự động sau mỗi khái niệm.","Nội dung: script đầu tiên, làm script chạy được như lệnh, biến, điều kiện, vòng lặp for và while, phép tính, best practice, công cụ hỗ trợ.","Yêu cầu: biết Linux cơ bản và dòng lệnh; không cần biết lập trình."],
+bad:["Nghĩ rằng phải giỏi lập trình mới viết được script.","Tự động hóa một việc mà chính mình chưa làm tay thành công lần nào."],
+terms:[["Shell","Chương trình đọc và thực hiện lệnh bạn gõ."],["Shell script","File chứa chuỗi lệnh shell."],["CLI","Giao diện dòng lệnh, gõ lệnh thay vì bấm chuột."]],
+sen:["Script là cửa ngõ vào DevOps: pipeline CI (GitHub Actions, Jenkins) phần lớn là các bước shell.","Khi script vượt khoảng vài trăm dòng hoặc cần xử lý dữ liệu phức tạp, cân nhắc Python hoặc Ansible."]},
+{n:"02",id:"du-an-ten-lua",t:"Dự án phóng tên lửa",s:"Hiểu rõ quy trình trước khi tự động hóa",st:"Khởi đầu",
+mem:"Biết rõ từng bước làm tay, rồi mới viết script.",
+easy:"Bạn là thành viên đội điều phối phóng tên lửa. Trước khi viết script, phải nắm chắc quy trình và các lệnh, vì sai thứ tự là thảm họa. Các nhà khoa học đã làm sẵn những lệnh riêng cho tên lửa, dùng y như lệnh Linux bình thường.",
+ana:"Phi công luôn đọc checklist cất cánh theo đúng thứ tự. Script chính là checklist đó, nhưng tự đọc và tự bấm nút.",
+ex:["Quy trình phóng 5 bước: bật nguồn phụ, chuyển sang nguồn trong, khởi động trình tự tự động, khởi động động cơ chính, cất cánh.","Lệnh tương ứng: `rocket-start-power`, `rocket-internal-power`, `rocket-start-sequence`, `rocket-start-engine`, `rocket-lift-off`.","Lệnh quản lý: `rocket-list` liệt kê, `rocket-add` tạo, `rocket-delete` hủy, `rocket-status` xem trạng thái, `rocket-debug` xem lý do thất bại.","Không cần nhớ các lệnh; lab sẽ cung cấp."],
+bad:["Đổi thứ tự các bước vì thấy “có vẻ không sao”."],
+terms:[["Launch sequence","Trình tự phóng: chuỗi bước phải làm đúng thứ tự."],["Lab","Môi trường thực hành có sẵn máy Linux để gõ lệnh."]],
+sen:["Ngoài đời, bước này là viết runbook: ghi lại các lệnh làm tay, kiểm tra từng bước, rồi mới chuyển thành script hoặc playbook."]},
+{n:"03",id:"script-dau-tien",t:"Script đầu tiên",s:"Tạo file, chạy bằng bash, biến script thành lệnh",st:"Khởi đầu",
+mem:"Viết lệnh vào file, chmod +x, thêm thư mục vào PATH.",
+easy:"Ghi các lệnh đã làm tay vào một file theo đúng thứ tự, đặt tên dễ hiểu, rồi chạy bằng lệnh bash. Muốn gõ tên script như một lệnh thật thì cần hai việc: cấp quyền chạy (chmod +x) và cho Linux biết script nằm ở đâu (thêm thư mục vào PATH).",
+ana:"Lưu số điện thoại vào danh bạ: lần sau chỉ cần gọi theo tên. PATH là danh bạ của Linux; script chưa có trong danh bạ thì gọi tên không ai nhấc máy (command not found).",
+ex:["Ở lab trước: tạo thư mục lunar-mission, tạo tên lửa bằng `rocket-add`, chạy trình tự phóng, kiểm tra bằng `rocket-status`.","Chuyển toàn bộ lệnh vào file `create-and-launch-rocket.sh` theo đúng thứ tự. Tên file phải nói rõ script làm gì.","Chạy bằng `bash create-and-launch-rocket.sh`. Script chạy từng dòng; lệnh nào lâu thì chờ xong mới sang dòng sau.","Muốn chạy như lệnh: bỏ đuôi .sh (lệnh Linux thường không có đuôi). Gõ tên thì báo command not found vì Linux tìm lệnh trong các thư mục ghi ở biến PATH.","Thêm thư mục chứa script vào cuối PATH, dùng `$PATH` để khỏi gõ lại cả chuỗi cũ. Kiểm tra bằng `which create-and-launch-rocket`.","Chạy lần đầu báo Permission denied vì thiếu quyền chạy. `ls -l` cho thấy chưa có chữ x; sửa bằng `chmod +x`."],
+code:{cap:"Cấu hình script thành lệnh",v:"export PATH=$PATH:/home/michael\nchmod +x /home/michael/create-and-launch-rocket\nwhich create-and-launch-rocket\ncreate-and-launch-rocket",
+ex:["Nối thư mục /home/michael vào cuối danh sách PATH hiện có.","Cấp quyền chạy cho file script.","Kiểm tra Linux đã tìm thấy script ở đâu.","Giờ gọi script như mọi lệnh khác."]},
+bad:["Đặt tên vô nghĩa như script1.sh, myscript.sh, test.sh.","Gõ lại cả chuỗi PATH cũ bằng tay, dễ gõ sai làm hỏng các lệnh khác.","Giữ đuôi .sh cho script dùng như lệnh (không sai, nhưng không đúng thói quen)."],
+terms:[["bash","Chương trình shell, cũng là lệnh để chạy một script."],["PATH","Biến môi trường chứa danh sách thư mục tìm lệnh."],["which","Lệnh cho biết một lệnh nằm ở file nào."],["chmod +x","Cấp quyền chạy cho file."],["Permission denied","Lỗi thiếu quyền."]],
+sen:["`export PATH=...` chỉ có tác dụng trong phiên terminal hiện tại. Muốn giữ lâu dài, ghi vào ~/.bashrc hoặc đặt script vào ~/bin hay /usr/local/bin.","Cũng có thể chạy trực tiếp bằng đường dẫn: `./create-and-launch-rocket`.","Không bao giờ đưa thư mục hiện tại (.) vào PATH: dễ vô tình chạy script lạ."]},
+{n:"04",id:"bien",t:"Biến",s:"Đặt tên cho giá trị có thể thay đổi",st:"Đầu vào",
+mem:"Gán không có $, dùng thì có $; quanh dấu = không có dấu cách.",
+easy:"Biến là một cái tên giữ một giá trị có thể thay đổi. Thay vì ghi chữ lunar-mission ở tám chỗ, ta ghi một lần vào biến mission_name ở đầu script, rồi dùng $mission_name ở mọi nơi. Đổi nhiệm vụ chỉ cần sửa một dòng.",
+ana:"Biến như nhãn dán trên hộp: hộp ghi “tên nhiệm vụ”, bên trong có thể là lunar-mission hôm nay, mars-mission ngày mai. Mọi người chỉ cần nói “lấy cái trong hộp tên nhiệm vụ”.",
+ex:["Script đang ghi cứng lunar-mission ở mọi dòng. Thêm bước mới dễ gõ sai tên; dùng cho nhiệm vụ khác phải sửa từng dòng.","Thay bằng biến `mission_name`. Khi dùng thì có dấu $ phía trước: `$mission_name`. Khi gán thì không có $.","Tên biến chỉ gồm chữ, số, dấu gạch dưới: `mission_name` đúng, `mission-name` sai. Phân biệt hoa thường.","Biến còn lưu được kết quả của một lệnh: `rocket_status=$(rocket-status $mission_name)`, rồi in ra bằng echo.","Quy ước: chữ thường, nối từ bằng dấu gạch dưới."],
+code:{cap:"Dùng biến cho tên nhiệm vụ và trạng thái",v:"mission_name=lunar-mission\nmkdir $mission_name\nrocket-add $mission_name\nrocket_status=$(rocket-status $mission_name)\necho \"Status of launch: $rocket_status\"",
+ex:["Gán giá trị: không có $ và không có dấu cách quanh dấu =.","Dùng biến: có $ phía trước.","Mọi lệnh khác dùng chung biến.","Chạy lệnh trong $( ), lưu kết quả vào biến rocket_status.","In câu thông báo, biến được thay bằng giá trị ngay trong chuỗi."]},
+bad:["Viết `mission_name = lunar-mission` có dấu cách: shell hiểu mission_name là một lệnh.","Dùng dấu gạch ngang trong tên biến.","Nhầm `$Mission_Name` với `$mission_name`."],
+terms:[["Biến","Tên gắn với một giá trị có thể thay đổi."],["Hard-code","Ghi cứng giá trị vào code."],["$( )","Thay thế lệnh: chạy lệnh và lấy kết quả."],["echo","Lệnh in chữ ra màn hình."]],
+sen:["Luôn đặt biến trong ngoặc kép khi dùng: `\"$mission_name\"`, để tên có dấu cách không bị tách làm hai.","Dùng `${mission_name}_log` khi cần ghép biến với chữ phía sau.","Biến viết HOA thường dành cho biến môi trường (PATH, HOME); biến của script nên viết thường để không đè lên chúng."]},
+{n:"05",id:"tham-so",t:"Tham số dòng lệnh",s:"Truyền đầu vào khi gọi script: $0, $1, $2…",st:"Đầu vào",
+mem:"Đừng sửa script mỗi lần chạy; truyền đầu vào qua $1.",
+easy:"Thay vì mở script ra sửa tên nhiệm vụ mỗi lần, ta gõ tên nhiệm vụ ngay sau tên script khi chạy. Bên trong, $0 là tên script, $1 là phần đầu tiên gõ sau nó, $2 là phần thứ hai, và cứ thế.",
+ana:"Như gọi món ở quán: “cho một tô phở bò”. Quán (script) giữ nguyên công thức, chỉ khác món bạn gọi ($1).",
+ex:["Script đã dùng biến nhưng mỗi nhiệm vụ mới vẫn phải sửa dòng gán tên. Muốn gõ: `create-and-launch-rocket saturn-mission`.","Lệnh người dùng gõ được tách thành nhiều phần lưu vào biến có sẵn: `$0` là tên lệnh, `$1` là tên nhiệm vụ, tiếp theo `$2`, `$3`…","Đổi dòng gán thành `mission_name=$1`.","Có thể dùng `$1` ở mọi chỗ và bỏ biến mission_name, nhưng người đọc sau sẽ không hiểu $1 là gì. Nên gán vào biến có tên rõ nghĩa.","Best practice: viết script để người khác, kể cả người không biết shell, dùng lại được mà không phải sửa."],
+code:{cap:"Nhận tên nhiệm vụ từ dòng lệnh",v:"mission_name=$1\nmkdir $mission_name\nrocket-add $mission_name\n\n# chạy:\n# create-and-launch-rocket saturn-mission",
+ex:["Lấy phần đầu tiên người dùng gõ sau tên script, gán vào biến có tên dễ hiểu.","Tạo thư mục theo tên nhiệm vụ.","Tạo tên lửa cho nhiệm vụ; các dòng còn lại giữ như bài trước.","","Dòng bắt đầu bằng # là chú thích, shell bỏ qua.","Ví dụ cách gọi: saturn-mission sẽ thành $1."]},
+bad:["Dùng $1, $2 trần trụi khắp script, không ai hiểu.","Bắt người dùng mở script ra sửa trước khi chạy."],
+terms:[["Command line argument","Tham số gõ sau tên lệnh khi chạy."],["$0","Tên script đang chạy."],["$1, $2…","Tham số thứ nhất, thứ hai…"],["Chú thích (#)","Dòng ghi chú cho người đọc, không được chạy."]],
+sen:["`$#` là số tham số, `\"$@\"` là toàn bộ tham số.","Kiểm tra thiếu tham số ngay đầu script: in hướng dẫn dùng (usage) rồi `exit 1`.","Với script nhiều tùy chọn, dùng `getopts` để hỗ trợ dạng `-m tên -v`."]},
+{n:"06",id:"read",t:"Nhập liệu với read",s:"Hỏi người dùng giữa chừng, khi nào nên và không nên",st:"Đầu vào",
+mem:"read cho việc cần người xác nhận; tham số cho việc tự động.",
+easy:"Lệnh read làm script dừng lại chờ người dùng gõ, rồi lưu vào biến. Thêm -p để hiện câu hỏi. Nhưng script hỏi người dùng thì không tự chạy được, nên chỉ dùng read khi thật sự cần con người quyết định.",
+ana:"Cây ATM hỏi “Bạn có muốn in hóa đơn?” vì đó là lựa chọn của bạn. Còn hệ thống ngân hàng chuyển tiền tự động hằng tháng thì không thể dừng lại hỏi ai cả.",
+ex:["`read mission_name` chờ người dùng gõ, lưu vào biến. Nhưng màn hình chỉ có một chỗ trống, người khác không biết phải gõ gì.","Thêm `-p`: `read -p \"Enter mission name: \" mission_name` hiện câu hỏi trước.","Dùng read cho script đơn giản chạy riêng lẻ, hoặc khi cần xác nhận trước khi xóa file, khởi động lại server, hay chọn mục trong menu.","Dùng tham số dòng lệnh khi script có thể được script khác gọi: không ai ngồi đó để gõ.","Cách thứ ba: có tham số thì dùng, không có thì hỏi. Cần lệnh if (bài 08)."],
+code:{cap:"Hỏi tên nhiệm vụ",v:"read -p \"Enter mission name: \" mission_name\nmkdir $mission_name",
+ex:["Hiện câu hỏi, chờ người dùng gõ, lưu vào biến mission_name.","Dùng biến như bình thường."]},
+bad:["Dùng read trong script chạy tự động (cron, CI): script treo mãi chờ người gõ.","read không có -p, người dùng nhìn màn hình trống không biết làm gì."],
+terms:[["read","Lệnh đọc dữ liệu người dùng gõ vào biến."],["Prompt","Câu hỏi hiện ra để người dùng biết phải nhập gì."],["Manual intervention","Bước cần con người can thiệp."]],
+sen:["Thêm `-r` để dấu \\ không bị hiểu sai, `-s` để ẩn khi gõ mật khẩu.","Mẫu kết hợp: `mission_name=${1:-}` rồi `if [ -z \"$mission_name\" ]; then read -p ... ; fi`.","Script cho CI nên hỗ trợ cờ như `--yes` để bỏ qua bước xác nhận."]},
+{n:"07",id:"phep-tinh",t:"Phép tính",s:"expr, $(( )) và bc cho số thập phân",st:"Ra quyết định",
+mem:"Số nguyên dùng $(( )); số thập phân dùng bc -l.",
+easy:"Shell có ba cách tính toán. expr là cách cũ, khó tính (phải có dấu cách, phải thêm \\ trước dấu nhân). $(( )) là cách hiện đại, viết như toán thường. Cả hai chỉ cho số nguyên; cần số lẻ thì dùng bc.",
+ana:"$(( )) như máy tính bỏ túi chỉ có số nguyên: 10 chia 3 ra 3, bỏ phần lẻ. bc là máy tính khoa học: ra 3,333.",
+ex:["`expr 6 + 3` in ra 9. Toán tử và số bắt buộc cách nhau bằng dấu cách.","Nhân phải viết `expr 6 \\* 3` vì dấu * trong shell nghĩa là “mọi file”.","Dùng được với biến: `expr $A + $B`.","`$(( A + B ))`: không cần $ trước biến, không bắt buộc dấu cách, nhân không cần \\. Phải gán vào biến hoặc echo ra, nếu không shell sẽ thử chạy “9” như một lệnh.","Tăng giảm kiểu C: `++A`, `--A`; `A++` trả giá trị cũ rồi mới tăng.","`10 / 3` cho ra 3. Dùng `echo \"10 / 3\" | bc -l` để có 3.333."],
+code:{cap:"Ba cách tính",v:"A=6\nB=3\nexpr $A \\* $B\necho $(( A + B ))\necho $(( ++A ))\necho \"10 / 3\" | bc -l",
+ex:["Gán A bằng 6.","Gán B bằng 3.","expr: nhân phải có \\ trước *, in ra 18.","$(( )): in ra 9.","Tăng A lên 7 rồi in 7.","Đưa phép chia sang bc qua dấu |, in 3.33333333333333333333."]},
+bad:["Viết `expr 6+3` không có dấu cách: expr in nguyên chữ 6+3.","Quên echo hoặc gán khi dùng $(( )).","Tưởng 10/3 trong shell ra 3,33."],
+terms:[["expr","Lệnh tính biểu thức kiểu cũ."],["$(( ))","Tính toán số nguyên kiểu C trong bash."],["bc","Máy tính dòng lệnh, hỗ trợ số thập phân."],["Escape (\\)","Thêm \\ để ký tự đặc biệt được hiểu theo nghĩa thường."]],
+sen:["Phụ đề ghi tùy chọn là “-1” nhưng đúng là `-l` (chữ L thường), nạp thư viện toán của bc.","Muốn giới hạn số chữ số thập phân: `echo \"scale=2; 10/3\" | bc` ra 3.33.","Với bash, `(( ))` không có $ còn dùng làm điều kiện: `if (( count > 5 ))`."]},
+{n:"08",id:"if",t:"Điều kiện if",s:"Cho script tự ra quyết định",st:"Ra quyết định",
+mem:"if [ điều kiện ]; then … elif … else … fi, nhớ dấu cách trong ngoặc vuông.",
+easy:"Lệnh if cho script làm việc khác nhau tùy tình huống: nếu tên lửa thất bại thì chạy lệnh tìm lỗi, nếu thành công thì thôi. Khối if mở bằng if, đóng bằng fi (chữ if viết ngược).",
+ana:"Như đèn giao thông: nếu đỏ thì dừng, nếu vàng thì chậm lại, còn lại thì đi. Mỗi xe tự quyết định dựa trên điều kiện nhìn thấy.",
+ex:["`rocket-status` trả về launching (đang phóng), success (thành công) hoặc failed (thất bại). Khi thất bại phải chạy `rocket-debug` để biết lý do, nhưng chỉ khi thất bại.","Cấu trúc: `if [ điều kiện ]`, xuống dòng `then`, các lệnh, rồi `fi`. Mọi khối mở trong shell đều có từ đóng tương ứng.","Thêm `elif` (không phải else if) để kiểm tra điều kiện thứ hai khi điều kiện đầu sai; `else` cho trường hợp còn lại.","Trong ngoặc vuông phải có dấu cách: sau [, trước ], và quanh toán tử.","So sánh chữ dùng `=` và `!=`; so sánh số dùng `-eq -ne -gt -lt`.","`[[ ]]` là bản nâng cấp riêng của bash: so khớp mẫu như `[[ \"abcd\" = *bc* ]]`, `[[ \"abc\" = ab[cd] ]]`; `>` và `<` so thứ tự chữ cái, không phải so số.","Kết hợp: `[ A ] && [ B ]` (cả hai), `[ A ] || [ B ]` (một trong hai); với `[[ ]]` viết gọn trong một cặp: `[[ A && B ]]`.","Kiểm tra file: `-e` tồn tại, `-d` là thư mục, `-s` có dung lượng lớn hơn 0, `-x` chạy được, `-w` ghi được."],
+code:{cap:"Chạy debug khi phóng thất bại",v:"rocket_status=$(rocket-status $mission_name)\nif [ \"$rocket_status\" = \"failed\" ]\nthen\n    rocket-debug $mission_name\nelif [ \"$rocket_status\" = \"success\" ]\nthen\n    echo \"Launch successful\"\nelse\n    echo \"Still launching\"\nfi",
+ex:["Lưu trạng thái vào biến.","Nếu trạng thái là failed…","…thì…","…chạy lệnh tìm lỗi.","Ngược lại, nếu là success…","…thì…","…báo thành công.","Mọi trường hợp còn lại…","…báo đang phóng.","Đóng khối if."]},
+bad:["Viết `[$status=\"failed\"]` không có dấu cách: shell báo lỗi.","Dùng `-eq` để so sánh chữ, hoặc `=` để so sánh số.","Đặt mẫu so khớp trong ngoặc kép: `[[ $s = \"*bc*\" ]]` sẽ so đúng nguyên chữ *bc*.","Phụ đề ghi -E, -D, -S, -X, -W viết hoa; thực tế phải viết thường."],
+terms:[["if / then / fi","Mở khối điều kiện, phần chạy khi đúng, đóng khối."],["elif","Điều kiện tiếp theo khi điều kiện trước sai."],["[ ] và [[ ]]","Cặp ngoặc kiểm tra điều kiện; [[ ]] mạnh hơn nhưng chỉ có ở bash và shell hiện đại."],["Toán tử so sánh","= != cho chữ; -eq -ne -gt -lt cho số."],["&& và ||","Và, hoặc."]],
+sen:["Luôn để biến trong ngoặc kép bên trong [ ]: biến rỗng mà không có ngoặc kép sẽ thành `[ = failed ]` và lỗi.","Còn có `-ge` (lớn hơn hoặc bằng), `-le` (nhỏ hơn hoặc bằng), `-z` (chuỗi rỗng), `-n` (chuỗi không rỗng), `-f` (là file thường).","`if` thực chất kiểm tra exit code của lệnh sau nó, nên viết được `if grep -q error app.log; then`."]},
+{n:"09",id:"for",t:"Vòng lặp for",s:"Làm cùng một việc cho từng phần tử trong danh sách",st:"Lặp lại",
+mem:"for x in danh sách; do … done; đọc danh sách từ file để khỏi sửa script.",
+easy:"Khi phải làm cùng một việc nhiều lần với các giá trị khác nhau, dùng for. Danh sách có thể gõ thẳng, đọc từ file, hoặc tạo dãy số. Mỗi vòng, biến lặp nhận một giá trị trong danh sách.",
+ana:"Cô giáo điểm danh: với mỗi học sinh trong sổ, gọi tên. Danh sách lớp đổi thì sổ đổi, còn cách điểm danh giữ nguyên.",
+ex:["Giờ phải phóng hàng trăm tên lửa: cần “tự động hóa chính script tự động hóa”. Tạo script mới `launch-rockets.sh`.","`for mission in lunar-mission jupiter-mission saturn-mission ...` rồi `do`, gọi script với `$mission`, rồi `done`.","Lỗi dễ mắc: bên trong vòng lặp vẫn ghi cứng lunar-mission, nên phóng một nhiệm vụ nhiều lần. Phải thay bằng biến `$mission`.","Hàng nghìn tên thì cất vào file `mission-names.txt` và dùng `for mission in $(cat mission-names.txt)`. Nên dùng `$( )` thay cho dấu backtick vì dễ đọc và lồng được lệnh trong lệnh.","Tạo dãy số: `{1..6}`, `{0..100}`; hoặc kiểu C: `for (( i = 0; i <= 100; i++ ))`.","Ví dụ thực tế: đếm số dòng từng file, cài từng gói trong danh sách, SSH vào từng server xem uptime (cần thiết lập đăng nhập SSH không mật khẩu)."],
+code:{cap:"launch-rockets.sh: phóng mọi nhiệm vụ trong file",v:"for mission in $(cat mission-names.txt)\ndo\n    create-and-launch-rocket $mission\ndone",
+ex:["Đọc tên nhiệm vụ từ file; mỗi vòng biến mission nhận một tên.","Bắt đầu khối lệnh lặp.","Gọi script phóng với tên nhiệm vụ của vòng này.","Kết thúc khối lặp."]},
+bad:["Quên thay giá trị cứng bằng biến lặp.","Ghi hàng trăm tên ngay trong script thay vì để trong file.","Dùng dấu backtick bao quanh lệnh thay cho $( )."],
+terms:[["for … in … do … done","Cấu trúc vòng lặp for."],["Iteration","Một lần chạy của vòng lặp."],["{1..100}","Biểu thức tạo dãy số, chỉ có ở bash."],["Backtick","Dấu ` cách cũ để chạy lệnh lấy kết quả."]],
+sen:["Lặp qua file nên dùng `for file in *.log` thay cho `$(ls)`: tên file có dấu cách sẽ không bị tách sai.","Đọc file từng dòng an toàn: `while read -r line; do ... done < mission-names.txt`.","SSH nhiều máy: dùng khóa SSH thay vì mật khẩu; với số lượng lớn cân nhắc Ansible."]},
+{n:"10",id:"while",t:"Vòng lặp while",s:"Lặp cho tới khi điều kiện không còn đúng",st:"Lặp lại",
+mem:"Không biết trước bao nhiêu lần thì dùng while; break để thoát, continue để quay lại đầu.",
+easy:"for dùng khi biết trước danh sách. while dùng khi chưa biết phải lặp bao nhiêu lần, chỉ biết điều kiện: còn đang phóng thì còn chờ. Mỗi vòng kiểm tra lại điều kiện; sai thì thoát.",
+ana:"Đun nước: chừng nào nước chưa sôi thì cứ chờ thêm một chút rồi nhìn lại. Bạn không biết trước là 3 phút hay 7 phút.",
+ex:["Trạng thái có thể là launching một lúc lâu rồi mới thành failed. Script chỉ kiểm tra một lần ngay sau cất cánh nên có thể bỏ lỡ thất bại.","Cách tệ: if lồng if lồng if, mỗi tầng chờ 2 giây. Tên lửa mất 2 tiếng thì viết if mãi không hết.","Cách đúng: `while [ \"$rocket_status\" = \"launching\" ]`, bên trong `sleep 2` rồi lấy lại trạng thái. Hết launching thì thoát vòng lặp và chạy tiếp phần if failed.","`while true` tạo vòng lặp vô tận, hay dùng cho chương trình có menu: in 3 lựa chọn (tắt máy, khởi động lại, thoát), đọc lựa chọn bằng read.","`break` thoát hẳn vòng lặp; `continue` bỏ phần còn lại, quay về đầu vòng."],
+code:{cap:"Chờ cho tới khi hết trạng thái launching",v:"rocket_status=$(rocket-status $mission_name)\nwhile [ \"$rocket_status\" = \"launching\" ]\ndo\n    sleep 2\n    rocket_status=$(rocket-status $mission_name)\ndone",
+ex:["Lấy trạng thái lần đầu.","Chừng nào còn launching thì lặp.","Bắt đầu khối lặp.","Chờ 2 giây.","Lấy lại trạng thái mới; quay lên kiểm tra điều kiện.","Kết thúc khối lặp."]},
+bad:["Quên cập nhật biến trong vòng lặp: điều kiện luôn đúng, lặp vô tận.","Lồng if nhiều tầng thay cho while."],
+terms:[["while … do … done","Lặp khi điều kiện còn đúng."],["sleep","Dừng chờ một số giây."],["break","Thoát hẳn vòng lặp."],["continue","Quay về đầu vòng lặp."],["Vòng lặp vô tận","Vòng lặp không tự dừng, ví dụ while true."]],
+sen:["Luôn đặt giới hạn: đếm số lần thử hoặc thời gian tối đa để script không treo mãi khi hệ thống lỗi.","Mẫu chờ dịch vụ sẵn sàng hay dùng trong CI: `until curl -sf http://localhost; do sleep 2; done`.","`until` là ngược của while: lặp cho tới khi điều kiện đúng."]},
+{n:"11",id:"case",t:"Lệnh case",s:"Thay chuỗi if/elif dài bằng bảng lựa chọn",st:"Ra quyết định",
+mem:"case $x in giá_trị) lệnh ;; *) mặc định ;; esac.",
+easy:"Khi phải so một biến với nhiều giá trị, case gọn hơn chuỗi if/elif. Mở bằng case, đóng bằng esac (case viết ngược). Mỗi lựa chọn kết thúc bằng hai dấu chấm phẩy; dấu * bắt mọi trường hợp còn lại, giống else.",
+ana:"Tổng đài tự động: “Bấm 1 để gặp kế toán, bấm 2 gặp kỹ thuật, bấm 3 để thoát; bấm số khác sẽ nghe lại hướng dẫn”.",
+ex:["Chương trình menu ở bài trước dùng nhiều if/elif để xử lý lựa chọn 1, 2, 3.","Viết lại bằng case: `case $choice in`, từng dòng `1) shutdown now ;;`, `2) shutdown -r now ;;`, `3) break ;;`, `*) continue ;;`, rồi `esac`.","Nên tách `;;` xuống dòng riêng cho dễ đọc.","Tương đương lệnh switch trong C."],
+code:{cap:"Menu dùng while và case",v:"while true\ndo\n    echo \"1. Shutdown\"\n    echo \"2. Restart\"\n    echo \"3. Exit menu\"\n    read -p \"Enter your choice: \" choice\n    case $choice in\n        1) shutdown now\n           ;;\n        2) shutdown -r now\n           ;;\n        3) break\n           ;;\n        *) continue\n           ;;\n    esac\ndone",
+ex:["Lặp vô tận cho tới khi gặp break.","","In menu 3 dòng.","","","Hỏi lựa chọn, lưu vào biến choice.","So biến choice với từng giá trị.","Chọn 1: tắt máy.","Kết thúc lựa chọn 1.","Chọn 2: khởi động lại.","","Chọn 3: thoát vòng lặp, kết thúc chương trình.","","Gõ gì khác: quay lại đầu vòng lặp, in lại menu.","","Đóng khối case.","Đóng vòng lặp."]},
+bad:["Quên `;;` cuối mỗi lựa chọn.","Quên nhánh `*)` nên gõ sai không có phản hồi."],
+terms:[["case … esac","Khối so khớp nhiều lựa chọn."],[";;","Kết thúc một lựa chọn trong case."],["*)","Lựa chọn mặc định khi không khớp gì."]],
+sen:["case so khớp theo mẫu: `start|run)` cho nhiều giá trị, `*.log)` cho đuôi file. Rất hay dùng để xử lý tham số như start, stop, restart trong script dịch vụ."]},
+{n:"12",id:"shebang",t:"Shebang",s:"Dòng #!/bin/bash đầu file chỉ định shell",st:"Khởi đầu",
+mem:"Dòng đầu tiên của mọi script: #!/bin/bash.",
+easy:"Có nhiều loại shell: sh, bash, dash, ksh, zsh, csh. Chúng giống nhau phần lớn nhưng không hoàn toàn. Dòng shebang đặt ở đầu file nói rõ script phải chạy bằng shell nào, để người dùng khỏi phải nhớ.",
+ana:"Ghi “dùng điện 220V” trên thiết bị: cắm vào ổ 110V có thể không chạy hoặc chạy sai. Shebang ghi rõ “chạy bằng bash”.",
+ex:["Ví dụ `for i in {0..10}` tạo dãy số chỉ chạy đúng trong bash; dash không hiểu biểu thức này nên in ra nguyên chữ.","Trên nhiều hệ, sh thực ra là liên kết tới bash nên khó thấy khác biệt; thử với dash sẽ thấy.","Script đã viết chỉ chạy đúng trên bash. Muốn chạy từ shell khác thì gõ `bash` phía trước, hoặc tốt hơn là thêm shebang.","Shebang bắt đầu bằng `#!` rồi đường dẫn tới shell, nằm ở dòng đầu tiên."],
+code:{cap:"Script có shebang",v:"#!/bin/bash\nfor i in {0..10}\ndo\n    echo $i\ndone",
+ex:["Báo hệ điều hành dùng bash để chạy file này.","Tạo dãy 0 đến 10, chỉ có ở bash.","","In từng số.",""]},
+bad:["Không có shebang, người khác chạy bằng sh hoặc dash và nhận kết quả lạ.","Đặt shebang ở dòng thứ hai."],
+terms:[["Shebang (#!)","Dòng đầu file chỉ định trình thông dịch."],["bash","Bourne Again Shell, phổ biến nhất."],["sh, dash","Bourne shell và Debian Almquist shell, gọn hơn bash, ít tính năng hơn."],["zsh, ksh, csh","Các shell khác; zsh là mặc định trên macOS."]],
+sen:["Trên Ubuntu và Debian, /bin/sh trỏ tới dash, không phải bash. Vì vậy `sh script.sh` hay làm hỏng script viết cho bash.","`#!/usr/bin/env bash` tìm bash theo PATH, tiện khi bash không nằm ở /bin.","Thêm `set -euo pipefail` sau shebang: dừng khi có lệnh lỗi, khi dùng biến chưa gán, khi lỗi giữa ống dẫn."]},
+{n:"13",id:"exit-code",t:"Exit code",s:"Báo kết quả thành công hay thất bại bằng con số",st:"Đóng gói",
+mem:"0 là thành công, khác 0 là lỗi; xem bằng echo $? ngay sau lệnh.",
+easy:"Mỗi lệnh khi kết thúc trả về một con số gọi là exit code. 0 nghĩa là thành công, lớn hơn 0 nghĩa là có lỗi. Con số này không hiện ra màn hình mà nằm trong biến đặc biệt $?. Script của bạn cũng nên trả exit code đúng để script khác biết nó có thành công không.",
+ana:"Đèn báo trên máy giặt: xanh là giặt xong, đỏ là có lỗi. Người khác không cần đọc màn hình chi tiết, chỉ cần nhìn màu đèn.",
+ex:["`ls` chạy được trả về 0; gõ lệnh không tồn tại trả về số khác 0.","`rocket-status` trả 0 khi phóng thành công, 1 khi thất bại.","Xem bằng `echo $?` ngay sau lệnh; chạy lệnh khác (kể cả chính echo) là giá trị bị ghi đè.","Script hiện tại khi thất bại chỉ in thông báo nên vẫn trả 0, sai. Thêm `exit 1` trong nhánh failed sau lệnh debug.","Best practice: script luôn trả exit code phù hợp để ghép được với script khác."],
+code:{cap:"Trả lỗi khi phóng thất bại",v:"if [ \"$rocket_status\" = \"failed\" ]\nthen\n    rocket-debug $mission_name\n    exit 1\nfi",
+ex:["Nếu thất bại…","","…in lý do lỗi…","…và kết thúc script với mã 1 để báo lỗi cho người gọi.",""]},
+bad:["Script thất bại nhưng vẫn trả 0, khiến pipeline tưởng mọi thứ ổn.","Đọc $? sau khi đã chạy thêm lệnh khác."],
+terms:[["Exit code, return code","Con số lệnh trả về khi kết thúc."],["$?","Biến chứa exit code của lệnh vừa chạy."],["exit","Kết thúc script với một mã cho trước."]],
+sen:["Phụ đề nói script không ghi exit sẽ luôn trả 0; chính xác hơn là trả exit code của lệnh cuối cùng. Trong ví dụ của khóa, lệnh cuối là echo nên ra 0.","CI như GitHub Actions dựa hoàn toàn vào exit code: bước trả khác 0 là đỏ.","Viết gọn: `rocket-add \"$m\" || exit 1`, hoặc `command && echo ok`."]},
+{n:"14",id:"ham",t:"Hàm",s:"Gói một đoạn code để gọi lại nhiều lần",st:"Đóng gói",
+mem:"Định nghĩa hàm trước, gọi sau; return chỉ trả mã số, muốn lấy kết quả thì echo.",
+easy:"Hàm là một đoạn code có tên, gọi tên là chạy. Thay vì chép đi chép lại cả trình tự phóng cho mỗi tên lửa, ta viết một lần trong hàm launch-rocket và gọi nó với tên nhiệm vụ khác nhau. Bên trong hàm, $1 là tham số truyền cho hàm.",
+ana:"Nút “nấu cơm” trên nồi cơm điện: bên trong là cả quy trình hâm, nấu, ủ; bạn chỉ bấm một nút và cho biết bao nhiêu gạo.",
+ex:["Muốn phóng thêm tên lửa mà chép nguyên đoạn code thì sau này sửa quy trình phải sửa nhiều chỗ; quên một chỗ là script không nhất quán.","Đưa đoạn code vào hàm `launch-rocket`, gọi `launch-rocket lunar-mission`. Tham số truyền vào thành `$1` bên trong hàm.","Script chạy từ trên xuống nên phải định nghĩa hàm trước khi gọi; gọi trước sẽ báo command not found.","Trong hàm dùng `return 1` thay cho `exit 1`: exit dừng cả script, các nhiệm vụ sau không được phóng; return chỉ thoát khỏi hàm.","Kết quả của hàm lấy bằng `$?` như exit code.","Ví dụ hàm cộng: in kết quả bằng echo, gọi trong `$( )` để lấy vào biến. Cẩn thận: mọi thứ hàm in ra đều vào biến.","return trong shell chỉ trả số (mã trạng thái), không trả chữ như C hay Java."],
+code:{cap:"Hàm cộng hai số",v:"function add() {\n    echo $(( $1 + $2 ))\n}\n\nsum=$(add 3 5)\necho \"Sum is $sum\"",
+ex:["Định nghĩa hàm tên add.","In tổng của tham số thứ nhất và thứ hai.","Kết thúc hàm.","","Gọi hàm với 3 và 5 trong $( ) để lấy phần hàm in ra; sum bằng 8.","In kết quả."]},
+bad:["Gọi hàm trước khi định nghĩa.","Dùng exit trong hàm làm dừng cả script.","Dùng return để trả chữ hoặc số lớn hơn 255.","In thông báo phụ trong hàm làm lẫn vào kết quả trả về."],
+terms:[["Function","Đoạn code có tên, gọi lại được."],["Function definition","Phần khai báo nội dung hàm."],["Function call","Chỗ gọi hàm."],["Parameter","Giá trị truyền vào hàm, đọc bằng $1, $2."],["return","Thoát hàm với mã trạng thái."]],
+sen:["Dùng `local` cho biến trong hàm để không đè biến cùng tên bên ngoài: `local mission_name=$1`.","Tên hàm có dấu gạch ngang chạy được trong bash nhưng không chuẩn POSIX; nên dùng gạch dưới: `launch_rocket`.","Thông báo phụ in ra stderr (`echo \"...\" >&2`) để không lẫn vào kết quả lấy bằng $( )."]},
+{n:"15",id:"meo",t:"Mẹo và công cụ",s:"Trình soạn thảo, ShellCheck, IDE, style guide",st:"Thực chiến",
+mem:"Viết xong là chạy ShellCheck.",
+easy:"Có công cụ giúp viết script ít lỗi hơn. Trình soạn thảo có tô màu cú pháp giúp thấy lỗi gõ sai. ShellCheck đọc script và chỉ ra lỗi cùng cách sửa. Google có bộ quy tắc viết shell để tham khảo.",
+ana:"Như phần mềm kiểm tra chính tả khi viết văn bản: bạn vẫn tự viết, nhưng có người gạch chân chỗ sai và gợi ý sửa.",
+ex:["Người thích dòng lệnh: dùng vi hoặc vim, có tô màu cú pháp.","ShellCheck: cài bằng `apt-get install shellcheck` hoặc `yum install shellcheck`, chạy `shellcheck tên-script` để thấy lỗi tiềm ẩn và gợi ý cải thiện.","Người thích giao diện: PyCharm Community có plugin cho shell (lựa chọn của giảng viên), hoặc Visual Studio, Atom.","Đọc Google Shell Style Guide và cố làm theo."],
+bad:["Chỉ test script bằng cách chạy thử trên server thật."],
+terms:[["Syntax highlighting","Tô màu theo cú pháp."],["ShellCheck","Công cụ phân tích script, tìm lỗi và gợi ý."],["IDE","Môi trường lập trình có giao diện."],["Style guide","Bộ quy tắc trình bày code."]],
+sen:["VS Code với extension ShellCheck và shfmt (tự căn lề) là bộ đôi phổ biến nhất hiện nay. Atom đã ngừng phát triển từ 2022.","Cho ShellCheck chạy trong CI để chặn script lỗi trước khi merge.","Viết test cho script bằng bats-core khi script quan trọng."]}
+];
+const by=Object.fromEntries(L.map(l=>[l.id,l]));
+
+const ST=[["Khởi đầu",["gioi-thieu","du-an-ten-lua","script-dau-tien","shebang"]],["Đầu vào",["bien","tham-so","read"]],["Ra quyết định",["phep-tinh","if","case"]],["Lặp lại",["for","while"]],["Đóng gói",["exit-code","ham"]],["Thực chiến",["meo"]]];
+document.getElementById("rail").insertAdjacentHTML("beforeend",ST.map(([s,ids])=>`<div class="st"><h3><i></i>${esc(s)}</h3>${ids.map(id=>`<a class="chip" href="#b-${id}"><b>${by[id].n}</b><span>${esc(by[id].t)}</span></a>`).join("")}${s==="Thực chiến"?`<a class="chip" href="#du-an"><b>16</b><span>Dự án LAMP</span></a>`:""}</div>`).join(""));
+
+const V=[
+{k:"Bài 03",t:"Script đầu tiên",f:"create-and-launch-rocket.sh",w:"Chép nguyên các lệnh đã gõ tay vào file, đúng thứ tự. Chạy bằng bash. Tên nhiệm vụ đang bị ghi cứng ở 8 chỗ.",c:["+mkdir lunar-mission","+rocket-add lunar-mission","+rocket-start-power lunar-mission","+rocket-internal-power lunar-mission","+rocket-start-sequence lunar-mission","+rocket-start-engine lunar-mission","+rocket-lift-off lunar-mission","+rocket-status lunar-mission"]},
+{k:"Bài 04",t:"Thêm biến",f:"create-and-launch-rocket",w:"Tên nhiệm vụ gom về một biến ở dòng đầu. Đổi nhiệm vụ chỉ sửa một dòng. File đã bỏ đuôi .sh để chạy như lệnh.",c:["+mission_name=lunar-mission","","+mkdir $mission_name","+rocket-add $mission_name","+rocket-start-power $mission_name","+rocket-internal-power $mission_name","+rocket-start-sequence $mission_name","+rocket-start-engine $mission_name","+rocket-lift-off $mission_name","+rocket-status $mission_name"]},
+{k:"Bài 05",t:"Nhận tham số",f:"create-and-launch-rocket",w:"Không còn phải mở script để sửa: tên nhiệm vụ lấy từ $1. Gọi: create-and-launch-rocket saturn-mission.",c:["+mission_name=$1","","mkdir $mission_name","rocket-add $mission_name","rocket-start-power $mission_name","rocket-internal-power $mission_name","rocket-start-sequence $mission_name","rocket-start-engine $mission_name","rocket-lift-off $mission_name","rocket-status $mission_name"]},
+{k:"Bài 08",t:"Thêm điều kiện",f:"create-and-launch-rocket",w:"Lưu trạng thái vào biến, nếu thất bại thì chạy rocket-debug để biết lý do.",c:["mission_name=$1","","mkdir $mission_name","rocket-add $mission_name","rocket-start-power $mission_name","rocket-internal-power $mission_name","rocket-start-sequence $mission_name","rocket-start-engine $mission_name","rocket-lift-off $mission_name","","+rocket_status=$(rocket-status $mission_name)","+echo \"Status of launch: $rocket_status\"","","+if [ \"$rocket_status\" = \"failed\" ]","+then","+    rocket-debug $mission_name","+fi"]},
+{k:"Bài 09",t:"Phóng hàng loạt bằng for",f:"launch-rockets.sh",w:"Script mới gọi script cũ cho từng nhiệm vụ đọc từ file mission-names.txt. Thêm nhiệm vụ chỉ cần sửa file, không đụng script.",c:["+for mission in $(cat mission-names.txt)","+do","+    create-and-launch-rocket $mission","+done"]},
+{k:"Bài 10",t:"Chờ bằng while",f:"create-and-launch-rocket",w:"Trạng thái launching có thể kéo dài. Vòng while chờ 2 giây rồi hỏi lại cho tới khi có kết quả cuối, sau đó mới kiểm tra failed.",c:["mission_name=$1","","mkdir $mission_name","rocket-add $mission_name","rocket-start-power $mission_name","rocket-internal-power $mission_name","rocket-start-sequence $mission_name","rocket-start-engine $mission_name","rocket-lift-off $mission_name","","rocket_status=$(rocket-status $mission_name)","","+while [ \"$rocket_status\" = \"launching\" ]","+do","+    sleep 2","+    rocket_status=$(rocket-status $mission_name)","+done","","echo \"Status of launch: $rocket_status\"","if [ \"$rocket_status\" = \"failed\" ]","then","    rocket-debug $mission_name","fi"]},
+{k:"Bài 12-13",t:"Shebang và exit code",f:"create-and-launch-rocket",w:"Dòng đầu chỉ định bash. Khi thất bại, script trả mã 1 để người hoặc script gọi nó biết có lỗi.",c:["+#!/bin/bash","mission_name=$1","","mkdir $mission_name","rocket-add $mission_name","rocket-start-power $mission_name","rocket-internal-power $mission_name","rocket-start-sequence $mission_name","rocket-start-engine $mission_name","rocket-lift-off $mission_name","","rocket_status=$(rocket-status $mission_name)","while [ \"$rocket_status\" = \"launching\" ]","do","    sleep 2","    rocket_status=$(rocket-status $mission_name)","done","","if [ \"$rocket_status\" = \"failed\" ]","then","    rocket-debug $mission_name","+    exit 1","fi"]},
+{k:"Bài 14",t:"Gói vào hàm",f:"launch-rockets",w:"Toàn bộ trình tự nằm trong hàm launch-rocket, gọi nhiều lần. Dùng return thay exit để một tên lửa hỏng không chặn các tên lửa sau.",c:["#!/bin/bash","+function launch-rocket() {","+    mission_name=$1","    mkdir $mission_name","    rocket-add $mission_name","    rocket-start-power $mission_name","    rocket-internal-power $mission_name","    rocket-start-sequence $mission_name","    rocket-start-engine $mission_name","    rocket-lift-off $mission_name","    rocket_status=$(rocket-status $mission_name)","    while [ \"$rocket_status\" = \"launching\" ]","    do","        sleep 2","        rocket_status=$(rocket-status $mission_name)","    done","    if [ \"$rocket_status\" = \"failed\" ]","    then","        rocket-debug $mission_name","+        return 1","    fi","+}","","+launch-rocket lunar-mission","+launch-rocket jupiter-mission"]}];
+let vi=0;
+const stepsEl=document.getElementById("steps");
+const drawV=()=>{const v=V[vi];
+ stepsEl.innerHTML=V.map((x,i)=>`<button class="sb" type="button" aria-pressed="${i===vi}" data-i="${i}"><b>${esc(x.k)}</b><span>${esc(x.t)}</span></button>`).join("");
+ document.getElementById("fname").textContent=v.f;
+ document.getElementById("code").innerHTML=v.c.map(l=>{const a=l.startsWith("+");return `<div class="${a?"add":""}">${esc(a?l.slice(1):l)}</div>`}).join("");
+ document.getElementById("why").innerHTML=`<b>${esc(v.k)}:</b> ${esc(v.w)}`;};
+stepsEl.addEventListener("click",e=>{const b=e.target.closest(".sb");if(!b)return;vi=+b.dataset.i;drawV();const n=stepsEl.querySelector(`[data-i="${vi}"]`);if(n)n.focus()});
+stepsEl.addEventListener("keydown",e=>{if(e.key!=="ArrowDown"&&e.key!=="ArrowUp"&&e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;e.preventDefault();vi=(vi+(e.key==="ArrowDown"||e.key==="ArrowRight"?1:V.length-1))%V.length;drawV();const n=stepsEl.querySelector(`[data-i="${vi}"]`);if(n)n.focus()});
+drawV();
+
+const li=a=>`<ul>${a.map(x=>`<li>${md(x)}</li>`).join("")}</ul>`;
+document.getElementById("cards").innerHTML=L.map((f,i)=>`<article class="fx band" id="b-${f.id}"><div class="wrap">
+<aside><div class="num">${f.n}</div><h3>${esc(f.t)}</h3><p class="rule">${esc(f.s)}</p><span class="stage">Chặng: ${esc(f.st)}</span><div class="mem"><small>Nhớ một câu</small>${esc(f.mem)}</div></aside>
+<div class="body">
+<div class="easy"><b>Hiểu đơn giản</b><p>${esc(f.easy)}</p></div>
+<div class="note"><b>Ví von đời thường</b>${esc(f.ana)}</div>
+<div class="box" style="grid-column:1/-1"><h4>Chuyện gì xảy ra trong khóa học</h4>${li(f.ex)}</div>
+${f.code?`<div class="code"><div class="cap">${esc(f.code.cap)}</div><pre><code>${esc(f.code.v)}</code></pre><button class="copy" type="button" data-i="${i}">Copy</button><ol>${f.code.ex.map((x,j)=>`<li${x?"":" style=\"list-style:none\""}>${x?md(x):"&nbsp;"}</li>`).join("")}</ol></div>`:""}
+<div class="box bad"><h4>Sai lầm thường gặp</h4>${li(f.bad)}</div>
+<div class="box"><h4>Thuật ngữ trong bài</h4><dl class="tl">${f.terms.map(t=>`<div style="margin-bottom:6px"><dt style="font-weight:600">${esc(t[0])}</dt><dd style="margin:0;color:var(--mute);font-size:14.5px">${esc(t[1])}</dd></div>`).join("")}</dl></div>
+<div class="box sen"><h4>Nâng cao: góc senior DevOps</h4>${li(f.sen)}</div>
+</div></div></article>`).join("");
+const copyTo=(b,v)=>{try{navigator.clipboard.writeText(v).then(()=>{b.textContent="Đã copy";setTimeout(()=>{b.textContent="Copy"},1500)},()=>{b.textContent="Không copy được"})}catch(err){b.textContent="Không copy được"}};
+document.getElementById("cards").addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)return;copyTo(b,L[+b.dataset.i].code.v)});
+
+const CH=[
+["Chạy script",[["bash script.sh","Chạy bằng bash"],["chmod +x script","Cấp quyền chạy"],["./script","Chạy file trong thư mục hiện tại"],["export PATH=$PATH:/dir","Thêm thư mục vào PATH"],["which lệnh","Xem lệnh nằm ở đâu"],["#!/bin/bash","Shebang, dòng đầu file"]]],
+["Biến và đầu vào",[["ten=gia_tri","Gán biến, không dấu cách"],["\"$ten\"","Dùng biến, nên có ngoặc kép"],["x=$(lệnh)","Lưu kết quả lệnh vào biến"],["$0  $1  $2","Tên script, tham số 1, 2"],["$#  \"$@\"","Số tham số, mọi tham số"],["read -p \"Hỏi: \" bien","Hỏi người dùng"]]],
+["Phép tính",[["expr 6 + 3","Cách cũ, cần dấu cách"],["expr 6 \\* 3","Nhân phải escape *"],["$(( A + B ))","Số nguyên, cách hiện đại"],["(( A++ ))  (( ++A ))","Tăng sau, tăng trước"],["echo \"10/3\" | bc -l","Số thập phân"]]],
+["So sánh trong [ ]",[["= và !=","Bằng, khác (chuỗi)"],["-eq -ne","Bằng, khác (số)"],["-gt -lt -ge -le","Lớn, nhỏ, lớn bằng, nhỏ bằng"],["-z  -n","Chuỗi rỗng, không rỗng"],["[ A ] && [ B ]","Và"],["[ A ] || [ B ]","Hoặc"]]],
+["Chỉ có trong [[ ]]",[["[[ $s = *bc* ]]","Chứa chuỗi bc"],["[[ $s = ab[cd] ]]","Ký tự thứ ba là c hoặc d"],["[[ \"abc\" < \"bcd\" ]]","So thứ tự chữ cái"],["[[ A && B ]]","Gộp trong một cặp ngoặc"]]],
+["Kiểm tra file",[["-e file","Tồn tại"],["-d path","Là thư mục"],["-f file","Là file thường"],["-s file","Dung lượng lớn hơn 0"],["-x file","Chạy được"],["-w file","Ghi được"]]],
+["Vòng lặp và lựa chọn",[["for x in a b c; do …; done","Lặp qua danh sách"],["for x in $(cat file)","Lặp qua nội dung file"],["for i in {1..100}","Dãy số (bash)"],["for (( i=0; i<10; i++ ))","Kiểu C"],["while [ … ]; do …; done","Lặp khi còn đúng"],["break  continue","Thoát vòng, quay về đầu"],["case $x in 1) …;; *) …;; esac","Nhiều lựa chọn"]]],
+["Hàm và exit code",[["function ten() { … }","Định nghĩa hàm"],["ten arg1 arg2","Gọi hàm, $1 $2 bên trong"],["return 1","Thoát hàm với mã lỗi"],["exit 1","Thoát script với mã lỗi"],["echo $?","Exit code lệnh vừa chạy"],["kq=$(ten 3 5)","Lấy phần hàm in ra"]]]];
+document.getElementById("cheat").innerHTML=CH.map(([h,rows])=>`<div class="ct"><h3>${esc(h)}</h3><table>${rows.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td></tr>`).join("")}</table></div>`).join("");
+
+const PJ=[
+["Cài và bật tường lửa","firewalld kiểm soát cổng nào được phép kết nối vào máy. enable để tự chạy lại khi khởi động máy.","sudo yum install -y firewalld\nsudo systemctl start firewalld\nsudo systemctl enable firewalld","Kiểm tra: sudo systemctl status firewalld báo active (running)."],
+["Cài và chạy MariaDB","Cài database. File cấu hình /etc/my.cnf (tên file của MySQL) là nơi đổi cổng nếu cần; bài giữ mặc định.","sudo yum install -y mariadb-server\nsudo systemctl start mariadb\nsudo systemctl enable mariadb","Kiểm tra: sudo systemctl status mariadb."],
+["Mở cổng database 3306","Thêm rule rồi phải reload mới có hiệu lực.","sudo firewall-cmd --permanent --zone=public --add-port=3306/tcp\nsudo firewall-cmd --reload","Kiểm tra: sudo firewall-cmd --list-all thấy 3306/tcp."],
+["Tạo database và user","Vào MariaDB bằng lệnh mysql, tạo database ecomdb, tạo user ecomuser, cấp quyền, nạp lại quyền.","sudo mysql\nCREATE DATABASE ecomdb;\nCREATE USER 'ecomuser'@'localhost' IDENTIFIED BY 'ecompassword';\nGRANT ALL PRIVILEGES ON *.* TO 'ecomuser'@'localhost';\nFLUSH PRIVILEGES;","Kiểm tra: SHOW DATABASES; có ecomdb."],
+["Nạp dữ liệu sản phẩm","File db-load-script.sql trong thư mục assets của repo tạo bảng products và chèn dữ liệu mẫu.","sudo mysql < db-load-script.sql","Kiểm tra: USE ecomdb; SELECT * FROM products; thấy danh sách sản phẩm."],
+["Cài web server và PHP","httpd là Apache; php-mysql để PHP nói chuyện được với database. Mở cổng 80 cho web.","sudo yum install -y httpd php php-mysql\nsudo firewall-cmd --permanent --zone=public --add-port=80/tcp\nsudo firewall-cmd --reload","Kiểm tra: --list-all thấy 80/tcp."],
+["Cho Apache ưu tiên index.php","Trong /etc/httpd/conf/httpd.conf, đổi DirectoryIndex từ index.html sang index.php.","sudo sed -i 's/index.html/index.php/g' /etc/httpd/conf/httpd.conf\nsudo systemctl start httpd\nsudo systemctl enable httpd","Kiểm tra: sudo systemctl status httpd. Sửa cấu hình lúc httpd đang chạy thì phải restart."],
+["Tải mã nguồn","Repo kodekloudhub/learning-app-ecommerce trên GitHub chứa code và README hướng dẫn. Chưa có git thì cài trước.","sudo yum install -y git\nsudo git clone https://github.com/kodekloudhub/learning-app-ecommerce.git /var/www/html/","Thư mục /var/www/html có index.php."],
+["Sửa địa chỉ database và kiểm tra","Tìm dòng mysqli_connect trong index.php, đổi IP 172.20.1.101 thành localhost vì database chạy cùng máy.","sudo sed -i 's/172.20.1.101/localhost/g' /var/www/html/index.php\ncurl http://localhost","Kết quả: trang hiện danh sách sản phẩm, không còn lỗi database."]];
+document.getElementById("proj").innerHTML=PJ.map(p=>`<li><h4>${esc(p[0])}</h4><p>${esc(p[1])}</p><pre><code>${esc(p[2])}</code></pre><p class="chk">${esc(p[3])}</p></li>`).join("");
+
+const DEP="#!/bin/bash\n# deploy-ecommerce: triển khai KodeKloud E-commerce trên một máy\nset -e\n\nfunction print_color() {\n    case $1 in\n        \"green\") color=\"\\033[0;32m\" ;;\n        \"red\")   color=\"\\033[0;31m\" ;;\n        *)       color=\"\\033[0m\" ;;\n    esac\n    echo -e \"${color}$2\\033[0m\"\n}\n\nfunction check_service_status() {\n    if [ \"$(systemctl is-active \"$1\")\" = \"active\" ]\n    then\n        print_color \"green\" \"$1 đang chạy\"\n    else\n        print_color \"red\" \"$1 KHÔNG chạy\"\n        exit 1\n    fi\n}\n\nfunction check_port_open() {\n    if sudo firewall-cmd --list-ports | grep -q \"$1\"\n    then\n        print_color \"green\" \"Cổng $1 đã mở\"\n    else\n        print_color \"red\" \"Cổng $1 chưa mở\"\n        exit 1\n    fi\n}\n\nprint_color \"green\" \"1. Tường lửa\"\nsudo yum install -y firewalld\nsudo systemctl enable --now firewalld\ncheck_service_status firewalld\n\nprint_color \"green\" \"2. Database\"\nsudo yum install -y mariadb-server\nsudo systemctl enable --now mariadb\ncheck_service_status mariadb\nsudo firewall-cmd --permanent --zone=public --add-port=3306/tcp\nsudo firewall-cmd --reload\ncheck_port_open 3306\n\nsudo mysql <<EOF\nCREATE DATABASE IF NOT EXISTS ecomdb;\nCREATE USER IF NOT EXISTS 'ecomuser'@'localhost' IDENTIFIED BY 'ecompassword';\nGRANT ALL PRIVILEGES ON *.* TO 'ecomuser'@'localhost';\nFLUSH PRIVILEGES;\nEOF\n\nprint_color \"green\" \"3. Web server\"\nsudo yum install -y httpd php php-mysql git\nsudo firewall-cmd --permanent --zone=public --add-port=80/tcp\nsudo firewall-cmd --reload\ncheck_port_open 80\nsudo sed -i 's/index.html/index.php/g' /etc/httpd/conf/httpd.conf\nsudo systemctl enable --now httpd\ncheck_service_status httpd\n\nprint_color \"green\" \"4. Mã nguồn và dữ liệu\"\nsudo git clone https://github.com/kodekloudhub/learning-app-ecommerce.git /var/www/html/\nsudo mysql < /var/www/html/assets/db-load-script.sql\nsudo sed -i 's/172.20.1.101/localhost/g' /var/www/html/index.php\n\nprint_color \"green\" \"5. Kiểm tra trang web\"\nweb_page=$(curl -s http://localhost)\nfor item in Laptop Drone VR Watch\ndo\n    if [[ $web_page = *$item* ]]\n    then\n        print_color \"green\" \"Có sản phẩm: $item\"\n    else\n        print_color \"red\" \"Thiếu sản phẩm: $item\"\n    fi\ndone";
+document.getElementById("deploy").textContent=DEP;
+document.getElementById("copyDeploy").addEventListener("click",e=>copyTo(e.currentTarget,DEP));
+
+const G=[];L.forEach(l=>l.terms.forEach(t=>G.push([t[0],t[1],l.id])));
+G.push(["LAMP","Bộ Linux, Apache, MySQL/MariaDB, PHP để chạy web.","du-an"],["MariaDB","Bản tách nhánh cộng đồng của MySQL, dùng như MySQL.","du-an"],["Apache httpd","Web server phổ biến, trả trang web cho trình duyệt.","du-an"],["firewalld","Dịch vụ tường lửa trên CentOS, mở và đóng cổng.","du-an"],["systemctl","Lệnh bật, tắt, xem trạng thái dịch vụ.","du-an"],["curl","Lệnh gọi một địa chỉ web từ dòng lệnh.","du-an"],["git clone","Tải toàn bộ kho mã nguồn về máy.","du-an"],["CentOS","Bản phân phối Linux dùng trong bài; nay thay bằng Rocky hoặc AlmaLinux.","du-an"],["DirectoryIndex","Cấu hình Apache: file nào hiển thị mặc định của thư mục.","du-an"]);
+G.sort((a,b)=>a[0].localeCompare(b[0],"vi"));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
+const gl=document.getElementById("glist"),gq=document.getElementById("gq");
+const lnk=id=>id==="du-an"?`<a href="#du-an">Dự án</a>`:`<a href="#b-${id}">Bài ${by[id].n}</a>`;
+const drawG=()=>{const q=norm(gq.value.trim());const r=G.filter(g=>!q||norm(g[0]+" "+g[1]).includes(q));gl.innerHTML=r.map(g=>`<div class="gi"><b>${esc(g[0])}</b>${lnk(g[2])}<p>${esc(g[1])}</p></div>`).join("");document.getElementById("gempty").hidden=r.length>0};
+gq.addEventListener("input",drawG);drawG();
+
+const Q=[
+["gioi-thieu","Việc nào dưới đây hợp nhất để viết thành shell script?",null,["Thiết kế logo công ty","Sao lưu dữ liệu server mỗi đêm","Họp giao ban hằng tuần"],1,"Script hợp với việc lặp đi lặp lại trên máy tính như sao lưu, cài đặt, giám sát."],
+["du-an-ten-lua","Trước khi viết script tự động hóa một quy trình, nên làm gì?",null,["Viết ngay cho nhanh","Nắm chắc các bước và lệnh, làm tay thành công trước","Copy script của người khác"],1,"Sai thứ tự khi phóng tên lửa có thể là thảm họa; phải hiểu quy trình trước."],
+["script-dau-tien","Gõ tên script thì báo command not found. Nguyên nhân thường gặp?",null,["Thiếu quyền ghi","Thư mục chứa script chưa có trong PATH","Script quá dài"],1,"Linux chỉ tìm lệnh trong các thư mục liệt kê ở PATH. Còn Permission denied mới là thiếu quyền chạy (chmod +x)."],
+["bien","Dòng nào gán biến đúng?",null,["$name=lunar","name = lunar","name=lunar"],2,"Khi gán không có $ và không có dấu cách quanh dấu =."],
+["tham-so","Chạy: create-and-launch-rocket mars-mission. Trong script, mars-mission nằm ở đâu?",null,["$0","$1","$mission"],1,"$0 là tên script, $1 là tham số đầu tiên."],
+["read","Script sẽ được một script khác gọi tự động. Nên lấy tên nhiệm vụ bằng cách nào?",null,["read -p để hỏi","Tham số dòng lệnh $1","Sửa script trước mỗi lần chạy"],1,"read cần người gõ; script tự động không có ai ngồi đó."],
+["phep-tinh","Lệnh echo $(( 10 / 3 )) in ra gì?",null,["3.33","3","Lỗi cú pháp"],1,"$(( )) chỉ tính số nguyên; muốn 3.33 dùng bc -l."],
+["if","So sánh hai số a và b có bằng nhau không, cách nào đúng?",null,["[ $a = $b ]","[ $a -eq $b ]","[$a -eq $b]"],1,"Số dùng -eq; = dành cho chuỗi; và phải có dấu cách trong ngoặc vuông."],
+["for","Cách nào giúp thêm nhiệm vụ mới mà không phải sửa script?",null,["Ghi tên nhiệm vụ ngay trong dòng for","Đọc tên từ file mission-names.txt","Chép thêm dòng gọi script"],1,"Đầu vào đặt ở file hoặc tham số, script giữ nguyên."],
+["while","Khi nào nên dùng while thay vì for?",null,["Khi biết trước danh sách","Khi chưa biết phải lặp bao nhiêu lần, chỉ biết điều kiện dừng","Khi muốn chạy đúng một lần"],1,"Ví dụ chờ tên lửa hết trạng thái launching: có thể 2 giây hay 2 giờ."],
+["case","Khối case kết thúc bằng gì?",null,["fi","done","esac"],2,"esac là case viết ngược, như fi là if viết ngược."],
+["shebang","Vì sao nên có #!/bin/bash ở dòng đầu?",null,["Để script chạy nhanh hơn","Để script luôn chạy bằng bash dù người dùng đang ở shell khác","Để thêm chú thích"],1,"Các shell khác như dash không hiểu một số cú pháp của bash, ví dụ {0..10}."],
+["exit-code","Ngay sau một lệnh thất bại, echo $? thường in ra gì?",null,["0","Một số khác 0","Chữ failed"],1,"0 là thành công, khác 0 là lỗi."],
+["ham","Trong hàm launch-rocket, khi một tên lửa hỏng nhưng vẫn muốn phóng các tên lửa sau, dùng gì?",null,["exit 1","return 1","break"],1,"exit dừng cả script; return chỉ thoát khỏi hàm."],
+["meo","Công cụ nào đọc script và chỉ ra lỗi tiềm ẩn kèm gợi ý sửa?",null,["ShellCheck","curl","chmod"],0,"ShellCheck phân tích tĩnh script; cài bằng apt-get hoặc yum."]];
+const qz=document.getElementById("quiz");let ans={};
+const drawQ=()=>{qz.innerHTML=Q.map((q,i)=>`<div class="qq"><h3><b>${by[q[0]].n}</b>${esc(q[1])}</h3><div class="opts">${q[3].map((o,j)=>{const a=ans[i];const cls=a===undefined?"":(j===q[4]?"ok":(j===a?"no":""));return `<button class="opt ${cls}" type="button" data-q="${i}" data-o="${j}" ${a!==undefined?"disabled":""}>${esc(o)}</button>`}).join("")}</div>${ans[i]!==undefined?`<p class="exp"><b>${ans[i]===q[4]?"Chính xác.":"Chưa đúng."}</b> ${esc(q[5])} <a href="#b-${q[0]}">Xem lại bài ${by[q[0]].n}</a></p>`:""}</div>`).join("");
+ const done=Object.keys(ans).length,right=Object.entries(ans).filter(([i,a])=>Q[i][4]===a).length;
+ document.getElementById("qsc").textContent=right+"/"+Q.length;
+ document.getElementById("qmsg").textContent=done===Q.length?(right===Q.length?"Xuất sắc, bạn nắm chắc cả khóa.":"Đúng "+right+" trên "+Q.length+" câu. Xem lại các bài bị sai qua đường link dưới mỗi câu."):"Đúng "+right+" câu, đã làm "+done+" câu.";};
+qz.addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;ans[+b.dataset.q]=+b.dataset.o;const y=window.scrollY;drawQ();window.scrollTo(0,y)});
+document.getElementById("qreset").addEventListener("click",()=>{ans={};drawQ()});
+drawQ();
+
+const H=["Tên file nói rõ script làm gì, không dùng test.sh hay myscript.sh.","Dòng đầu tiên là shebang #!/bin/bash.","Không có giá trị ghi cứng: đầu vào qua tham số hoặc file.","Tham số $1 được gán vào biến có tên rõ nghĩa.","Tên biến viết thường, nối bằng dấu gạch dưới.","Chỉ hỏi người dùng (read) khi thật sự cần xác nhận.","Không chép đi chép lại code: phần lặp lại nằm trong hàm.","Hàm được định nghĩa trước khi gọi.","Trong hàm dùng return, không dùng exit.","Script trả exit code khác 0 khi có lỗi.","Dùng $( ) thay cho backtick.","Đã chạy ShellCheck và sửa hết cảnh báo."];
+const KEY="shell-habits-v1";let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){saved=[]}
+const hb=document.getElementById("habits");
+hb.innerHTML=H.map((h,i)=>`<label for="h${i}"><input type="checkbox" id="h${i}" ${saved.includes(i)?"checked":""}><span>${esc(h)}</span></label>`).join("");
+const upd=()=>{const on=[...hb.querySelectorAll("input")].map((c,i)=>c.checked?i:-1).filter(i=>i>=0);
+ document.getElementById("hsc").textContent=on.length+"/12";document.getElementById("hbar").style.width=(on.length/12*100)+"%";
+ document.getElementById("hmsg").textContent=on.length===0?"Chưa tick mục nào.":on.length===12?"Script của bạn đạt đủ 12 thói quen tốt.":"Còn "+(12-on.length)+" thói quen chưa đạt.";
+ try{localStorage.setItem(KEY,JSON.stringify(on))}catch(e){}};
+hb.addEventListener("change",upd);
+document.getElementById("hreset").addEventListener("click",()=>{hb.querySelectorAll("input").forEach(c=>{c.checked=false});upd()});
+upd();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12-Factor App Sổ tay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: sổ tay kỹ thuật thân thiện, người mới đọc được, người đi làm vẫn thấy chính xác
+   IDEA một datasheet kỹ thuật kèm sổ ghi chú lớp học: dải cobalt, panel chung đường kẻ, ô ví von màu vàng nhạt
+   PICTURE sơ đồ đường ray Code → Build → Release → Run → Vận hành, 12 nhân tố đặt đúng trạm
+   COLOUR trắng, mực đen, cobalt #1240e0, vùng nhạt #eef2ff, vàng ghi chú #fff4cc, đỏ #d7263d cho lỗi
+   TYPE Space Grotesk 600 + Inter, JetBrains Mono cho code
+   LAYOUT tiêu đề trên cùng, sơ đồ toàn chiều rộng; mỗi nhân tố: cột số và tóm tắt, cột nội dung; phone xếp dọc */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0d0f14,#e8ebf5);--mute:light-dark(#4a5060,#9aa3ba);--co:light-dark(#1240e0,#6f8fff);--coInk:#fff;--pale:light-dark(#eef2ff,#121a33);--note:light-dark(#fff4cc,#2a2410);--noteRule:light-dark(#e8c95a,#6b5a1e);--rule:light-dark(#d5dbea,#26304d);--bad:light-dark(#c41f35,#ff7a8a);--good:light-dark(#0b7a53,#3fd29b);--code:light-dark(#0d1430,#060912)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,3vw,36px);text-wrap:balance}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.lead{color:var(--mute);max-width:72ch;margin:10px 0 0}
+pre,.scroll{overflow-x:auto}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
+p code,li code,td code{background:var(--pale);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--co)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0!important;white-space:normal!important;text-align:right}.stack td::before{content:attr(data-l);font-weight:600;color:var(--mute);text-align:left}}
+</style>
+</head>
+<body>
+
+<style>
+.strip{background:var(--co);color:var(--coInk)}
+.strip .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 48px;align-items:end}
+.strip h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
+.strip p{margin:14px 0 0;max-width:62ch;font-size:17px}
+.back{display:inline-flex;align-items:center;min-height:40px;color:#fff;font-weight:600;font-size:14.5px;margin-bottom:14px;text-decoration:none;border-bottom:1px solid #ffffff80}
+.back:hover,.back:focus-visible{border-bottom-color:#fff;outline:none}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ffffff55}
+.facts div{padding:12px 12px 0 0}
+.facts b{display:block;font:600 clamp(24px,3vw,32px)/1 "Space Grotesk",sans-serif}
+.facts span{font-size:13px}
+@media(max-width:760px){.strip .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="strip band">
+ <div class="wrap">
+  <div>
+   <a class="back" href="index.html">← Thư viện khóa học</a>
+   <h1>12-Factor App: sổ tay từ con số 0 đến vận hành thật</h1>
+   <p>Tóm tắt khóa 12-Factor App của KodeKloud (giảng viên Mumshad Mannambeth), giải thích bằng lời thường và ví dụ đời sống để fresher hay người không làm kỹ thuật cũng đọc hiểu, kèm phần nâng cao cho người đã đi làm.</p>
+  </div>
+  <div class="facts">
+   <div><b>12</b><span>nguyên tắc</span></div>
+   <div><b>~2011</b><span>Heroku công bố</span></div>
+   <div><b>5,26′</b><span>downtime/năm ở 99,999%</span></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.nav .scroll{display:flex;gap:4px;max-width:1240px;margin-inline:auto;padding:8px max(5vw,16px);white-space:nowrap}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:500;padding:10px 12px;border-radius:6px;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover,.nav a:focus-visible{background:var(--pale);outline:2px solid var(--co);outline-offset:-2px}
+@media(max-width:900px){.nav{position:static}}
+</style>
+<nav class="nav" aria-label="Mục lục"><div class="scroll">
+ <a href="#bat-dau">Đọc thế nào</a><a href="#nen-tang">Kiến thức nền</a><a href="#so-do">Sơ đồ</a><a href="#vi-sao">Vì sao cần</a><a href="#cau-chuyen">Câu chuyện app</a><a href="#nhan-to">12 nhân tố</a><a href="#thuat-ngu">Thuật ngữ</a><a href="#trac-nghiem">Trắc nghiệm</a><a href="#bang">Bảng đối chiếu</a><a href="#tu-kiem">Tự kiểm tra</a>
+</div></nav>
+
+<style>
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.path{border:1px solid var(--rule);border-top:4px solid var(--co);border-radius:6px;padding:16px 18px}
+.path h3{font-size:19px;margin-bottom:6px}
+.path ol{margin:8px 0 0;padding-left:20px}
+.legendrow{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:18px;font-size:14px}
+.legendrow span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:16px;height:16px;border-radius:3px;border:1px solid var(--rule);flex:none}
+@media(max-width:820px){.paths{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="bat-dau" class="band">
+ <div class="wrap">
+  <h2>Đọc trang này thế nào</h2>
+  <p class="lead">12-Factor App là bộ 12 thói quen tốt khi viết phần mềm chạy trên Internet, giúp ứng dụng dễ mở rộng khi đông người dùng, ít sập và dễ quản lý. Bạn không cần biết lập trình để hiểu ý chính; chọn lộ trình hợp với mình:</p>
+  <div class="paths">
+   <div class="path"><h3>Chưa làm kỹ thuật</h3><ol><li>Đọc <a href="#nen-tang">7 khái niệm nền</a>.</li><li>Đọc <a href="#cau-chuyen">câu chuyện app Flask</a>.</li><li>Ở mỗi nhân tố, đọc ô “Hiểu đơn giản” và “Ví von”, bỏ qua code.</li></ol></div>
+   <div class="path"><h3>Fresher, sinh viên</h3><ol><li>Đọc hết từng nhân tố, kể cả phần giải thích code từng dòng.</li><li>Tra <a href="#thuat-ngu">bảng thuật ngữ</a> khi gặp từ lạ.</li><li>Làm <a href="#trac-nghiem">12 câu trắc nghiệm</a>.</li></ol></div>
+   <div class="path"><h3>Đã đi làm</h3><ol><li>Lướt <a href="#so-do">sơ đồ</a> và mục “Nâng cao” ở mỗi nhân tố.</li><li>Dùng <a href="#bang">bảng đối chiếu</a> với Docker, K8s, CI/CD.</li><li>Chấm điểm service của bạn ở <a href="#tu-kiem">phần tự kiểm tra</a>.</li></ol></div>
+  </div>
+  <div class="legendrow" aria-label="Chú thích màu">
+   <span><i class="sw" style="background:var(--pale)"></i>Giải thích chính</span>
+   <span><i class="sw" style="background:var(--note)"></i>Ví von đời thường</span>
+   <span><i class="sw" style="background:var(--bad)"></i>Sai lầm thường gặp</span>
+   <span><i class="sw" style="background:var(--co)"></i>Nâng cao</span>
+  </div>
+ </div>
+</section>
+
+<style>
+.basics{background:var(--pale);border-block:1px solid var(--rule)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-top:22px}
+.bcard{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:16px 18px}
+.bcard h3{font-size:18px;margin-bottom:6px}
+.bcard p{margin:0 0 8px}
+.bcard .eg{font-size:14.5px;color:var(--mute);margin:0}
+.bcard svg{display:block;width:56px;height:56px;margin-bottom:8px}
+</style>
+<section id="nen-tang" class="band basics">
+ <div class="wrap">
+  <h2>7 khái niệm nền cần biết trước</h2>
+  <p class="lead">Khóa học dùng các từ này liên tục. Nắm được chúng thì 12 nhân tố phía dưới sẽ dễ hơn nhiều.</p>
+  <div class="bgrid" id="basics"></div>
+ </div>
+</section>
+
+<style>
+.rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;margin-top:22px}
+.st{position:relative;padding:0 14px 0 0}
+.st h3{font-size:20px;display:flex;align-items:center;gap:10px;padding-bottom:14px}
+.st h3 i{width:18px;height:18px;border-radius:50%;background:var(--bg);border:4px solid var(--co);flex:none;position:relative;z-index:1}
+.st::before{content:"";position:absolute;left:0;right:0;top:10px;height:4px;background:var(--co)}
+.st:last-child::before{right:auto;width:30px}
+.st .sub{font-size:13.5px;color:var(--mute);margin:-6px 0 12px 28px}
+.chip{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--pale);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin:0 0 8px;min-height:44px;transition:transform .15s,border-color .15s}
+.chip:hover,.chip:focus-visible{border-color:var(--co);transform:translateY(-2px);outline:none}
+.chip b{font:700 15px/1.3 "Space Grotesk",sans-serif;color:var(--co);min-width:2.1em}
+.chip span{font-size:14px;line-height:1.35}
+.chip small{display:block;color:var(--mute);font-size:13px}
+.token{position:absolute;top:4px;width:16px;height:16px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 25%,transparent);animation:go 9s linear infinite;z-index:2}
+@keyframes go{0%{left:0}100%{left:calc(100% - 40px)}}
+@media(max-width:820px){.rail{grid-template-columns:minmax(0,1fr)}.st{padding:0 0 10px 26px}.st::before{left:7px;right:auto;top:0;bottom:0;width:4px;height:auto}.st:last-child::before{width:4px;bottom:auto;height:20px}.st h3{margin-left:-26px}.st .sub{margin-left:2px}.token{display:none}}
+</style>
+<section id="so-do" class="band">
+ <div class="wrap">
+  <h2>Mỗi nhân tố canh một trạm trên đường đi của thay đổi</h2>
+  <p class="lead">Một dòng code mới đi qua 5 trạm: viết code, đóng gói (build), ghép cấu hình (release), chạy (run) và vận hành hằng ngày. Chấm đỏ là một thay đổi đang trên đường tới người dùng. Bấm vào nhân tố để xem chi tiết.</p>
+  <div class="rail" id="rail"><span class="token" aria-hidden="true"></span></div>
+  <p style="font-size:14px;color:var(--mute);margin:14px 0 0">Khóa học giảng theo thứ tự I, II, VIII, VI, IV, III, V, VII, IX, X, XI, XII vì dễ kể chuyện hơn; trang này giữ số thứ tự chính thức của 12factor.net.</p>
+ </div>
+</section>
+
+<style>
+.why{background:var(--pale);border-block:1px solid var(--rule)}
+.why .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 56px;margin-top:24px}
+.cmp{width:100%;border-collapse:collapse;font-size:15px;background:var(--bg);border:1px solid var(--rule)}
+.cmp th,.cmp td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+.cmp th{font-family:"Space Grotesk",sans-serif;font-weight:600}
+.cmp td:first-child{font-weight:600}
+.req{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.req li{padding:12px 14px;border-left:4px solid var(--co);background:var(--bg)}
+.req b{font-family:"Space Grotesk",sans-serif}
+.note{background:var(--note);border:1px solid var(--noteRule);border-radius:6px;padding:12px 16px}
+.note b{display:block;font-family:"Space Grotesk",sans-serif;margin-bottom:2px}
+@media(max-width:820px){.why .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="vi-sao" class="why band">
+ <div class="wrap">
+  <h2 style="max-width:26ch">Ứng dụng phải “ly hôn” với server để chạy được trên cloud</h2>
+  <div class="grid">
+   <div>
+    <p style="margin-top:0"><b>Ngày trước:</b> muốn đưa ý tưởng lên mạng, bạn phải đặt mua một máy chủ (server), chờ vài ngày đến vài tháng. Có máy rồi thì ứng dụng “cưới” chiếc máy đó trọn đời: code chỉ chạy được trên máy đó; muốn chịu tải lớn hơn thì nâng cấp chính máy đó; thông tin phiên làm việc của người dùng cũng nằm trên máy đó, nên máy sập là người dùng mất hết những gì đang làm dở.</p>
+    <p><b>Ngày nay:</b> các startup SaaS có thể tăng từ 0 lên hàng triệu người dùng trong vài tháng. Cloud cấp máy chủ trong vài phút; với PaaS và serverless, lập trình viên chỉ cần viết code rồi đẩy lên là xong. Người dùng kỳ vọng hệ thống chạy 99,999% thời gian, tức chỉ được phép ngừng khoảng 5 phút mỗi năm, nên không còn lúc nào được tắt ứng dụng để vá máy hay thêm tài nguyên.</p>
+    <div class="note"><b>Ví von</b>Ngày trước giống một tiệm phở chỉ có một nồi nước dùng và một đầu bếp: đông khách thì phải đóng cửa thay nồi to hơn. Ngày nay như chuỗi cửa hàng: công thức chuẩn, đông khách thì mở thêm quầy, quầy nào nghỉ cũng không ảnh hưởng khách.</div>
+   </div>
+   <div>
+    <div class="scroll"><table class="cmp stack">
+     <thead><tr><th>Tiêu chí</th><th>Thời “server trọn đời”</th><th>App 12-factor</th></tr></thead>
+     <tbody>
+      <tr><td data-l="Tiêu chí">Có hạ tầng</td><td data-l="Ngày trước">Đặt mua, chờ hàng tuần</td><td data-l="12-factor">Vài phút trên cloud</td></tr>
+      <tr><td data-l="Tiêu chí">Mở rộng</td><td data-l="Ngày trước">Scale dọc: tắt máy, thêm RAM/CPU</td><td data-l="12-factor">Scale ngang: chạy thêm bản app</td></tr>
+      <tr><td data-l="Tiêu chí">Dữ liệu phiên</td><td data-l="Ngày trước">Lưu trên chính server</td><td data-l="12-factor">Lưu ở dịch vụ dùng chung</td></tr>
+      <tr><td data-l="Tiêu chí">Nơi chạy</td><td data-l="Ngày trước">Gắn chặt một máy</td><td data-l="12-factor">On-prem, AWS, GCP, Azure</td></tr>
+     </tbody>
+    </table></div>
+    <h3 style="font-size:19px;margin:20px 0 10px">Bốn yêu cầu của ứng dụng hiện đại</h3>
+    <ul class="req">
+     <li><b>Portable (di động).</b> Cùng một mã nguồn chạy được ở nhiều nơi mà không phải sửa code.</li>
+     <li><b>Ít khác biệt giữa dev, test, prod</b> để có thể đưa thay đổi lên liên tục.</li>
+     <li><b>Dễ mở rộng</b> bằng cách bật nhiều bản chạy cùng lúc.</li>
+     <li><b>Hợp với nền tảng cloud.</b></li>
+    </ul>
+    <p>Khoảng một thập kỷ trước khi khóa học ra đời, các kỹ sư Heroku (một nền tảng cloud) gom kinh nghiệm thành 12 nguyên tắc, đăng tại <a href="https://12factor.net">12factor.net</a>.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.story{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin-top:24px;border-left:4px solid var(--co);padding-left:0}
+.step{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr) minmax(0,200px);gap:8px 20px;padding:14px 0 14px 20px;border-bottom:1px solid var(--rule);position:relative}
+.step::before{content:"";position:absolute;left:-12px;top:20px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--co)}
+.step .k{font:700 14px/1.4 "Space Grotesk",sans-serif;color:var(--mute)}
+.step h3{font-size:18px;margin-bottom:4px}
+.step p{margin:0}
+.step .fix{font-size:14px;align-self:start}
+.step .fix a{display:inline-block;background:var(--pale);border:1px solid var(--rule);border-radius:99px;padding:4px 12px;text-decoration:none;font-weight:600}
+@media(max-width:700px){.step{grid-template-columns:minmax(0,1fr)}.step .k{order:-1}}
+</style>
+<section id="cau-chuyen" class="band">
+ <div class="wrap">
+  <h2>Câu chuyện của app Flask: 12 rắc rối, 12 bài học</h2>
+  <p class="lead">Khóa học không dạy lý thuyết khô mà kể một câu chuyện: bạn có ý tưởng, viết một trang web nhỏ, rồi lần lượt gặp rắc rối khi nó lớn lên. Mỗi rắc rối dẫn tới một nhân tố. Đây là trình tự đúng như trong bài giảng.</p>
+  <div class="story" id="story"></div>
+ </div>
+</section>
+
+<style>
+.fx{border-top:1px solid var(--rule)}
+.fx>.wrap{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:24px 48px}
+.fx aside{align-self:start;position:sticky;top:84px}
+.fx .num{font:700 clamp(44px,6vw,72px)/.9 "Space Grotesk",sans-serif;color:var(--co)}
+.fx h3{font-size:clamp(24px,2.6vw,30px);margin-top:10px;text-wrap:balance}
+.fx .rule{margin:10px 0 0;font-size:15px;color:var(--mute)}
+.fx .stage{display:inline-block;margin-top:12px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--pale);color:var(--co)}
+.fx .mem{margin-top:16px;border-top:2px solid var(--ink);padding-top:10px;font-weight:600;font-size:15.5px}
+.fx .mem small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 28px}
+.easy{grid-column:1/-1;background:var(--pale);border-radius:8px;padding:16px 20px;font-size:17.5px;line-height:1.6}
+.easy b{font-family:"Space Grotesk",sans-serif;display:block;font-size:15px;color:var(--co);margin-bottom:4px}
+.easy p{margin:0}
+.ana{grid-column:1/-1}
+.box h4{font:600 16.5px/1.3 "Space Grotesk",sans-serif;margin:0 0 6px}
+.box ul{margin:0;padding-left:18px}
+.box li{margin-bottom:7px}
+.bad h4{color:var(--bad)}
+.bad li::marker{color:var(--bad)}
+.terms{grid-column:1/-1}
+.terms dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px 16px;margin:0}
+.terms dl div{border-left:3px solid var(--rule);padding:2px 0 2px 10px}
+.terms dt{font-weight:600;font-size:15px}
+.terms dd{margin:0;font-size:14.5px;color:var(--mute)}
+.code{grid-column:1/-1;position:relative}
+.code .cap{font-size:14px;color:var(--mute);margin-bottom:6px;font-weight:600}
+.code pre{margin:0;background:var(--code);color:#dfe6ff;padding:16px;border-radius:8px 8px 0 0;line-height:1.55}
+.code ol{margin:0;padding:12px 16px 12px 36px;background:var(--pale);border:1px solid var(--rule);border-top:0;border-radius:0 0 8px 8px;font-size:15px}
+.code ol li{margin-bottom:4px}
+.copy{position:absolute;right:8px;top:34px;font:500 13px Inter,sans-serif;background:#ffffff1a;color:#fff;border:1px solid #ffffff40;border-radius:6px;padding:0 12px;min-height:36px;cursor:pointer}
+.copy:hover,.copy:focus-visible{background:#ffffff33;outline:2px solid #fff}
+.sen{grid-column:1/-1;border:1px solid var(--rule);border-left:4px solid var(--co);border-radius:6px;padding:14px 18px}
+.sen h4{color:var(--co)}
+@media(max-width:860px){.fx>.wrap,.body{grid-template-columns:minmax(0,1fr)}.fx aside{position:static}}
+</style>
+<section id="nhan-to">
+ <div class="band" style="padding-bottom:8px"><div class="wrap"><h2>12 nhân tố, giải thích từ dễ đến sâu</h2><p class="lead">Mỗi nhân tố đi theo thứ tự: hiểu đơn giản, ví von đời thường, chuyện gì xảy ra trong khóa học, sai lầm thường gặp, thuật ngữ, code giải thích từng dòng, và cuối cùng là phần nâng cao. Phần nâng cao là bổ sung từ kinh nghiệm vận hành, không có trong khóa.</p></div></div>
+ <div id="cards"></div>
+</section>
+
+<style>
+.gl{background:var(--pale);border-block:1px solid var(--rule)}
+.search{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.search input{font:16px Inter,sans-serif;flex:1 1 260px;min-height:46px;padding:0 14px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+.search input:focus{outline:2px solid var(--co);border-color:var(--co)}
+.glist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 18px;margin-top:16px}
+.gi{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:12px 14px}
+.gi b{font-family:"Space Grotesk",sans-serif;font-size:16px}
+.gi a{font-size:13px;margin-left:6px;text-decoration:none;font-weight:600}
+.gi p{margin:4px 0 0;font-size:15px}
+.empty{color:var(--mute);margin-top:14px}
+</style>
+<section id="thuat-ngu" class="band gl">
+ <div class="wrap">
+  <h2>Bảng tra thuật ngữ</h2>
+  <p class="lead">Gõ một từ để lọc nhanh. Số La Mã bên cạnh cho biết từ đó gặp nhiều nhất ở nhân tố nào.</p>
+  <div class="search"><input id="gq" type="search" placeholder="Ví dụ: container, SIGTERM, Redis" aria-label="Tìm thuật ngữ"></div>
+  <div class="glist" id="glist"></div>
+  <p class="empty" id="gempty" hidden>Không có thuật ngữ khớp. Thử từ ngắn hơn.</p>
+ </div>
+</section>
+
+<style>
+.quiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:28px 48px;align-items:start;margin-top:20px}
+.qq{border-bottom:1px solid var(--rule);padding:16px 0}
+.qq h3{font-size:17.5px;line-height:1.4;margin-bottom:10px;font-family:Inter,sans-serif;font-weight:600;letter-spacing:0}
+.qq h3 b{color:var(--co);font-family:"Space Grotesk",sans-serif;margin-right:6px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;font:15.5px/1.4 Inter,sans-serif;padding:10px 14px;min-height:44px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled),.opt:focus-visible{border-color:var(--co);outline:none;background:var(--pale)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--bg))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.exp{margin:10px 0 0;font-size:15px;padding:10px 14px;border-left:4px solid var(--co);background:var(--pale)}
+.qscore{position:sticky;top:90px;border:1px solid var(--rule);border-radius:8px;padding:20px;background:var(--pale)}
+.qscore .big{font:700 clamp(44px,6vw,64px)/1 "Space Grotesk",sans-serif;color:var(--co)}
+.btn{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--co);background:var(--bg);color:var(--co);cursor:pointer}
+.btn:hover,.btn:focus-visible{background:var(--co);color:#fff;outline:none}
+@media(max-width:820px){.quiz{grid-template-columns:minmax(0,1fr)}.qscore{position:static;order:-1}}
+</style>
+<section id="trac-nghiem" class="band">
+ <div class="wrap">
+  <h2>12 câu trắc nghiệm, mỗi nhân tố một câu</h2>
+  <p class="lead">Chọn một đáp án để xem giải thích ngay. Không cần làm theo thứ tự.</p>
+  <div class="quiz">
+   <div id="quiz"></div>
+   <aside class="qscore" aria-live="polite">
+    <div class="big" id="qsc">0/12</div>
+    <p id="qmsg" style="margin:8px 0 14px">Đúng 0 câu, đã làm 0 câu.</p>
+    <button class="btn" id="qreset" type="button">Làm lại</button>
+   </aside>
+  </div>
+ </div>
+</section>
+
+<section id="bang" class="band why">
+ <div class="wrap">
+  <h2 style="max-width:30ch">Bảng đối chiếu: nhân tố nào ứng với công cụ nào</h2>
+  <p class="lead">Dành cho người đã đi làm. Fresher có thể đọc cột “Mùi vi phạm” để nhận ra lỗi khi gặp trong dự án thật.</p>
+  <div class="scroll" style="margin-top:20px"><table class="cmp stack" id="map">
+   <thead><tr><th>Nhân tố</th><th>Docker / Kubernetes</th><th>CI/CD</th><th>Mùi vi phạm</th></tr></thead>
+   <tbody></tbody>
+  </table></div>
+ </div>
+</section>
+
+<style>
+.chk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:28px 48px;align-items:start}
+.chk label{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--rule);cursor:pointer;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--co);flex:none;margin-top:3px}
+.chk label b{color:var(--co);font-family:"Space Grotesk",sans-serif;min-width:2.2em}
+.score{position:sticky;top:90px;border:1px solid var(--rule);border-radius:8px;padding:20px;background:var(--pale)}
+.score .big{font:700 clamp(48px,7vw,72px)/1 "Space Grotesk",sans-serif;color:var(--co)}
+.meter{height:12px;background:var(--bg);border:1px solid var(--rule);border-radius:99px;overflow:hidden;margin:14px 0}
+.meter i{display:block;height:100%;background:var(--co);width:0;transition:width .3s}
+@media(max-width:820px){.chk{grid-template-columns:minmax(0,1fr)}.score{position:static;order:-1}}
+</style>
+<section id="tu-kiem" class="band">
+ <div class="wrap">
+  <h2>Tự kiểm tra một service của bạn</h2>
+  <p class="lead">Tick những câu đúng với service bạn đang làm. Kết quả lưu trên trình duyệt này.</p>
+  <div class="chk">
+   <div id="qs"></div>
+   <aside class="score" aria-live="polite">
+    <div class="big" id="sc">0/12</div>
+    <div class="meter"><i id="bar"></i></div>
+    <p id="verdict" style="margin:0 0 14px">Chưa tick câu nào.</p>
+    <button class="btn" id="reset" type="button">Làm lại</button>
+   </aside>
+  </div>
+ </div>
+</section>
+
+<style>
+.beyond{background:var(--co);color:#fff}
+.beyond .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:22px}
+.beyond .g div{border-top:2px solid #ffffff80;padding-top:12px}
+.beyond h3{font-size:19px;margin-bottom:6px}
+.beyond a{color:#fff}
+footer{padding:20px max(5vw,16px);font-size:13.5px;color:var(--mute)}
+@media(max-width:820px){.beyond .g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band beyond">
+ <div class="wrap">
+  <h2 style="max-width:30ch">12-factor là tư duy, không phải checklist đóng khung</h2>
+  <p style="max-width:72ch">Khóa học kết lại: dù là microservice nhỏ hay hệ thống doanh nghiệp lớn, các nguyên tắc này giúp ứng dụng hiệu quả, tin cậy, dễ bảo trì và dễ phát triển tiếp. Từ thực tế vận hành, có ba điểm hay được bổ sung:</p>
+  <div class="g">
+   <div><h3>Telemetry</h3><p>Ngoài log còn cần số đo (metrics) và dấu vết request (trace) qua OpenTelemetry, Prometheus. Log cho biết chuyện gì xảy ra; metrics cho biết bao nhiêu, nhanh hay chậm.</p></div>
+   <div><h3>API first và bảo mật</h3><p>Hợp đồng API có phiên bản, xác thực giữa các service (mTLS, OIDC), secret không bao giờ nằm trong image. Kevin Hoffman gom những điểm này trong sách “Beyond the Twelve-Factor App”.</p></div>
+   <div><h3>Health check</h3><p>Readiness, liveness, startup probe, giới hạn tài nguyên: phần nối nhân tố IX và VIII với hệ thống điều phối như Kubernetes.</p></div>
+  </div>
+ </div>
+</section>
+<footer>Nguồn: phụ đề 15 bài khóa 12-Factor App (KodeKloud). Tài liệu gốc: <a href="https://12factor.net">12factor.net</a>. Các ví von, mục “Nâng cao”, bảng đối chiếu, thuật ngữ và trắc nghiệm là phần biên soạn thêm, không có trong khóa. <a href="index.html">Về Thư viện khóa học</a>.</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic=p=>`<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="10" fill="var(--pale)" stroke="var(--rule)"/>${p}</svg>`;
+const B=[
+["Ứng dụng web","Chương trình chạy trên máy chủ, bạn mở bằng trình duyệt qua một địa chỉ như localhost:5000.","Ví dụ trong khóa: trang hiện chữ “Welcome to KodeKloud”, viết bằng Python và framework Flask.",'<rect x="11" y="14" width="34" height="26" rx="3" fill="none" stroke="var(--co)" stroke-width="3"/><path d="M11 21h34" stroke="var(--co)" stroke-width="3"/><path d="M20 46h16" stroke="var(--ink)" stroke-width="3"/>'],
+["Server (máy chủ)","Một máy tính bật 24/7 trong trung tâm dữ liệu hoặc trên cloud, chạy ứng dụng để mọi người truy cập.","Cloud như AWS, Azure, GCP cho thuê server tính theo phút.",'<rect x="14" y="10" width="28" height="12" rx="2" fill="none" stroke="var(--co)" stroke-width="3"/><rect x="14" y="26" width="28" height="12" rx="2" fill="none" stroke="var(--co)" stroke-width="3"/><circle cx="20" cy="16" r="2" fill="var(--ink)"/><circle cx="20" cy="32" r="2" fill="var(--ink)"/><path d="M28 42v6" stroke="var(--ink)" stroke-width="3"/>'],
+["Git và GitHub","Git ghi lại mọi thay đổi của mã nguồn và giúp nhiều người cùng sửa mà không đè lên nhau. GitHub, GitLab, Bitbucket là nơi cất kho code trên mạng.","git pull lấy code mới nhất về, git push gửi thay đổi của mình lên.",'<circle cx="18" cy="16" r="5" fill="none" stroke="var(--co)" stroke-width="3"/><circle cx="18" cy="40" r="5" fill="none" stroke="var(--co)" stroke-width="3"/><circle cx="38" cy="26" r="5" fill="none" stroke="var(--co)" stroke-width="3"/><path d="M18 21v14M22 37c10-2 14-4 14-6" stroke="var(--ink)" stroke-width="3" fill="none"/>'],
+["Docker, image, container","Docker đóng gói ứng dụng cùng mọi thứ nó cần thành một image (như hộp cơm đóng sẵn). Khi chạy image, ta có một container (hộp cơm đã mở ra ăn).","docker build tạo image, docker run chạy container.",'<rect x="10" y="24" width="10" height="10" fill="var(--co)"/><rect x="22" y="24" width="10" height="10" fill="var(--co)"/><rect x="34" y="24" width="10" height="10" fill="var(--co)"/><rect x="22" y="12" width="10" height="10" fill="var(--co)"/><path d="M8 38h40c-2 6-8 8-20 8S10 44 8 38z" fill="none" stroke="var(--ink)" stroke-width="3"/>'],
+["Process và instance","Mỗi lần chạy ứng dụng là một process, còn gọi là một instance (một bản đang chạy). Có thể chạy nhiều bản giống hệt nhau cùng lúc.","Một container thường chứa một process của ứng dụng.",'<rect x="9" y="14" width="12" height="28" rx="3" fill="var(--co)"/><rect x="22" y="14" width="12" height="28" rx="3" fill="var(--co)" opacity=".7"/><rect x="35" y="14" width="12" height="28" rx="3" fill="var(--co)" opacity=".45"/>'],
+["Biến môi trường","Những giá trị đặt bên ngoài code, hệ điều hành đưa vào khi ứng dụng khởi động, ví dụ REDIS_HOST=10.0.0.5.","Đổi môi trường thì đổi biến, không đổi code.",'<path d="M14 14h28v28H14z" fill="none" stroke="var(--co)" stroke-width="3"/><path d="M20 24h8M20 32h16" stroke="var(--ink)" stroke-width="3"/><circle cx="36" cy="24" r="3" fill="var(--ink)"/>'],
+["Load balancer","Bộ chia tải đứng trước nhiều bản ứng dụng, phân phát request của người dùng sang các bản đó cho đều.","Như người hướng dẫn xếp hàng ở siêu thị chỉ khách sang quầy đang rảnh.",'<circle cx="16" cy="28" r="6" fill="var(--co)"/><path d="M22 28l14-12M22 28h14M22 28l14 12" stroke="var(--ink)" stroke-width="3"/><circle cx="40" cy="16" r="4" fill="var(--ink)"/><circle cx="40" cy="28" r="4" fill="var(--ink)"/><circle cx="40" cy="40" r="4" fill="var(--ink)"/>']];
+document.getElementById("basics").innerHTML=B.map(b=>`<div class="bcard">${ic(b[3])}<h3>${esc(b[0])}</h3><p>${esc(b[1])}</p><p class="eg">${esc(b[2])}</p></div>`).join("");
+
+const F=[
+{n:"I",id:"codebase",t:"Codebase",s:"Một codebase theo dõi bằng version control, nhiều lần deploy",st:"Code",
+mem:"Một app, một kho code; một kho code, nhiều nơi cài.",
+easy:"Codebase là toàn bộ mã nguồn của một ứng dụng. Nó phải nằm ở một kho duy nhất có quản lý phiên bản (thường là Git). Từ kho đó, ta đem đi cài (deploy) ở nhiều môi trường: máy của dev, staging để thử, production cho người dùng thật.",
+ana:"Giống bản thảo gốc của một cuốn sách: nhà xuất bản in ra nhiều bản cho nhiều hiệu sách, nhưng chỉ có một bản thảo. Hai cuốn sách khác nhau thì phải có hai bản thảo riêng; nhét chung vào một bản thảo thì sửa chỗ này dễ hỏng chỗ kia.",
+ex:["Bạn viết file app.py dùng Flask, mở trình duyệt thấy dòng “Welcome to KodeKloud”. Lúc này code chỉ nằm trên laptop của bạn.","Người dùng đòi thêm tính năng, bạn rủ bạn bè cùng làm. Mọi người chép code lên một “kho chung” nên giẫm chân nhau, sửa cùng file cùng lúc gây xung đột.","Git giải quyết chuyện này: ai cũng git pull lấy code mới nhất, sửa xong git push đẩy lên. GitHub (hoặc GitLab, Bitbucket) là nơi cất kho, phân quyền cho từng người.","Sau này có thêm dịch vụ đặt hàng, dịch vụ giao hàng: lúc đó đã là hệ thống phân tán, mỗi dịch vụ phải có codebase riêng."],
+bad:["Nhiều ứng dụng chung một kho code: 12-factor coi đây là vi phạm.","Gửi code cho nhau qua email, USB hoặc sửa thẳng trên server."],
+terms:[["Version control","Hệ thống lưu lịch sử thay đổi của code, như Git."],["Repository (repo)","Kho chứa code của một dự án."],["Commit","Một lần lưu thay đổi có ghi chú, có mã định danh riêng."],["Deploy","Đem phiên bản code lên một môi trường để chạy."],["Dev, staging, production","Môi trường phát triển, môi trường diễn tập giống thật, môi trường người dùng thật."]],
+sen:["Monorepo vẫn chấp nhận được nếu mỗi service có pipeline build/deploy riêng và truy vết được về một commit SHA.","Code dùng chung giữa các service tách thành thư viện có version, kéo vào qua nhân tố II thay vì import chéo thư mục.","Hotfix tạo nhánh mới từ main; với mọi môi trường phải trả lời được câu “đang chạy commit nào?”."]},
+{n:"II",id:"dependencies",t:"Dependencies",s:"Khai báo tường minh và cô lập các phụ thuộc",st:"Code",
+mem:"Ghi rõ cần gì, phiên bản nào, và đóng gói mang theo.",
+easy:"Phụ thuộc (dependency) là các thư viện có sẵn do người khác viết mà ứng dụng cần để chạy, ví dụ Flask. Phải liệt kê rõ ràng kèm số phiên bản, và cô lập chúng riêng cho từng ứng dụng. Đừng bao giờ giả định máy chủ đã cài sẵn.",
+ana:"Công thức nấu ăn phải ghi rõ “200 g bột mì số 8”, không ghi “dùng bột có sẵn trong bếp”, vì mỗi bếp có loại bột khác. Docker giống hộp cơm mang theo đủ nguyên liệu, gia vị và cả đũa: đến đâu mở ra cũng ăn được y như ở nhà.",
+ex:["Trước khi viết code, ta phải cài Flask. App lớn dần sẽ cần thêm nhiều thư viện khác.","Python liệt kê phụ thuộc trong file requirements.txt ở thư mục gốc, ghi kèm version. Không ghi version thì dev cài bản này, đội vận hành cài bản mới hơn, app có thể chạy sai.","Lệnh pip install đọc file đó và cài tất cả khi build.","Hai app trên cùng laptop cần hai phiên bản Flask khác nhau? Python virtual environment tạo môi trường riêng cho từng app.","Nhưng công cụ hệ thống như curl thì virtualenv không lo được. Docker đóng gói được mọi thứ, với mọi ngôn ngữ, nên phần còn lại của khóa dùng Docker."],
+bad:["Dựa vào thư viện cài sẵn trên toàn hệ thống.","File requirements.txt không ghi phiên bản."],
+terms:[["Thư viện, package","Đoạn code người khác viết sẵn để tái sử dụng."],["requirements.txt","Danh sách thư viện Python app cần, mỗi dòng tên==phiên bản."],["pip","Công cụ cài thư viện Python."],["Virtual environment","Không gian riêng chứa thư viện cho một app Python."],["Dockerfile","File hướng dẫn Docker cách đóng gói app thành image."]],
+code:{cap:"Dockerfile trong khóa học",v:'FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nCMD ["python", "app.py"]',
+ex:["Lấy image Python làm nền, đã có sẵn Python.","Chọn thư mục làm việc /app bên trong container.","Chép danh sách thư viện vào.","Cài toàn bộ thư viện trong danh sách.","Chép phần code còn lại của app vào.","Lệnh chạy app khi container khởi động."]},
+sen:["Ghim cả phụ thuộc gián tiếp bằng lockfile (uv.lock, poetry.lock, package-lock.json, Conan lockfile).","Ghim base image theo digest, quét lỗ hổng và xuất SBOM trong CI.","COPY requirements trước rồi mới COPY code để tận dụng cache layer khi chỉ sửa code."]},
+{n:"III",id:"config",t:"Config",s:"Lưu cấu hình trong biến môi trường",st:"Release",
+mem:"Code giống nhau ở mọi nơi; cái khác nhau để trong biến môi trường.",
+easy:"Config là những giá trị thay đổi theo nơi chạy: địa chỉ database, cổng, mật khẩu, khóa API. Đừng viết cứng chúng vào code. Hãy để bên ngoài, trong biến môi trường, để cùng một code chạy được ở dev, staging và production.",
+ana:"Máy lạnh cùng một mẫu lắp ở nhà nào cũng giống nhau; nhiệt độ mỗi nhà chỉnh bằng remote. Không ai mở máy ra hàn lại mạch để đổi từ 25 độ sang 27 độ.",
+ex:["Code Python ghi cứng host và port của Redis. Mỗi môi trường dùng một Redis khác nhau, nên mỗi lần deploy lại phải sửa code, dễ sai và không nhất quán.","Giải pháp: tạo file .env chứa các giá trị này, nạp thành biến môi trường, code đọc từ biến môi trường.","Lợi ích: mỗi môi trường một cấu hình, và có thể công khai mã nguồn bất cứ lúc nào mà không lộ thông tin nhạy cảm."],
+bad:["Mật khẩu, địa chỉ máy chủ nằm trong code.","Phải sửa code khi chuyển môi trường."],
+terms:[["Hard-code","Viết cứng một giá trị vào code."],["Biến môi trường","Giá trị bên ngoài code, hệ điều hành đưa vào lúc app chạy."],[".env","File văn bản chứa các cặp TÊN=giá_trị dùng khi chạy local."],["Secret","Thông tin bí mật: mật khẩu, token, khóa."]],
+code:{cap:"Đọc config từ biến môi trường",v:'import os\nfrom flask import Flask\nfrom redis import Redis\n\napp = Flask(__name__)\nredis = Redis(\n    host=os.getenv("REDIS_HOST", "localhost"),\n    port=int(os.getenv("REDIS_PORT", "6379")),\n)',
+ex:["Nạp thư viện os để đọc biến môi trường, Flask để làm web, Redis để kết nối Redis.","Tạo ứng dụng Flask.","Kết nối Redis: lấy địa chỉ từ biến REDIS_HOST, nếu không có thì dùng localhost.","Lấy cổng từ REDIS_PORT, mặc định 6379, đổi sang số nguyên."]},
+sen:["Python không tự đọc .env như khóa học nói: cần python-dotenv hoặc docker run --env-file. Commit .env.example, còn .env thì đưa vào .gitignore.","Trên Kubernetes: ConfigMap cho cấu hình thường; Secret, External Secrets, Vault hay Azure Key Vault cho bí mật.","Chỉ đưa vào env những gì khác nhau giữa các lần deploy; cấu hình nội bộ như routing không cần."]},
+{n:"IV",id:"backing",t:"Backing services",s:"Coi dịch vụ phụ trợ là tài nguyên gắn vào",st:"Run",
+mem:"Database, cache, email là ổ cắm: rút ra cắm cái khác, app không đổi.",
+easy:"Backing service là mọi dịch vụ ứng dụng gọi qua mạng: database, cache (Redis), gửi email (SMTP), lưu ảnh (Amazon S3). App coi chúng như thiết bị gắn ngoài: đổi sang dịch vụ khác cùng loại chỉ cần đổi địa chỉ trong config, không sửa code.",
+ana:"Nồi cơm điện không cần biết điện đến từ nhà máy thủy điện hay điện mặt trời, chỉ cần đúng ổ cắm. Chuyển nhà thì cắm vào ổ mới là nấu được.",
+ex:["Ta đã dùng Redis để lưu số lượt truy cập. Sau này có thể thêm SMTP gửi email, S3 lưu ảnh.","Redis chạy trên máy local, trên cloud hay dịch vụ Redis được quản lý sẵn thì app vẫn chạy mà không phải đổi code.","Code không có đoạn nào riêng cho Redis local hay Redis remote; trỏ sang instance khác là chạy."],
+bad:["Code có nhánh if riêng cho từng loại Redis.","Đổi nhà cung cấp dịch vụ phải sửa và build lại app."],
+terms:[["Redis","Kho dữ liệu chạy trong bộ nhớ, rất nhanh, hay dùng làm cache."],["Cache","Nơi lưu tạm dữ liệu để truy xuất nhanh."],["SMTP","Giao thức gửi email."],["Amazon S3","Dịch vụ lưu trữ file trên cloud của AWS."],["Managed service","Dịch vụ nhà cung cấp cloud vận hành giúp bạn."]],
+sen:["Định danh backing service bằng URL hoặc credential trong config (REDIS_URL, DATABASE_URL).","Có retry với backoff, timeout, circuit breaker: tài nguyên gắn vào thì cũng có thể bị gỡ ra hoặc chập chờn.","docker compose ở local và Azure Cache for Redis ở prod chỉ nên khác nhau một biến môi trường."]},
+{n:"V",id:"build",t:"Build, release, run",s:"Tách bạch ba giai đoạn build, release, run",st:"Build",
+mem:"Đóng gói một lần, dán nhãn số lô, chạy đúng gói đó; lỗi thì quay về gói trước.",
+easy:"Đưa code ra cho người dùng gồm 3 bước tách rời. Build: biến code thành gói chạy được. Release: ghép gói đó với cấu hình của từng môi trường và đánh số phiên bản. Run: chạy bản release đó. Tách rời như vậy thì khi có lỗi, ta quay lại bản cũ ngay mà không phải sửa code.",
+ana:"Xưởng bánh: Build là nướng mẻ bánh và đóng hộp; Release là dán nhãn số lô và tem phân phối cho từng cửa hàng; Run là bày lên kệ. Lô nào lỗi thì rút về, bày lại lô trước. Không ai cầm kem đi sửa từng chiếc bánh trên kệ.",
+ex:["Một commit gần đây làm sai chính tả dòng chữ trên trang, phải sửa ngay. Làm sao quay lại bản trước mà không cần commit mới?","Với lỗi nhỏ thì sửa và commit lại cũng được, nhưng ở hệ thống lớn, chờ build, test, deploy lại mất quá nhiều thời gian.","Build: code dạng văn bản chưa chạy được; phải chuyển thành file chạy được (.exe trên Windows, binary trên Linux, hay Docker image như trong khóa). Python có setuptools, Java có Maven, Gradle; khóa dùng docker build.","Release: gói đã build cộng file config của môi trường. Mỗi release có ID riêng như v1, v2, v3 hoặc mốc thời gian. Mọi thay đổi dù nhỏ đều tạo release mới.","Run: chạy release trong môi trường tương ứng. Cùng một bản build chạy ở mọi môi trường.","Lưu các bản build ở một nơi cố định để rollback hoặc deploy lại một bản cụ thể khi cần."],
+bad:["Sửa code trực tiếp trên server đang chạy.","Mỗi môi trường tự build lại từ mã nguồn."],
+terms:[["Build","Biến mã nguồn thành gói chạy được."],["Artifact","Sản phẩm của bước build, ví dụ Docker image."],["Release ID","Mã định danh duy nhất của một bản phát hành."],["Rollback","Quay về phiên bản trước khi bản mới bị lỗi."]],
+sen:["Build once, promote many: cùng một image digest đi qua dev, staging, prod; tag theo git SHA và semver, không deploy :latest.","Đổi config cũng là release mới (một lần rollout mới trên Kubernetes).","Rollback bằng kubectl rollout undo, helm rollback hoặc ArgoCD sync về revision cũ. Với phần mềm nhúng, Conan package trên Artifactory đóng vai artifact bất biến."]},
+{n:"VI",id:"processes",t:"Processes",s:"Chạy app như một hay nhiều process không trạng thái",st:"Run",
+mem:"Process không nhớ gì riêng; điều cần nhớ cất vào chỗ dùng chung.",
+easy:"Mỗi bản ứng dụng đang chạy là một process. Process không được giữ dữ liệu quan trọng trong bộ nhớ hay ổ đĩa của riêng nó (gọi là stateless, không trạng thái). Mọi thứ cần nhớ (số đếm, phiên đăng nhập) cất ở một dịch vụ dùng chung như Redis hay database.",
+ana:"Nhân viên giao dịch ở ngân hàng: số dư của bạn nằm trong hệ thống chung, không nằm trong trí nhớ của nhân viên. Vì vậy bạn đến quầy nào cũng được phục vụ đúng, và nhân viên nghỉ ốm cũng không mất tiền của ai.",
+ex:["Thêm tính năng hiện số lượt truy cập: lưu trong biến toàn cục, mỗi request tăng thêm 1.","Chạy một process thì đúng. Chạy nhiều process thì mỗi process có biến riêng, người dùng thấy những con số khác nhau tùy process nào phục vụ.","Phiên đăng nhập cũng vậy: lưu trong bộ nhớ process thì request sau rơi sang process khác, người dùng bị coi như đã đăng xuất.","Load balancer có “sticky session” luôn gửi một người về cùng một process, nhưng process sập là mất hết. 12-factor coi sticky session là vi phạm.","Giải pháp: lưu lượt truy cập vào Redis. Process nào phục vụ cũng đọc cùng một con số."],
+bad:["Biến toàn cục chứa dữ liệu nghiệp vụ.","App chỉ chạy đúng khi bật sticky session."],
+terms:[["Stateless","Không giữ trạng thái riêng giữa các request."],["Session","Thông tin phiên làm việc của người dùng, ví dụ đã đăng nhập chưa."],["Sticky session","Load balancer luôn gửi một người dùng về cùng một process."],["Biến toàn cục","Biến dùng chung trong toàn bộ chương trình, chỉ sống trong một process."]],
+code:{cap:"Bộ đếm dùng Redis",v:'@app.route("/")\ndef index():\n    count = redis.incr("visit_count")\n    return f"Welcome to KodeKloud! Visitor #{count}"',
+ex:["Khi ai đó mở trang chủ “/”, chạy hàm bên dưới.","Định nghĩa hàm xử lý request.","Nhờ Redis tăng khóa visit_count thêm 1 và trả về giá trị mới; mọi process dùng chung khóa này.","Trả về dòng chào kèm số thứ tự lượt truy cập."]},
+sen:["Dùng INCR của Redis vì nó nguyên tử; đọc rồi ghi lại sẽ mất lượt khi nhiều request đến cùng lúc.","Filesystem trong container chỉ là chỗ tạm cho một request; Pod có thể bị dời đi bất cứ lúc nào.","Session đưa vào Redis hoặc dùng token không trạng thái như JWT."]},
+{n:"VII",id:"port",t:"Port binding",s:"Xuất dịch vụ qua việc bind vào port",st:"Run",
+mem:"App tự mở cửa (port) của mình để nhận khách.",
+easy:"Port là “số cửa” trên một máy tính; mỗi chương trình mở một cửa để nhận yêu cầu. Ứng dụng 12-factor tự chứa đủ mọi thứ và tự mở cửa của mình (ví dụ cổng 5000), không cần một phần mềm web server cài sẵn trên máy mới chạy được.",
+ana:"Một quán ăn có số nhà riêng, khách cứ tìm đúng số nhà là vào ăn. Quán không phải thuê chung mặt bằng trong một quán khác mới bán được.",
+ex:["Gõ localhost:5000 vào trình duyệt là thấy app, vì Flask mặc định nghe cổng 5000.","Chạy nhiều bản app trên cùng một máy thì mỗi bản bind một cổng khác: 5001, 5002.","Dịch vụ khác cũng vậy: Redis nghe cổng 6379.","App xuất HTTP như một dịch vụ bằng cách bind vào một cổng và chờ request đến."],
+bad:["App chỉ chạy được khi được đặt vào một web server có sẵn như Tomcat hay Apache."],
+terms:[["Port","Số hiệu cổng mạng, từ 0 đến 65535, giúp phân biệt các chương trình trên cùng máy."],["localhost","Địa chỉ trỏ về chính máy đang dùng."],["HTTP","Giao thức trình duyệt dùng để nói chuyện với web server."],["Bind","Chương trình chiếm một port để lắng nghe."]],
+sen:["Đọc PORT từ biến môi trường, bind 0.0.0.0 trong container (bind 127.0.0.1 thì bên ngoài không gọi vào được).","Production dùng gunicorn hoặc uvicorn đóng gói ngay trong image thay cho Flask dev server: vẫn tự chứa đủ.","App của bạn có thể trở thành backing service cho app khác qua URL và port."]},
+{n:"VIII",id:"concurrency",t:"Concurrency",s:"Scale ra ngoài bằng mô hình process",st:"Run",
+mem:"Đông khách thì mở thêm quầy, đừng bắt một quầy làm gấp đôi.",
+easy:"Khi lượng người dùng tăng, có hai cách. Scale dọc: nâng cấp một máy mạnh hơn, phải tắt máy và sớm chạm giới hạn. Scale ngang: chạy thêm nhiều bản ứng dụng và đặt load balancer phía trước chia tải. 12-factor chọn scale ngang.",
+ana:"Siêu thị đông khách: mở thêm quầy thu ngân thay vì bắt một thu ngân làm nhanh gấp đôi. Người đứng hướng dẫn khách sang quầy trống chính là load balancer.",
+ex:["Đã đóng gói app vào container và chạy được một bản, phục vụ được nhiều người.","Người dùng tăng thêm: nâng cấp server phải tắt máy, gây downtime, và đến lúc không thể thêm tài nguyên nữa.","Ngày nay có server mới trong vài phút, nên chạy thêm nhiều bản ứng dụng, đặt load balancer ở giữa để chia tải.","Muốn vậy, app phải độc lập và không trạng thái (xem nhân tố VI)."],
+bad:["Cách duy nhất để chịu tải là mua máy to hơn."],
+terms:[["Scale dọc (vertical)","Tăng CPU, RAM cho một máy."],["Scale ngang (horizontal)","Thêm nhiều máy hoặc nhiều bản app."],["Downtime","Thời gian hệ thống ngừng phục vụ."],["Concurrency","Nhiều việc được xử lý đồng thời."]],
+sen:["Tách loại process: web nhận request, worker xử lý hàng đợi, scale riêng từng loại.","Kubernetes HPA scale theo CPU hoặc số request; KEDA scale theo độ dài hàng đợi.","App không tự chạy nền hay ghi PID file: để Kubernetes hoặc systemd quản lý vòng đời."]},
+{n:"IX",id:"disposability",t:"Disposability",s:"Khởi động nhanh, tắt êm",st:"Run",
+mem:"Bật trong vài giây; khi được bảo tắt thì làm nốt việc dở rồi mới tắt.",
+easy:"Bản ứng dụng phải bật lên nhanh (lý tưởng vài giây) để scale kịp, và tắt êm khi không cần nữa. Khi hệ thống gửi tín hiệu xin tắt (SIGTERM), app ngừng nhận việc mới, làm xong các request đang dở rồi mới thoát. Nếu lì quá lâu, hệ thống sẽ tắt cưỡng bức (SIGKILL).",
+ana:"Quán sắp đóng cửa: treo biển “hết nhận khách”, phục vụ nốt các bàn đang ăn rồi mới tắt đèn. Còn SIGKILL giống cúp cầu dao giữa bữa, khách đang ăn dở bị mời ra.",
+ex:["Process phải bật hoặc tắt ngay khi cần; đừng dựa vào script khởi động phức tạp làm chậm việc scale.","Khi chạy docker stop, Docker gửi SIGTERM trước; hết thời gian chờ mà container chưa tắt thì gửi SIGKILL.","Vì sao hai tín hiệu? Để app có thời gian tắt êm: ngừng nhận request mới và xử lý xong request cũ, người đang chờ phản hồi không bị ảnh hưởng.","App cần bắt SIGTERM để tránh mất dữ liệu hay rò rỉ tài nguyên khi bị SIGKILL."],
+bad:["Khởi động mất vài phút vì tải dữ liệu hoặc chạy migration.","Phớt lờ SIGTERM, bị SIGKILL giữa chừng."],
+terms:[["Signal","Thông báo hệ điều hành gửi tới process."],["SIGTERM","Tín hiệu lịch sự: “làm ơn tắt đi”."],["SIGKILL","Tín hiệu cưỡng bức: tắt ngay, không cho dọn dẹp."],["Grace period","Khoảng thời gian chờ giữa SIGTERM và SIGKILL."],["Graceful shutdown","Tắt êm: làm xong việc dở rồi mới thoát."]],
+code:{cap:"Bắt SIGTERM trong app Flask",v:'import signal, sys\n\ndef handle_sigterm(signum, frame):\n    print("SIGTERM received, shutting down gracefully")\n    sys.exit(0)\n\nsignal.signal(signal.SIGTERM, handle_sigterm)',
+ex:["Nạp thư viện xử lý tín hiệu và thư viện hệ thống.","Định nghĩa hàm sẽ chạy khi nhận SIGTERM.","Ghi log thông báo đang tắt êm (ở đây là nơi đóng kết nối, làm nốt việc).","Thoát chương trình với mã 0, nghĩa là thoát bình thường.","Đăng ký: khi nhận SIGTERM thì gọi hàm trên."]},
+sen:["docker stop chờ mặc định 10 giây; Kubernetes terminationGracePeriodSeconds mặc định 30 giây.","Dùng CMD dạng exec (mảng JSON) hoặc tini: dạng shell khiến sh làm PID 1 và nuốt SIGTERM.","Thêm preStop sleep vài giây để Pod rời Service trước; worker trả job về hàng đợi, job phải idempotent."]},
+{n:"X",id:"parity",t:"Dev/prod parity",s:"Giữ dev, staging, production giống nhau nhất có thể",st:"Vận hành",
+mem:"Tập trên sân khấu thật: cùng công cụ, cùng người, đưa lên sớm.",
+easy:"Có 3 môi trường: dev (lập trình viên thử), staging (diễn tập giống thật), production (người dùng thật). Càng giống nhau thì càng ít bất ngờ khi lên production. Cần thu hẹp 3 khoảng cách: thời gian, con người và công cụ.",
+ana:"Tập văn nghệ ở phòng khách bằng loa bluetooth rồi lên sân khấu với dàn âm thanh lớn thì dễ vỡ. Muốn diễn trơn tru phải tổng duyệt trên đúng sân khấu, đúng thiết bị, và người tập cũng là người diễn.",
+ex:["Ngày trước, code từ máy dev mất hàng tuần, hàng tháng mới lên production (khoảng cách thời gian); trong lúc đó nhiều thứ khác đã đổi.","Người viết code khác người deploy; đội vận hành không biết thay đổi gì nên khó tìm lỗi (khoảng cách con người).","Dev dùng SQLite nhẹ, production dùng PostgreSQL (khoảng cách công cụ), gây hậu quả bất ngờ.","Với CI/CD, thời gian rút xuống vài giờ hay vài phút; lập trình viên tham gia deploy và theo dõi production; Docker giúp dùng cùng công cụ ở mọi nơi."],
+bad:["Dùng loại database khác nhau giữa các môi trường.","Ném code cho đội khác deploy mà không giải thích."],
+terms:[["CI/CD","Tích hợp và triển khai liên tục: tự động build, test, deploy mỗi khi có thay đổi."],["Continuous deployment","Mỗi thay đổi đạt yêu cầu được đưa thẳng lên production."],["SQLite","Database nhỏ gọn lưu trong một file."],["PostgreSQL","Database quan hệ mạnh, phổ biến ở production."]],
+sen:["docker compose ở local dùng đúng phiên bản Postgres, Redis như prod; Testcontainers trong CI.","Terraform dựng staging như bản thu nhỏ của prod, dùng chung module.","Feature flag thay cho nhánh sống lâu để rút ngắn khoảng cách thời gian."]},
+{n:"XI",id:"logs",t:"Logs",s:"Coi log là luồng sự kiện",st:"Vận hành",
+mem:"App chỉ việc nói ra stdout; lưu ở đâu là việc của hạ tầng.",
+easy:"Log là nhật ký ứng dụng tự ghi: khởi động ở cổng nào, request nào đến, lỗi gì xảy ra, giúp tìm nguyên nhân sự cố. App 12-factor chỉ in log ra màn hình chuẩn (stdout) theo định dạng có cấu trúc như JSON. Việc thu gom, lưu trữ và tìm kiếm là việc của công cụ khác.",
+ana:"Phát thanh viên chỉ đọc tin vào micro. Việc thu âm, lưu băng, phát lại là việc của đài. Nếu phát thanh viên tự mang máy ghi âm riêng thì đổi phòng thu là rối.",
+ex:["App ghi log về quá trình chạy: cổng đang nghe, mỗi request một dòng, cả lỗi trong code.","Cách cũ 1: ghi vào file trên máy. Container có thể bị tắt bất cứ lúc nào nên mất log; lại phải viết cứng đường dẫn file.","Cách cũ 2: code tự đẩy log tới hệ thống như Fluentd. Gom log tập trung là tốt, nhưng gắn chặt một giải pháp vào code thì không.","Nhân tố XI: app không quan tâm log đi đâu. Ghi ra stdout (khóa học cho phép cả file local) theo JSON có cấu trúc; một agent chuyển về nơi tập trung như ELK hay Splunk để tìm kiếm, phân tích."],
+bad:["Code tự xoay vòng file log hoặc tự gửi log tới một nhà cung cấp cụ thể."],
+terms:[["Log","Dòng ghi lại một sự kiện của ứng dụng."],["stdout","Luồng đầu ra chuẩn, nơi lệnh print in ra."],["JSON","Định dạng dữ liệu dạng cặp khóa: giá trị, máy đọc dễ."],["Agent","Chương trình chạy kèm, thu log và chuyển đi."],["ELK, Splunk","Hệ thống lưu trữ và tìm kiếm log tập trung."]],
+code:{cap:"Một dòng log có cấu trúc",v:'{"ts":"2026-12-07T09:30:12Z","level":"info","msg":"request served",\n "path":"/","status":200,"duration_ms":4,"request_id":"a1b2c3"}',
+ex:["ts: thời điểm xảy ra; level: mức độ (info, warning, error); msg: mô tả ngắn.","path: trang được gọi; status 200 là thành công; duration_ms: mất 4 mili giây; request_id: mã để lần theo một request qua nhiều dịch vụ."]},
+sen:["Bản gốc 12factor.net chỉ nói stdout, và đó là mặc định nên theo; file JSON local chỉ khi nền tảng buộc phải vậy.","Kubernetes: Fluent Bit, Vector hoặc OpenTelemetry Collector đọc /var/log/containers trên node. Đặt PYTHONUNBUFFERED=1 để log không bị giữ lại.","Mỗi dòng có request_id, trace_id; không log mật khẩu hay dữ liệu cá nhân."]},
+{n:"XII",id:"admin",t:"Admin processes",s:"Chạy tác vụ quản trị như process chạy một lần",st:"Vận hành",
+mem:"Việc làm một lần cũng phải chạy bằng đúng code, đúng config, có quy trình.",
+easy:"Thỉnh thoảng cần làm việc quản trị một lần: reset bộ đếm, chuyển đổi cấu trúc database (migration), sửa vài bản ghi lỗi. Những việc này chạy thành chương trình riêng, chạy xong thì kết thúc, nhưng dùng đúng code và cấu hình như ứng dụng đang chạy thật, và phải tự động, lặp lại được.",
+ana:"Bảo trì thang máy: thợ dùng đúng bản vẽ và bộ đồ nghề của chính thang máy đó, làm theo quy trình có ghi chép. Không ai tay ngang mở tủ điện ra chỉnh theo trí nhớ.",
+ex:["Redis đang lưu tổng lượt truy cập. Giả sử con số sai hoặc muốn đưa về 0, ta cần chạy một script reset một lần.","Tương tự: migrate database, sửa bản ghi của một người dùng.","Nguyên tắc: tách việc quản trị khỏi process của app, nhưng chạy trên hệ thống giống hệt production.","Ví dụ: bật thêm một container nối vào cùng Redis, chạy script reset, xong thì container kết thúc."],
+bad:["SSH vào server hoặc vào container đang chạy gõ lệnh tay.","Script quản trị không nằm trong repo, chạy bằng phiên bản code khác."],
+terms:[["One-off process","Chương trình chạy một lần rồi kết thúc."],["Migration","Thay đổi cấu trúc database có kiểm soát, có phiên bản."],["Script","Đoạn chương trình ngắn tự động hóa một việc."],["Reproducible","Chạy lại lúc nào cũng cho cùng kết quả."]],
+code:{cap:"Tác vụ một lần bằng cùng image",v:'docker run --rm --env-file .env myapp:v3 python reset_count.py\n\n# Kubernetes\nkubectl create job reset-count --image=registry/myapp:3f2a1c9 \\\n  -- python reset_count.py',
+ex:["Chạy container từ đúng image myapp:v3 đang chạy thật, nạp cùng file config, chạy script reset; --rm xóa container khi xong.","Dòng ghi chú cho phần Kubernetes.","Tạo một Job tên reset-count dùng đúng image của bản đang chạy (tag theo commit).","Lệnh Job sẽ chạy: script reset bộ đếm."]},
+sen:["Dùng đúng image tag và config của release đang chạy.","Migration chạy bằng Kubernetes Job, ArgoCD PreSync hook hoặc Helm pre-upgrade hook.","Script nằm trong cùng repo, được review và có log như mọi thay đổi khác."]}
+];
+const by=Object.fromEntries(F.map(f=>[f.n,f]));
+
+const ST=[["Code","viết và quản lý mã"],["Build","đóng gói thành gói chạy được"],["Release","gói + cấu hình môi trường"],["Run","các bản app đang chạy"],["Vận hành","log, đồng nhất, quản trị"]];
+const pick={Code:["I","II"],Build:["V"],Release:["III","V"],Run:["VI","VII","VIII","IX","IV"],"Vận hành":["X","XI","XII"]};
+document.getElementById("rail").insertAdjacentHTML("beforeend",ST.map(([s,d])=>`<div class="st"><h3><i></i>${esc(s)}</h3><div class="sub">${esc(d)}</div>${pick[s].map(n=>{const f=by[n];return `<a class="chip" href="#f-${f.id}"><b>${n}</b><span>${esc(f.t)}<small>${esc(f.mem)}</small></span></a>`}).join("")}</div>`).join(""));
+
+const S=[
+["Bài 1","Có ý tưởng, viết app.py bằng Flask in “Welcome to KodeKloud”. Bạn bè cùng làm thì giẫm chân nhau.","Dùng Git và GitHub, mỗi app một kho code.","I"],
+["Bài 2","Máy khác chạy không được vì thiếu Flask, hoặc cài lệch phiên bản.","Ghi requirements.txt có phiên bản, đóng gói bằng Docker.","II"],
+["Bài 3","Người dùng tăng, một bản app không chịu nổi; nâng cấp máy thì phải tắt máy.","Chạy nhiều bản, đặt load balancer phía trước.","VIII"],
+["Bài 4","Thêm bộ đếm lượt truy cập bằng biến trong bộ nhớ, nhiều bản app hiện số khác nhau.","Không lưu gì trong process, chuyển bộ đếm sang Redis.","VI"],
+["Bài 5","Redis có thể ở local, trên cloud hay dịch vụ managed.","Coi Redis là tài nguyên gắn vào, đổi được mà không sửa code.","IV"],
+["Bài 6","Địa chỉ và cổng Redis viết cứng trong code, mỗi môi trường lại khác.","Đưa vào file .env và biến môi trường.","III"],
+["Bài 7","Một commit làm sai chính tả trang chủ, cần quay lại bản cũ gấp.","Tách build, release, run; mỗi release một mã, lưu lại để rollback.","V"],
+["Bài 8","Vì sao mở localhost:5000 là thấy app? Nhiều bản trên một máy thì sao?","App tự bind cổng, không cần web server bên ngoài.","VII"],
+["Bài 9","Scale lên xuống liên tục; tắt đột ngột làm người dùng mất request.","Khởi động nhanh, bắt SIGTERM để tắt êm.","IX"],
+["Bài 10","Dev dùng SQLite, prod dùng PostgreSQL, code mất hàng tháng mới lên prod.","Thu hẹp khoảng cách thời gian, con người, công cụ bằng CI/CD và Docker.","X"],
+["Bài 11","Log ghi vào file trong container, container chết là mất log.","Ghi ra stdout dạng JSON, agent gom về ELK hoặc Splunk.","XI"],
+["Bài 12","Bộ đếm trong Redis bị sai, cần reset một lần.","Chạy container riêng, cùng image và config, chạy script rồi kết thúc.","XII"]];
+document.getElementById("story").innerHTML=S.map(s=>`<div class="step"><div class="k">${esc(s[0])}</div><div><h3>${esc(s[1])}</h3><p><b>Bài học:</b> ${esc(s[2])}</p></div><div class="fix"><a href="#f-${by[s[3]].id}">Nhân tố ${s[3]}: ${esc(by[s[3]].t)}</a></div></div>`).join("");
+
+const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+document.getElementById("cards").innerHTML=F.map((f,i)=>`<article class="fx band" id="f-${f.id}"><div class="wrap">
+<aside><div class="num">${f.n}</div><h3>${esc(f.t)}</h3><p class="rule">${esc(f.s)}</p><span class="stage">Trạm: ${esc(f.st)}</span><div class="mem"><small>Nhớ một câu</small>${esc(f.mem)}</div></aside>
+<div class="body">
+<div class="easy"><b>Hiểu đơn giản</b><p>${esc(f.easy)}</p></div>
+<div class="ana note"><b>Ví von đời thường</b>${esc(f.ana)}</div>
+<div class="box"><h4>Chuyện gì xảy ra trong khóa học</h4>${li(f.ex)}</div>
+<div class="box bad"><h4>Sai lầm thường gặp</h4>${li(f.bad)}</div>
+<div class="box terms"><h4>Thuật ngữ trong bài</h4><dl>${f.terms.map(t=>`<div><dt>${esc(t[0])}</dt><dd>${esc(t[1])}</dd></div>`).join("")}</dl></div>
+${f.code?`<div class="code"><div class="cap">${esc(f.code.cap)}</div><pre><code>${esc(f.code.v)}</code></pre><button class="copy" type="button" data-i="${i}">Copy</button><ol>${f.code.ex.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}
+<div class="box sen"><h4>Nâng cao: góc senior DevOps</h4>${li(f.sen)}</div>
+</div></div></article>`).join("");
+document.getElementById("cards").addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)return;const v=F[+b.dataset.i].code.v;
+ const ok=()=>{b.textContent="Đã copy";setTimeout(()=>{b.textContent="Copy"},1500)};
+ try{navigator.clipboard.writeText(v).then(ok,()=>{b.textContent="Không copy được"})}catch(err){b.textContent="Không copy được"}});
+
+const G=[];F.forEach(f=>f.terms.forEach(t=>G.push([t[0],t[1],f.n])));
+B.forEach(b=>G.push([b[0],b[1],""]));
+G.push(["Heroku","Nền tảng cloud dạng PaaS, nơi các kỹ sư viết ra 12-factor.",""],["PaaS","Platform as a Service: chỉ cần đưa code lên, nền tảng lo phần máy chủ.",""],["Serverless","Mô hình chạy code mà không cần quản lý server; trả tiền theo lượt chạy.",""],["Portability","Khả năng chạy cùng một app trên nhiều môi trường mà không sửa code.",""],["Flask","Framework web nhẹ cho Python, dùng trong ví dụ của khóa.",""],["Kubernetes","Hệ thống điều phối, tự chạy và scale nhiều container trên nhiều máy.",""]);
+G.sort((a,b)=>a[0].localeCompare(b[0],"vi"));
+const gl=document.getElementById("glist"),gq=document.getElementById("gq"),ge=document.getElementById("gempty");
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d");
+const drawG=()=>{const q=norm(gq.value.trim());const r=G.filter(g=>!q||norm(g[0]+" "+g[1]).includes(q));
+ gl.innerHTML=r.map(g=>`<div class="gi"><b>${esc(g[0])}</b>${g[2]?`<a href="#f-${by[g[2]].id}">${g[2]}</a>`:""}<p>${esc(g[1])}</p></div>`).join("");ge.hidden=r.length>0};
+gq.addEventListener("input",drawG);drawG();
+
+const Q=[
+["I","Công ty có 3 ứng dụng: web, đặt hàng, giao hàng. Theo 12-factor, nên tổ chức code thế nào?",["Cả 3 chung một codebase cho dễ quản lý","Mỗi ứng dụng một codebase riêng","Mỗi môi trường dev, staging, prod một codebase"],1,"Nhiều app chung một codebase là vi phạm. Còn một codebase thì được deploy ra nhiều môi trường."],
+["II","Vì sao requirements.txt nên ghi số phiên bản, ví dụ flask==3.0.3?",["Để file đẹp hơn","Để mọi môi trường cài cùng một phiên bản, tránh chạy sai","Vì pip bắt buộc phải có"],1,"Không ghi phiên bản, dev và ops có thể cài hai bản khác nhau và app chạy không như mong đợi."],
+["III","Địa chỉ Redis khác nhau giữa dev và production. Nên đặt ở đâu?",["Viết cứng trong code, mỗi môi trường sửa một lần","Trong biến môi trường","Trong comment của code"],1,"Config để trong biến môi trường; code giữ nguyên ở mọi nơi."],
+["IV","Chuyển từ Redis tự cài sang Redis do cloud quản lý, cần làm gì với code?",["Viết lại phần kết nối","Không sửa code, chỉ đổi địa chỉ trong config","Build một phiên bản riêng cho cloud"],1,"Backing service là tài nguyên gắn vào: đổi địa chỉ là xong."],
+["V","Bản mới lỗi chính tả trên trang chủ, cần khắc phục ngay trong vài phút. Cách nào đúng tinh thần 12-factor?",["SSH vào server sửa trực tiếp file","Rollback về release trước đã lưu sẵn","Xóa server dựng lại từ đầu"],1,"Tách build, release, run và lưu artifact giúp quay lại bản cũ ngay; sau đó sửa lỗi bằng commit mới."],
+["VI","Chạy 3 bản app, mỗi người thấy số lượt truy cập khác nhau. Nguyên nhân?",["Load balancer hỏng","Bộ đếm nằm trong bộ nhớ của từng process","Trình duyệt lưu cache"],1,"Mỗi process có biến riêng. Đưa bộ đếm vào Redis để dùng chung."],
+["VII","Vì sao gõ localhost:5000 là thấy app Flask?",["Flask tự bind và lắng nghe cổng 5000","Trình duyệt mặc định mở cổng 5000","Redis chuyển tiếp sang 5000"],0,"App tự xuất HTTP bằng cách bind vào một cổng; Flask mặc định là 5000."],
+["VIII","Lượng truy cập tăng gấp 5 lần. Cách scale được 12-factor khuyên dùng?",["Tắt server, thêm RAM và CPU","Chạy thêm nhiều bản app sau load balancer","Tăng thời gian chờ của trình duyệt"],1,"Scale ngang: thêm process hoặc instance. Scale dọc gây downtime và có giới hạn."],
+["IX","Khi chạy docker stop, Docker gửi gì trước?",["SIGKILL","SIGTERM","Không gửi gì, tắt ngay"],1,"SIGTERM trước để app tắt êm; hết thời gian chờ mới SIGKILL."],
+["X","Dev dùng SQLite, production dùng PostgreSQL. Đây là khoảng cách nào?",["Khoảng cách thời gian","Khoảng cách con người","Khoảng cách công cụ"],2,"Dùng công cụ, backing service khác nhau giữa các môi trường là khoảng cách công cụ."],
+["XI","App 12-factor nên ghi log thế nào?",["Ghi file /var/log/app.log trong container","Gọi thẳng API của Fluentd trong code","In ra stdout dạng JSON, để agent thu gom"],2,"File trong container mất khi container chết; gọi thẳng Fluentd thì gắn chặt một giải pháp."],
+["XII","Cần reset bộ đếm trong Redis một lần. Cách nào đúng?",["Chạy container riêng cùng image và config, chạy script rồi kết thúc","Thêm nút reset vào trang chủ cho ai cũng bấm","Vào Redis gõ lệnh tay theo trí nhớ"],0,"Tác vụ quản trị chạy như process một lần, trên môi trường giống hệt production, tự động và lặp lại được."]];
+const qz=document.getElementById("quiz");let ans={};
+const drawQ=()=>{qz.innerHTML=Q.map((q,i)=>`<div class="qq"><h3><b>${q[0]}</b>${esc(q[1])}</h3><div class="opts">${q[2].map((o,j)=>{const a=ans[i];const cls=a===undefined?"":(j===q[3]?"ok":(j===a?"no":""));return `<button class="opt ${cls}" type="button" data-q="${i}" data-o="${j}" ${a!==undefined?"disabled":""}>${esc(o)}</button>`}).join("")}</div>${ans[i]!==undefined?`<p class="exp"><b>${ans[i]===q[3]?"Chính xác.":"Chưa đúng."}</b> ${esc(q[4])} <a href="#f-${by[q[0]].id}">Xem lại nhân tố ${q[0]}</a></p>`:""}</div>`).join("");
+ const done=Object.keys(ans).length,right=Object.entries(ans).filter(([i,a])=>Q[i][3]===a).length;
+ document.getElementById("qsc").textContent=right+"/12";
+ document.getElementById("qmsg").textContent=done===12?(right===12?"Xuất sắc, bạn nắm chắc cả 12 nhân tố.":"Đúng "+right+" trên 12 câu. Xem lại các nhân tố bị sai qua đường link dưới mỗi câu."):"Đúng "+right+" câu, đã làm "+done+" câu.";};
+qz.addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;const i=+b.dataset.q;ans[i]=+b.dataset.o;const y=window.scrollY;drawQ();window.scrollTo(0,y)});
+document.getElementById("qreset").addEventListener("click",()=>{ans={};drawQ()});
+drawQ();
+
+const M=[
+["I","Một repo/pipeline cho mỗi service","Trigger theo path, build theo SHA","Nhiều app một repo, chung pipeline"],
+["II","Dockerfile, base image theo digest","Cache theo lockfile, SBOM, scan","pip install không ghim version"],
+["III","ConfigMap, Secret, External Secrets","Secret theo từng environment","Hard-code host, .env có secret trên repo"],
+["IV","Service, ExternalName, managed Redis/DB","Service container khi test","if env == 'local' trong code"],
+["V","Image bất biến, rollout undo","Build once, promote; tag SHA","Deploy :latest, sửa code trên server"],
+["VI","Pod không trạng thái, Redis cho session","Test với 2+ replica","Sticky session, biến toàn cục"],
+["VII","containerPort, Service, Ingress","Smoke test qua port","Cần web server cài sẵn trên máy"],
+["VIII","HPA, KEDA, Deployment theo loại process","Load test trong pipeline","Chỉ scale được bằng máy to hơn"],
+["IX","Probes, preStop, grace period, tini","Kiểm thử SIGTERM","Startup lâu, SIGKILL mất request"],
+["X","Cùng image, compose giống prod","Testcontainers, môi trường tạm","SQLite dev, Postgres prod"],
+["XI","stdout, Fluent Bit, OTel Collector","Kiểm tra log JSON trong test","App tự ghi file, tự gọi Fluentd"],
+["XII","Job, Helm hook, ArgoCD PreSync","Workflow dispatch chạy job","SSH vào máy gõ lệnh tay"]];
+document.querySelector("#map tbody").innerHTML=M.map(r=>`<tr><td data-l="Nhân tố"><a href="#f-${by[r[0]].id}">${r[0]} ${esc(by[r[0]].t)}</a></td><td data-l="Docker / K8s">${esc(r[1])}</td><td data-l="CI/CD">${esc(r[2])}</td><td data-l="Mùi vi phạm" style="color:var(--bad)">${esc(r[3])}</td></tr>`).join("");
+
+const C=["Mỗi bản đang chạy truy được về đúng một commit.","Mọi phụ thuộc được ghim phiên bản, image dựng từ base image cố định.","Có thể công khai repo ngay hôm nay mà không lộ secret.","Đổi Redis/DB sang instance khác chỉ cần đổi biến môi trường.","Cùng một artifact đi qua mọi môi trường và rollback được trong vài phút.","Chạy từ 2 bản trở lên mà không cần sticky session.","App tự lắng nghe port lấy từ env, không cần web server cài sẵn.","Scale bằng cách tăng số bản chạy, không cần tắt máy.","App khởi động trong vài giây và xử lý SIGTERM để tắt êm.","Dev, CI và prod dùng cùng loại và phiên bản backing service.","Log ra stdout dạng JSON, việc thu gom do hạ tầng lo.","Migration và tác vụ quản trị chạy bằng job dùng cùng image, không gõ tay."];
+const KEY="tf-check-v1";let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){saved=[]}
+const qs=document.getElementById("qs");
+qs.innerHTML=C.map((q,i)=>`<label for="c${i}"><input type="checkbox" id="c${i}" ${saved.includes(i)?"checked":""}><b>${F[i].n}</b><span>${esc(q)}</span></label>`).join("");
+const upd=()=>{const on=[...qs.querySelectorAll("input")].map((c,i)=>c.checked?i:-1).filter(i=>i>=0);
+ document.getElementById("sc").textContent=on.length+"/12";document.getElementById("bar").style.width=(on.length/12*100)+"%";
+ const miss=F.filter((f,i)=>!on.includes(i)).map(f=>f.n);
+ document.getElementById("verdict").textContent=on.length===0?"Chưa tick câu nào.":on.length===12?"Service này đạt đủ 12 nhân tố.":on.length>=9?"Gần đạt. Còn thiếu: "+miss.join(", ")+".":"Nên ưu tiên các nhân tố: "+miss.slice(0,4).join(", ")+".";
+ try{localStorage.setItem(KEY,JSON.stringify(on))}catch(e){}};
+qs.addEventListener("change",upd);
+document.getElementById("reset").addEventListener("click",()=>{qs.querySelectorAll("input").forEach(c=>{c.checked=false});upd()});
+upd();
+}
+</script>
+</body>
+</html>

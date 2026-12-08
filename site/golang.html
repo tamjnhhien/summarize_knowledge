@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golang Sổ tay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: sổ tay lập trình thân thiện, người mới đọc được, người đi làm vẫn thấy chính xác
+   IDEA sổ tay kỹ thuật của thư viện, đổi màu sang xanh ngọc của Go; mỗi chương là một ngăn kéo
+   PICTURE bản đồ 8 chương và phòng thí nghiệm slice: mảng gốc, cửa sổ slice, append tràn sức chứa
+   COLOUR trắng, mực đen, xanh Go #007d9c, vùng nhạt #e6f6fa, vàng ghi chú #fff4cc, đỏ #c41f35 cho lỗi
+   TYPE Space Grotesk 600 + Inter, JetBrains Mono cho code
+   LAYOUT dải tiêu đề, lưới 8 chương, các thẻ bài (cột tóm tắt trái, nội dung phải); phone xếp dọc */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#081418);--ink:light-dark(#0d0f14,#e6f0f3);--mute:light-dark(#4a5560,#93a8b0);--co:light-dark(#007d9c,#3cc8e6);--pale:light-dark(#e6f6fa,#0f2329);--note:light-dark(#fff4cc,#2a2410);--noteRule:light-dark(#e8c95a,#6b5a1e);--rule:light-dark(#cfe0e6,#21363d);--bad:light-dark(#c41f35,#ff7a8a);--good:light-dark(#0b7a53,#3fd29b);--code:light-dark(#0b1d24,#040c0f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,3vw,36px);text-wrap:balance}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.lead{color:var(--mute);max-width:72ch;margin:10px 0 0}
+pre,.scroll{overflow-x:auto}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
+p code,li code,td code,dd code{background:var(--pale);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--co)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.strip{background:light-dark(#007d9c,#0b4a5a);color:#fff}
+.strip .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 48px;align-items:end}
+.strip h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
+.strip p{margin:14px 0 0;max-width:62ch;font-size:17px}
+.strip code{background:#ffffff26;padding:1px 6px;border-radius:4px}
+.back{display:inline-flex;align-items:center;min-height:40px;color:#fff;font-weight:600;font-size:14.5px;margin-bottom:14px;text-decoration:none;border-bottom:1px solid #ffffff80}
+.back:hover,.back:focus-visible{border-bottom-color:#fff;outline:none}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ffffff55}
+.facts div{padding:12px 12px 0 0}
+.facts b{display:block;font:600 clamp(24px,3vw,32px)/1 "Space Grotesk",sans-serif}
+.facts span{font-size:13px}
+@media(max-width:760px){.strip .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="strip band">
+ <div class="wrap">
+  <div>
+   <a class="back" href="index.html">← Thư viện khóa học</a>
+   <h1>Go cho người mới: từ Hello World đến interface</h1>
+   <p>Tóm tắt khóa học Golang của KodeKloud (giảng viên Priyanka Yadav, kỹ sư phần mềm tại LinkedIn). Go là ngôn ngữ Google tạo ra, dùng để viết Docker, Kubernetes và rất nhiều công cụ cloud. Không cần biết lập trình trước; biết Python hay C++ thì học nhanh hơn.</p>
+  </div>
+  <div class="facts">
+   <div><b>49</b><span>bài giảng</span></div>
+   <div><b>8</b><span>chương</span></div>
+   <div><b>30</b><span>chủ đề trên trang</span></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.nav .scroll{display:flex;gap:4px;max-width:1240px;margin-inline:auto;padding:8px max(5vw,16px);white-space:nowrap}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:500;padding:10px 12px;border-radius:6px;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover,.nav a:focus-visible{background:var(--pale);outline:2px solid var(--co);outline-offset:-2px}
+@media(max-width:900px){.nav{position:static}}
+</style>
+<nav class="nav" aria-label="Mục lục"><div class="scroll">
+ <a href="#bat-dau">Đọc thế nào</a><a href="#nen-tang">Kiến thức nền</a><a href="#ban-do">8 chương</a><a href="#bai">30 chủ đề</a><a href="#lab">Thử tay slice</a><a href="#tra-cuu">Bảng tra cú pháp</a><a href="#thuat-ngu">Thuật ngữ</a><a href="#trac-nghiem">Trắc nghiệm</a><a href="#hoc-tiep">Học tiếp</a>
+</div></nav>
+
+<style>
+.why{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 48px;margin-top:20px}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.who span{background:var(--pale);border-radius:99px;padding:4px 12px;font-size:14.5px}
+.note{background:var(--note);border:1px solid var(--noteRule);border-radius:6px;padding:12px 16px}
+.note b{display:block;font-family:"Space Grotesk",sans-serif;margin-bottom:2px}
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.path{border:1px solid var(--rule);border-top:4px solid var(--co);border-radius:6px;padding:16px 18px}
+.path h3{font-size:19px;margin-bottom:6px}
+.path ol{margin:8px 0 0;padding-left:20px}
+@media(max-width:820px){.paths,.why{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="bat-dau" class="band">
+ <div class="wrap">
+  <h2>Vì sao học Go, và đọc trang này thế nào</h2>
+  <div class="why">
+   <div>
+    <p style="margin-top:0">Khoảng hơn một thập kỷ trước, phần mềm lớn chủ yếu viết bằng C++ hoặc Java. Máy tính nhiều nhân đã phổ biến nhưng các ngôn ngữ này viết chương trình chạy song song rất rườm rà. Kỹ sư Google tạo ra Go để <b>dễ viết như Python</b> nhưng <b>nhanh và an toàn như C++</b>, hỗ trợ sẵn mạng và đa nhân.</p>
+    <p>Go là ngôn ngữ <b>biên dịch</b>: code bạn viết được dịch ra file chạy trực tiếp trên máy. Nó đang lớn mạnh nhất trong mảng cloud và DevOps.</p>
+    <div class="who"><span>Docker</span><span>Kubernetes</span><span>Google</span><span>Uber</span><span>Twitch</span><span>Medium</span><span>SoundCloud</span><span>Dailymotion</span></div>
+   </div>
+   <div class="note"><b>Ví von đời thường</b>Python như xe máy tay ga: lên là chạy, dễ làm quen nhưng đi đường dài chậm. C++ như xe đua: rất nhanh nhưng phải là thợ mới lái được. Go cố làm một chiếc ô tô số tự động: ai cũng lái được, mà vẫn chạy nhanh trên cao tốc.</div>
+  </div>
+  <div class="paths">
+   <div class="path"><h3>Chưa làm kỹ thuật</h3><ol><li>Đọc <a href="#nen-tang">7 khái niệm nền</a>.</li><li>Ở mỗi chủ đề, đọc “Hiểu đơn giản” và “Ví von”.</li><li>Bấm thử <a href="#lab">phòng thí nghiệm slice</a>.</li></ol></div>
+   <div class="path"><h3>Fresher, sinh viên</h3><ol><li>Cài Go, gõ lại từng đoạn code và chạy bằng <code>go run</code>.</li><li>Giữ <a href="#tra-cuu">bảng tra cú pháp</a> bên cạnh.</li><li>Làm <a href="#trac-nghiem">trắc nghiệm</a> sau mỗi chương.</li></ol></div>
+   <div class="path"><h3>Đã đi làm</h3><ol><li>Đọc mục “Nâng cao” và “Đính chính”, nhất là chương slice, defer, con trỏ.</li><li>Xem phần <a href="#hoc-tiep">học tiếp</a>: goroutine, error, module, test.</li></ol></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.basics{background:var(--pale);border-block:1px solid var(--rule)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-top:22px}
+.bcard{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:16px 18px}
+.bcard h3{font-size:18px;margin-bottom:6px}
+.bcard p{margin:0 0 8px}
+.bcard .eg{font-size:14.5px;color:var(--mute);margin:0}
+</style>
+<section id="nen-tang" class="band basics">
+ <div class="wrap">
+  <h2>7 khái niệm nền cần biết trước</h2>
+  <p class="lead">Khóa học dùng các từ này từ những bài đầu tiên. Đọc qua một lượt để không bị vấp.</p>
+  <div class="bgrid" id="basics"></div>
+ </div>
+</section>
+
+<style>
+.map8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px;counter-reset:c}
+.ch{border-top:4px solid var(--co);padding-top:12px}
+.ch h3{font-size:19px;display:flex;gap:10px;align-items:baseline}
+.ch h3 i{font:700 15px/1 "Space Grotesk",sans-serif;font-style:normal;color:#fff;background:var(--co);border-radius:4px;padding:4px 7px}
+.ch .les{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.chip{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--pale);border:1px solid var(--rule);border-radius:8px;padding:9px 12px;margin:0 0 7px;min-height:44px;transition:transform .15s,border-color .15s}
+.chip:hover,.chip:focus-visible{border-color:var(--co);transform:translateY(-2px);outline:none}
+.chip b{font:700 14px/1.4 "Space Grotesk",sans-serif;color:var(--co);min-width:1.8em}
+.chip span{font-size:14px;line-height:1.35}
+@media(max-width:980px){.map8{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.map8{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="ban-do" class="band">
+ <div class="wrap">
+  <h2>8 chương, đi từ viên gạch nhỏ nhất tới cách lắp ghép chương trình</h2>
+  <p class="lead">49 bài giảng được gom thành 30 chủ đề. Bấm vào một chủ đề để nhảy tới phần giải thích. Mỗi chương xây trên chương trước, nên người mới nên đi theo thứ tự.</p>
+  <div class="map8" id="map8"></div>
+ </div>
+</section>
+
+<style>
+.chhead{background:var(--co);color:#fff}
+.chhead .wrap{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline}
+.chhead h2{font-size:clamp(22px,2.6vw,30px)}
+.chhead span{font-size:15px;opacity:.92}
+.fx{border-top:1px solid var(--rule)}
+.fx>.wrap{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:24px 48px}
+.fx aside{align-self:start;position:sticky;top:84px}
+.fx .num{font:700 clamp(40px,5vw,60px)/.9 "Space Grotesk",sans-serif;color:var(--co)}
+.fx h3{font-size:clamp(23px,2.5vw,29px);margin-top:10px;text-wrap:balance}
+.fx .rule{margin:10px 0 0;font-size:15px;color:var(--mute)}
+.fx .stage{display:inline-block;margin-top:12px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--pale);color:var(--co)}
+.fx .mem{margin-top:16px;border-top:2px solid var(--ink);padding-top:10px;font-weight:600;font-size:15.5px}
+.fx .mem small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 28px}
+.easy{grid-column:1/-1;background:var(--pale);border-radius:8px;padding:16px 20px;font-size:17.5px;line-height:1.6}
+.easy b{font-family:"Space Grotesk",sans-serif;display:block;font-size:15px;color:var(--co);margin-bottom:4px}
+.easy p{margin:0}
+.full{grid-column:1/-1}
+.box h4{font:600 16.5px/1.3 "Space Grotesk",sans-serif;margin:0 0 6px}
+.box ul{margin:0;padding-left:18px}
+.box li{margin-bottom:7px}
+.bad h4{color:var(--bad)}
+.bad li::marker{color:var(--bad)}
+.fixn{grid-column:1/-1;border:1px solid var(--bad);border-left-width:4px;border-radius:6px;padding:12px 16px}
+.fixn h4{color:var(--bad)}
+.code{grid-column:1/-1;position:relative}
+.code .cap{font-size:14px;color:var(--mute);margin-bottom:6px;font-weight:600}
+.code pre{margin:0;background:var(--code);color:#d8f1f7;padding:16px;border-radius:8px 8px 0 0;line-height:1.55}
+.code ol{margin:0;padding:12px 16px 12px 36px;background:var(--pale);border:1px solid var(--rule);border-top:0;border-radius:0 0 8px 8px;font-size:15px}
+.code ol li{margin-bottom:4px}
+.copy{position:absolute;right:8px;top:34px;font:500 13px Inter,sans-serif;background:#ffffff1a;color:#fff;border:1px solid #ffffff40;border-radius:6px;padding:0 12px;min-height:36px;cursor:pointer}
+.copy:hover,.copy:focus-visible{background:#ffffff33;outline:2px solid #fff}
+.sen{grid-column:1/-1;border:1px solid var(--rule);border-left:4px solid var(--co);border-radius:6px;padding:14px 18px}
+.sen h4{color:var(--co)}
+dl.tl{margin:0}
+dl.tl div{margin-bottom:6px}
+dl.tl dt{font-weight:600}
+dl.tl dd{margin:0;color:var(--mute);font-size:14.5px}
+@media(max-width:860px){.fx>.wrap,.body{grid-template-columns:minmax(0,1fr)}.fx aside{position:static}}
+</style>
+<section id="bai">
+ <div class="band" style="padding-bottom:8px"><div class="wrap"><h2>30 chủ đề, giải thích từ dễ đến sâu</h2><p class="lead">Mỗi chủ đề: hiểu đơn giản, ví von, chuyện gì xảy ra trong khóa học, code giải thích từng dòng, sai lầm thường gặp, thuật ngữ và phần nâng cao. Khung viền đỏ “Đính chính” đánh dấu chỗ phụ đề nói chưa chính xác. Ví von, đính chính và nâng cao là phần biên soạn thêm.</p></div></div>
+ <div id="cards"></div>
+</section>
+
+<style>
+.lab{background:var(--pale);border:1px solid var(--rule);border-radius:10px;padding:clamp(16px,2.5vw,28px)}
+.lab h3{font-size:24px}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:14px 0}
+.ctrls label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.ctrls select{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+.btn{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--co);background:var(--bg);color:var(--co);cursor:pointer}
+.btn:hover,.btn:focus-visible{background:var(--co);color:#fff;outline:none}
+.row{margin:12px 0}
+.row .lbl{font-size:14px;font-weight:600;margin-bottom:6px}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px}
+.cell{border:2px solid var(--rule);border-radius:6px;background:var(--bg);text-align:center;padding:6px 2px;font:600 15px/1.2 "JetBrains Mono",monospace;position:relative}
+.cell small{display:block;font:500 11.5px Inter,sans-serif;color:var(--mute)}
+.cell.in{background:var(--co);border-color:var(--co);color:#fff}
+.cell.in small{color:#ffffffcc}
+.cell.cap{border-style:dashed;border-color:var(--co)}
+.cell.hit{box-shadow:0 0 0 3px var(--bad)}
+.stat{display:flex;flex-wrap:wrap;gap:8px 24px;font:500 15px "JetBrains Mono",monospace;margin:10px 0}
+.stat b{color:var(--co)}
+.msg{background:var(--bg);border-left:4px solid var(--co);padding:10px 14px;margin:10px 0;font-size:15.5px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--mute)}
+.lg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.log{margin:0;background:var(--code);color:#d8f1f7;padding:12px 14px;border-radius:6px;max-height:180px;overflow:auto}
+</style>
+<template id="labTpl">
+<div class="lab" id="lab">
+ <h3>Thử tay: slice, len, cap và append</h3>
+ <p style="margin:6px 0 0">Slice là “cửa sổ” nhìn vào một mảng gốc. Chọn đầu và cuối cửa sổ, rồi bấm append nhiều lần để thấy hai điều hay gây bất ngờ: append khi còn chỗ sẽ ghi đè mảng gốc, còn append khi hết chỗ thì Go cấp mảng mới và slice “tách” khỏi mảng cũ.</p>
+ <div class="ctrls">
+  <label for="lo">Chỉ số đầu (low)<select id="lo"></select></label>
+  <label for="hi">Chỉ số cuối (high, không lấy)<select id="hi"></select></label>
+  <button class="btn" type="button" id="bApp">s = append(s, 99)</button>
+  <button class="btn" type="button" id="bSet">s[0] = 555</button>
+  <button class="btn" type="button" id="bReset">Làm lại</button>
+ </div>
+ <div class="lg"><span><i style="background:var(--co)"></i>Phần tử thuộc slice (len)</span><span><i style="border:2px dashed var(--co)"></i>Còn chỗ trong sức chứa (cap)</span><span><i style="box-shadow:0 0 0 3px var(--bad)"></i>Ô vừa bị thay đổi</span></div>
+ <div id="rows"></div>
+ <div class="stat" id="stat"></div>
+ <div class="msg" id="msg" aria-live="polite"></div>
+ <pre class="log"><code id="log"></code></pre>
+</div>
+</template>
+
+<style>
+.cheat{background:var(--pale);border-block:1px solid var(--rule)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:16px;margin-top:22px}
+.ct{background:var(--bg);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.ct h3{font-size:17px;padding:12px 14px;border-bottom:1px solid var(--rule)}
+.ct table{width:100%;border-collapse:collapse;font-size:14.5px}
+.ct td{padding:8px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+.ct tr:last-child td{border-bottom:0}
+.ct td:first-child{width:52%}
+.ct code{background:none;padding:0;font-size:13.5px;color:var(--co);font-weight:600;overflow-wrap:anywhere}
+</style>
+<section id="tra-cuu" class="band cheat">
+ <div class="wrap">
+  <h2>Bảng tra cú pháp nhanh</h2>
+  <p class="lead">Mọi cú pháp trong khóa gom vào một chỗ. Chi tiết và ví dụ nằm ở từng chủ đề.</p>
+  <div class="cgrid" id="cheat"></div>
+ </div>
+</section>
+
+<style>
+.search{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.search input{font:16px Inter,sans-serif;flex:1 1 260px;min-height:46px;padding:0 14px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+.search input:focus{outline:2px solid var(--co);border-color:var(--co)}
+.glist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 18px;margin-top:16px}
+.gi{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:12px 14px}
+.gi b{font-family:"Space Grotesk",sans-serif;font-size:16px}
+.gi a{font-size:13px;margin-left:6px;text-decoration:none;font-weight:600}
+.gi p{margin:4px 0 0;font-size:15px}
+</style>
+<section id="thuat-ngu" class="band">
+ <div class="wrap">
+  <h2>Bảng tra thuật ngữ</h2>
+  <p class="lead">Gõ một từ để lọc, gõ không dấu cũng được. Đường link bên cạnh dẫn tới chủ đề nói về từ đó.</p>
+  <div class="search"><input id="gq" type="search" placeholder="Ví dụ: slice, con trỏ, receiver" aria-label="Tìm thuật ngữ"></div>
+  <div class="glist" id="glist"></div>
+  <p id="gempty" hidden style="color:var(--mute)">Không có thuật ngữ khớp. Thử từ ngắn hơn.</p>
+ </div>
+</section>
+
+<style>
+.quiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:28px 48px;align-items:start;margin-top:20px}
+.qq{border-bottom:1px solid var(--rule);padding:16px 0}
+.qq h3{font:600 17.5px/1.4 Inter,sans-serif;letter-spacing:0;margin-bottom:10px}
+.qq h3 b{color:var(--co);font-family:"Space Grotesk",sans-serif;margin-right:6px}
+.qq pre{margin:0 0 10px;background:var(--code);color:#d8f1f7;padding:10px 12px;border-radius:6px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;font:15.5px/1.4 Inter,sans-serif;padding:10px 14px;min-height:44px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled),.opt:focus-visible{border-color:var(--co);outline:none;background:var(--pale)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--bg))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.exp{margin:10px 0 0;font-size:15px;padding:10px 14px;border-left:4px solid var(--co);background:var(--pale)}
+.panel{position:sticky;top:90px;border:1px solid var(--rule);border-radius:8px;padding:20px;background:var(--pale)}
+.panel .big{font:700 clamp(44px,6vw,64px)/1 "Space Grotesk",sans-serif;color:var(--co)}
+@media(max-width:820px){.quiz{grid-template-columns:minmax(0,1fr)}.panel{position:static;order:-1}}
+</style>
+<section id="trac-nghiem" class="band cheat">
+ <div class="wrap">
+  <h2>16 câu trắc nghiệm, đoán kết quả chương trình</h2>
+  <p class="lead">Phần lớn câu hỏi cho một đoạn code ngắn và hỏi nó in ra gì. Chọn đáp án để xem giải thích.</p>
+  <div class="quiz">
+   <div id="quiz"></div>
+   <aside class="panel" aria-live="polite"><div class="big" id="qsc">0/16</div><p id="qmsg" style="margin:8px 0 14px">Đúng 0 câu, đã làm 0 câu.</p><button class="btn" id="qreset" type="button">Làm lại</button></aside>
+  </div>
+ </div>
+</section>
+
+<style>
+.next{background:light-dark(#007d9c,#0b4a5a);color:#fff}
+.next .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:22px}
+.next .g div{border-top:2px solid #ffffff80;padding-top:12px}
+.next h3{font-size:19px;margin-bottom:6px}
+.next p{margin:0}
+.next code{background:#ffffff26;padding:1px 5px;border-radius:4px}
+.next a{color:#fff}
+footer{padding:20px max(5vw,16px);font-size:13.5px;color:var(--mute)}
+@media(max-width:820px){.next .g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="hoc-tiep" class="band next">
+ <div class="wrap">
+  <h2 style="max-width:30ch">Khóa học dừng ở nền tảng. Đây là những gì nên học tiếp</h2>
+  <p style="max-width:72ch">Bài tổng kết nhắc lại 7 mảng đã học. Để viết được công cụ DevOps thật bằng Go, còn sáu mảng sau, chưa có trong khóa:</p>
+  <div class="g">
+   <div><h3>Goroutine và channel</h3><p>Điểm mạnh nhất của Go: chạy nhiều việc song song chỉ bằng <code>go f()</code>, trao đổi dữ liệu qua channel. Đây chính là lý do Go ra đời.</p></div>
+   <div><h3>Xử lý lỗi</h3><p>Go không có try/catch; hàm trả thêm giá trị <code>error</code> và bạn kiểm tra <code>if err != nil</code>. Bạn đã gặp kiểu này ở <code>strconv.Atoi</code> và <code>fmt.Scanf</code>.</p></div>
+   <div><h3>Module và package</h3><p><code>go mod init</code>, <code>go get</code>, tự chia code thành nhiều package, quy tắc viết hoa chữ đầu để xuất (export) ra ngoài.</p></div>
+   <div><h3>Test</h3><p>File <code>_test.go</code>, lệnh <code>go test</code>, table-driven test; có sẵn trong bộ công cụ, không cần thư viện ngoài.</p></div>
+   <div><h3>Generics</h3><p>Từ Go 1.18: viết hàm dùng chung cho nhiều kiểu, ví dụ <code>func Max[T int | float64](a, b T) T</code>.</p></div>
+   <div><h3>Công cụ DevOps</h3><p>Viết CLI với Cobra, gọi Kubernetes API bằng client-go, build một file chạy cho mọi hệ điều hành với <code>GOOS</code>/<code>GOARCH</code>.</p></div>
+  </div>
+ </div>
+</section>
+<footer>Nguồn: phụ đề 49 bài khóa Golang của KodeKloud. Ví von, đính chính, mục “Nâng cao”, phòng thí nghiệm slice, bảng tra, thuật ngữ và trắc nghiệm là phần biên soạn thêm. <a href="index.html">Về Thư viện khóa học</a>.</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
+
+const B=[
+["Chương trình và mã nguồn","Mã nguồn là văn bản bạn viết theo quy tắc của ngôn ngữ. Chương trình là thứ máy chạy được sau khi xử lý mã nguồn đó.","File main.go là mã nguồn."],
+["Biên dịch (compile)","Trình biên dịch dịch toàn bộ mã nguồn ra ngôn ngữ máy trước khi chạy, và báo lỗi ngay nếu viết sai. Go là ngôn ngữ biên dịch.","go run main.go vừa biên dịch vừa chạy."],
+["Kiểu dữ liệu","Loại của một giá trị: số nguyên, số thực, chữ, đúng/sai… Kiểu quyết định được làm phép gì và chiếm bao nhiêu bộ nhớ.","Số cộng được; chữ thì đổi hoa thường được."],
+["Biến","Cái tên gắn với một ô nhớ chứa giá trị. Giá trị đổi được, tên giữ nguyên.","name := \"Lisa\""],
+["Bộ nhớ và địa chỉ","Khi chương trình chạy, mỗi biến được cấp một chỗ trong RAM. Mỗi chỗ có một địa chỉ, như số nhà.","Địa chỉ trông như 0xc000012345."],
+["Hàm","Một khối code có tên, nhận đầu vào, làm việc, trả kết quả. Gọi tên là chạy.","len(s) là hàm có sẵn trả về độ dài."],
+["Package (gói)","Cách Go gom code thành từng nhóm để dùng lại. fmt là gói in và nhập, strconv là gói chuyển đổi chuỗi.","import \"fmt\""]];
+document.getElementById("basics").innerHTML=B.map(b=>`<div class="bcard"><h3>${esc(b[0])}</h3><p>${esc(b[1])}</p><p class="eg">${esc(b[2])}</p></div>`).join("");
+
+const CH=[["1","Làm quen","Bài 1–3"],["2","Kiểu dữ liệu và biến","Bài 4–15"],["3","Toán tử","Bài 16–21"],["4","Điều khiển luồng","Bài 22–24"],["5","Array, slice, map","Bài 25–27"],["6","Hàm","Bài 28–33"],["7","Con trỏ","Bài 34–39"],["8","Struct, method, interface","Bài 40–48"]];
+
+const L=[
+{c:"1",id:"vi-sao-go",t:"Go là gì",s:"Bài 1–2: lịch sử và vị trí của Go",
+mem:"Dễ viết như Python, nhanh như C++, sinh ra cho thời đa nhân và mạng.",
+easy:"Go (Golang) là ngôn ngữ mã nguồn mở do Google tạo ra và duy trì. Nó đơn giản để bắt đầu, chạy nhanh, và là ngôn ngữ chính của hạ tầng cloud: Docker và Kubernetes đều viết bằng Go.",
+ana:"Go như bộ dụng cụ IKEA: ít chi tiết, hướng dẫn rõ ràng, lắp nhanh, nhưng đồ làm ra vẫn chắc chắn để dùng lâu dài.",
+ex:["Giảng viên Priyanka Yadav, kỹ sư phần mềm tại LinkedIn. Khóa không yêu cầu kiến thức trước; biết Python hoặc C++ sẽ theo nhanh hơn.","Thời Go ra đời, phần mềm production chủ yếu viết bằng C++ hoặc Java; máy nhiều nhân đã phổ biến nhưng các ngôn ngữ này hỗ trợ lập trình song song kém và rất phức tạp.","Go kết hợp sự dễ viết của ngôn ngữ động, thông dịch như Python với hiệu năng và độ an toàn của ngôn ngữ tĩnh, biên dịch như C++.","Công ty dùng Go: Google, Twitch, Uber, Medium, SoundCloud, Dailymotion; danh sách đầy đủ có trên GitHub chính thức của Go.","Nội dung khóa: kiểu dữ liệu, biến, toán tử, điều khiển luồng, array/slice/map, hàm, con trỏ, struct/method/interface. Mỗi video có lab thực hành."],
+bad:["Nghĩ Go chỉ dành cho kỹ sư Google hay hệ thống lớn: Go rất hợp để viết công cụ dòng lệnh nhỏ."],
+terms:[["Open source","Mã nguồn mở, ai cũng xem và đóng góp được."],["Ngôn ngữ biên dịch","Mã nguồn được dịch ra file máy chạy trước khi chạy."],["Multicore","Bộ xử lý nhiều nhân, làm nhiều việc cùng lúc."]],
+sen:["Go 1.0 ra năm 2012, cam kết tương thích ngược: code viết cho Go 1.0 vẫn biên dịch được với Go mới.","Ngoài Docker và Kubernetes, Terraform, Prometheus, Helm, etcd, Grafana Agent cũng viết bằng Go, nên đọc được Go giúp đọc code nguồn công cụ DevOps."]},
+{c:"1",id:"cai-dat",t:"Cài đặt và Hello World",s:"Bài 2: go version, go run",
+mem:"Cài Go, tạo main.go, chạy go run main.go.",
+easy:"Vì Go là ngôn ngữ biên dịch, trước khi chạy code cần cài trình biên dịch Go. Sau đó tạo một thư mục làm việc, viết file main.go và chạy bằng lệnh go run.",
+ana:"Cài Go giống như mua bếp trước khi nấu: công thức (mã nguồn) có hay đến đâu thì cũng cần bếp (trình biên dịch) để thành món ăn.",
+ex:["Tải bộ cài ở trang go.dev/doc/install, chọn tab hệ điều hành, làm theo trình cài; trình cài tự thêm Go vào biến môi trường PATH.","Kiểm tra bằng `go version`. Xem các lệnh con bằng `go help`, ví dụ `clean` xóa file tạm.","Tạo thư mục workspace, tạo file main.go, mở bằng VS Code, viết chương trình in Hello World.","Chạy `go run main.go` trong terminal và thấy Hello World.","Lab của KodeKloud có sẵn môi trường trong trình duyệt, không cần cài gì."],
+code:{cap:"Các lệnh trong terminal",v:"go version\ngo help\nmkdir ~/workspace && cd ~/workspace\ngo run main.go",
+ex:["In phiên bản Go đã cài; báo lỗi nghĩa là chưa cài xong hoặc chưa có trong PATH.","Liệt kê các lệnh con của bộ công cụ Go.","Tạo và vào thư mục làm việc.","Biên dịch và chạy file main.go."]},
+bad:["Gõ go run ở thư mục không chứa main.go."],
+fix:["Phụ đề đọc địa chỉ là “go.dev/dog/install”, đúng là `go.dev/doc/install`."],
+terms:[["go run","Biên dịch tạm và chạy ngay."],["go version","Xem phiên bản Go."],["Workspace","Thư mục chứa code của bạn."],["IDE","Phần mềm viết code, ví dụ VS Code."]],
+sen:["Dự án thật bắt đầu bằng `go mod init tên-module` để tạo go.mod quản lý phụ thuộc; khóa học bỏ qua bước này.","`go build` tạo ra một file chạy duy nhất, không cần cài Go trên máy đích: lý do Go hợp làm công cụ DevOps.","Trong VS Code, cài extension Go chính thức để có gợi ý code, gopls và gofmt tự động."]},
+{c:"1",id:"hello",t:"Giải phẫu Hello World",s:"Bài 3: package, import, func main, chú thích",
+mem:"package main + func main là điểm bắt đầu của mọi chương trình chạy được.",
+easy:"Mỗi dòng trong Hello World có một vai trò: khai báo package, nhập thư viện fmt, chú thích, hàm main là nơi chương trình bắt đầu, và lệnh in chữ ra màn hình.",
+ana:"Một lá thư: dòng đầu ghi gửi từ đâu (package), phần nhờ người khác giúp (import), ghi chú bên lề (comment), và nội dung chính (main).",
+ex:["`package main`: package là cách Go tổ chức và dùng lại code. Chương trình chạy được phải là package main.","`import \"fmt\"`: lấy code từ package fmt (format) để in và nhập. Tên package trong import nằm trong ngoặc kép.","`//` mở đầu chú thích một dòng; `/* ... */` cho chú thích nhiều dòng. Trình biên dịch bỏ qua chú thích.","`func main()`: hàm đặc biệt, Go tự gọi khi chạy chương trình. Mỗi chương trình có đúng một package main và một hàm main.","`fmt.Println(\"Hello World\")`: tên package, dấu chấm (toán tử truy cập thành viên), tên hàm Println (in rồi xuống dòng), và chuỗi trong ngoặc kép."],
+code:{cap:"main.go",v:"package main\n\nimport \"fmt\"\n\n// in lời chào\nfunc main() {\n    fmt.Println(\"Hello World\")\n}",
+ex:["Khai báo đây là chương trình chạy được.","","Dùng package fmt để in.","","Chú thích một dòng, không được chạy.","Hàm main: điểm bắt đầu; dấu { mở thân hàm.","Gọi hàm Println của package fmt với chuỗi Hello World.","Đóng thân hàm."]},
+bad:["Đặt dấu { xuống dòng riêng: Go báo lỗi cú pháp.","Import một package rồi không dùng: Go báo lỗi “imported and not used”."],
+terms:[["package","Nhóm code; package main là chương trình chạy được."],["import","Nhập code từ package khác."],["func main","Hàm Go tự gọi khi chạy."],["Comment","Chú thích cho người đọc."],["Toán tử chấm (.)","Truy cập thành viên của package hoặc struct."]],
+sen:["Go không cho biến hay import thừa: giúp code sạch nhưng hay làm người mới bực lúc đầu.","`gofmt` (hoặc lưu file trong VS Code) tự căn lề theo chuẩn chung, nên code Go của mọi người trông giống nhau."]},
+{c:"2",id:"kieu-du-lieu",t:"Kiểu dữ liệu, tĩnh và động",s:"Bài 4–5: vì sao cần kiểu, Go thuộc loại nào",
+mem:"Go là ngôn ngữ kiểu tĩnh nhưng tự suy ra kiểu, nên viết nhẹ nhàng như ngôn ngữ động.",
+easy:"Kiểu dữ liệu cho biết một giá trị thuộc loại nào, làm được phép gì và chiếm bao nhiêu bộ nhớ. Ngôn ngữ kiểu tĩnh kiểm tra kiểu khi biên dịch và báo lỗi sớm; ngôn ngữ kiểu động thì không. Go là kiểu tĩnh, nhưng trình biên dịch tự đoán kiểu khi bạn không ghi.",
+ana:"Kiểu dữ liệu như hộp đựng: hộp trứng, chai nước, túi gạo. Không ai đổ nước vào hộp trứng. Ngôn ngữ kiểu tĩnh có người kiểm tra ở cửa kho; ngôn ngữ động thì để bạn tự chịu khi mở hộp ra.",
+ex:["Các kiểu: string (chuỗi), số nguyên và số thực, boolean (true/false), array và slice (danh sách), map (cặp khóa: giá trị).","Ba lý do cần kiểu: gom giá trị cùng loại, quy định phép tính được làm (số thì cộng, chuỗi thì đổi chữ hoa), và quyết định cấp bao nhiêu bộ nhớ (int 4 hoặc 8 byte, bool 1 byte).","C, C++, Java là kiểu tĩnh: truyền chữ vào hàm cộng số thì báo lỗi ngay khi biên dịch.","Python, JavaScript là kiểu động: hàm cộng vẫn chạy với một số và một chuỗi, ra kết quả lạ.","Ưu điểm kiểu tĩnh: nhanh hơn, bắt lỗi sớm, dữ liệu toàn vẹn. Ưu điểm kiểu động: viết nhanh, linh hoạt, dễ học.","Go: kiểu được khai báo rõ hoặc trình biên dịch tự suy ra, ví dụ `name := \"Lisa\"` tự là string."],
+code:{cap:"Go bắt lỗi kiểu ngay lúc biên dịch",v:"var age int = 30\n// age = \"ba mươi\"   lỗi: cannot use \"ba mươi\" as int\nname := \"Go\"\nfmt.Println(age, name)",
+ex:["Khai báo rõ: age là số nguyên.","Nếu bỏ dấu // ở dòng này, chương trình không biên dịch được.","Không ghi kiểu, trình biên dịch tự hiểu name là string.","In 30 Go."]},
+bad:["Nghĩ := làm biến không có kiểu: biến vẫn có kiểu cố định, chỉ là không cần ghi."],
+fix:["Phụ đề dùng “static typed” và “strongly typed” như một. Thật ra là hai khái niệm khác nhau: tĩnh/động nói về lúc kiểm tra kiểu, mạnh/yếu nói về việc có tự đổi kiểu ngầm hay không. Go vừa tĩnh vừa mạnh."],
+terms:[["Kiểu tĩnh","Kiểu được kiểm tra khi biên dịch."],["Kiểu động","Kiểu chỉ được biết khi chạy."],["Suy luận kiểu","Trình biên dịch tự đoán kiểu từ giá trị."],["Cấp phát bộ nhớ","Dành ra một vùng nhớ để chứa dữ liệu."]],
+sen:["Go không tự đổi kiểu ngầm, kể cả giữa int và int64: `var a int = 1; var b int64 = 2; a + b` là lỗi, phải viết `int64(a) + b`."]},
+{c:"2",id:"so-chuoi-bool",t:"Số, chuỗi và boolean",s:"Bài 6: int, uint, float, string, bool",
+mem:"Dùng int và float64 là mặc định; bool chỉ có true và false viết thường.",
+easy:"Số nguyên dùng int (có dấu, âm dương đều được) hoặc uint (không dấu, chỉ từ 0 trở lên), kèm số bit như int8, uint16. Số thực dùng float32 hoặc float64. Chuỗi là string trong ngoặc kép. Boolean là bool với đúng hai giá trị true và false.",
+ana:"Chọn kiểu số như chọn cỡ hộp: uint8 là hộp nhỏ chứa 0 đến 255, int64 là thùng lớn. Hộp nhỏ tiết kiệm chỗ nhưng nhét số to là tràn.",
+ex:["int là số nguyên có dấu: -90, 200, 1000000. Có các cỡ theo bộ nhớ: uint8 chiếm 8 bit (1 byte), uint16 chiếm 16 bit (2 byte)…","uint là không dấu: chỉ 0 và số dương.","float32 (độ chính xác đơn) và float64 (độ chính xác kép); CPU hiện đại nên dùng float64. Ví dụ 80.09, 0.775.","string là chuỗi ký tự (chữ, số, ký hiệu) trong ngoặc kép; một string chiếm 16 byte bộ nhớ (phần mô tả chuỗi).","bool chỉ có true và false, viết thường; Go không chấp nhận 1 và 0 thay cho true và false; chiếm 1 byte."],
+bad:["Viết True hoặc TRUE.","Dùng uint cho giá trị có thể âm, ví dụ nhiệt độ."],
+terms:[["int, uint","Số nguyên có dấu, không dấu."],["int8 … int64","Số nguyên với số bit cụ thể."],["float32, float64","Số thực độ chính xác đơn, kép."],["string","Chuỗi ký tự."],["bool","Đúng hoặc sai."]],
+sen:["Cỡ của int phụ thuộc máy: 64 bit trên máy 64 bit. Chỉ chọn int32, int64 khi cần đúng kích thước (giao thức, file nhị phân).","byte là tên khác của uint8, rune là tên khác của int32 (một ký tự Unicode). `len(\"Việt\")` là 5 vì đếm byte, không đếm ký tự.","Chuỗi viết trong dấu backtick là chuỗi thô, không xử lý \\n, tiện cho regex hay JSON."]},
+{c:"2",id:"bien",t:"Khai báo biến",s:"Bài 7, 9: var, khai báo nhiều biến, :=",
+mem:"Trong hàm dùng :=; cần nói rõ kiểu hoặc khai báo ngoài hàm thì dùng var.",
+easy:"Biến là tên gắn với một giá trị. Go có nhiều cách khai báo: đầy đủ với var, tên, kiểu và giá trị; khai báo trước gán sau; khai báo nhiều biến cùng lúc; và cách ngắn := tự suy ra kiểu. Dù cách nào, biến cũng có kiểu cố định.",
+ana:"Biến như ngăn tủ có dán nhãn và có hình dạng riêng: ngăn hình tròn chỉ để được vật tròn. Bạn đổi vật bên trong được, nhưng không nhét vật vuông vào.",
+ex:["Cú pháp đầy đủ: `var s string = \"Hello World\"`, `var i int = 100`, `var b bool = false`, `var f float64 = 77.90`. var là từ khóa, tức từ dành riêng có nghĩa đặc biệt với trình biên dịch.","Khai báo trước, gán sau: `var s string` rồi `s = \"Hello\"`.","Gán sai kiểu sẽ lỗi: “cannot use 123 as type string in assignment”.","Nhiều biến cùng kiểu: `var s, t string = \"foo\", \"bar\"`. Khác kiểu thì gom trong `var ( ... )` mỗi biến một dòng.","Khai báo ngắn `s := \"Hello\"`: không cần var, không cần ghi kiểu. Có thể đổi `name` từ Lisa sang Peter, nhưng gán số 12 thì lỗi."],
+code:{cap:"Các cách khai báo",v:"var greeting string = \"Hello World\"\nvar count int\ncount = 3\nvar (\n    city  string  = \"Kolkata\"\n    price float64 = 9.5\n)\nname := \"Lisa\"\nname = \"Peter\"\nfmt.Println(greeting, count, city, price, name)",
+ex:["Khai báo đầy đủ: từ khóa, tên, kiểu, giá trị.","Khai báo trước, chưa gán (đang là 0).","Gán sau.","Khối var gom nhiều biến khác kiểu…","…mỗi biến một dòng…","","Đóng khối.","Khai báo ngắn, Go tự hiểu là string.","Đổi sang chuỗi khác: được.","In tất cả."]},
+bad:["Dùng := ngoài hàm: chỉ var mới dùng được ở cấp package.","Dùng := lần hai cho cùng biến trong cùng khối: lỗi “no new variables”.","Khai báo biến mà không dùng: Go báo lỗi “declared and not used”."],
+terms:[["var","Từ khóa khai báo biến."],[":=","Khai báo ngắn, tự suy ra kiểu."],["Từ khóa (keyword)","Từ dành riêng của ngôn ngữ."],["Toán tử gán (=)","Đặt giá trị bên phải vào biến bên trái."]],
+sen:["Cẩn thận “che khuất biến” (shadowing): `x := 1` bên trong khối if tạo biến x mới, không đổi x bên ngoài.","Quy ước tên biến trong Go là camelCase ngắn gọn: `userName`, `i`, `err`."]},
+{c:"2",id:"in",t:"In ra màn hình",s:"Bài 8: Print, Println, Printf và format verb",
+mem:"Println để in nhanh; Printf với %v, %d, %T để in có định dạng.",
+easy:"Package fmt có ba hàm in: Print in liền không xuống dòng, Println in rồi xuống dòng, Printf in theo khuôn mẫu với các chỗ trống đánh dấu bằng %. Mỗi dấu % đi kèm một chữ cho biết in kiểu gì.",
+ana:"Printf như mẫu đơn có chỗ trống: “Kính gửi ông/bà ___, điểm của bạn là ___”. Các biến lần lượt điền vào chỗ trống theo thứ tự.",
+ex:["`fmt.Print(\"Welcome to \", name, \", \", user)` ghép chuỗi và biến bằng dấu phẩy, ra “Welcome to KodeKloud, Harry”.","Print không xuống dòng: hai lệnh Print liên tiếp in dính nhau. Thêm ký tự `\\n` để xuống dòng.","Println tự xuống dòng sau khi in.","Printf nhận chuỗi khuôn mẫu chứa format verb và danh sách biến. Các biến thay vào chỗ % theo đúng thứ tự.","Verb hay dùng: `%v` giá trị mặc định, `%T` kiểu dữ liệu, `%d` số nguyên, `%c` ký tự, `%q` chuỗi có ngoặc kép, `%t` boolean, `%f` số thực."],
+code:{cap:"Ba cách in",v:"name, grade := \"Joe\", 78\nfmt.Print(\"Hi \", name, \"\\n\")\nfmt.Println(\"Hi\", name)\nfmt.Printf(\"Hey %v, you scored %d/100\\n\", name, grade)\nfmt.Printf(\"%T %T %.2f\\n\", name, grade, 3.14159)",
+ex:["Khai báo hai biến cùng lúc.","Print: tự thêm \\n để xuống dòng.","Println: tự thêm dấu cách giữa các phần và xuống dòng.","Printf: name thay vào %v, grade thay vào %d. In: Hey Joe, you scored 78/100.","%T in kiểu (string int), %.2f in số thực 2 chữ số thập phân (3.14)."]},
+bad:["Quên \\n ở cuối Printf nên dòng sau dính vào.","Số lượng % không khớp số biến: Go in ra %!d(MISSING)."],
+terms:[["fmt","Package in và nhập."],["Format verb","Ký hiệu %v, %d… chỉ cách in."],["\\n","Ký tự xuống dòng."],["Định dạng chuỗi","Chèn giá trị vào một khuôn văn bản."]],
+sen:["`%+v` in struct kèm tên trường, `%#v` in cả cú pháp Go: rất tiện khi gỡ lỗi.","`fmt.Sprintf` trả về chuỗi thay vì in, dùng để ghép thông báo.","Chạy `go vet` sẽ cảnh báo khi format verb không khớp kiểu biến."]},
+{c:"2",id:"pham-vi",t:"Phạm vi biến",s:"Bài 10: khối, biến cục bộ, biến toàn cục",
+mem:"Khối trong thấy biến khối ngoài; khối ngoài không thấy biến khối trong.",
+easy:"Phạm vi (scope) là vùng chương trình nhìn thấy một biến. Trong Go, mỗi cặp ngoặc nhọn { } là một khối. Khối bên trong dùng được biến của khối bên ngoài, nhưng ngược lại thì không. Biến khai báo ngoài mọi hàm là biến toàn cục, dùng được ở mọi nơi.",
+ana:"Phòng ngủ trong một căn nhà: đứng trong phòng ngủ vẫn dùng được tủ lạnh ở phòng khách, nhưng người ở phòng khách không mở được tủ quần áo khóa trong phòng ngủ.",
+ex:["Hàm main là khối ngoài, chứa biến city. Một cặp { } bên trong là khối trong, chứa biến country.","Khối trong in được cả city và country.","Khối ngoài in country thì lỗi “undefined: country”.","Biến cục bộ: khai báo trong hàm hoặc khối (kể cả trong vòng lặp, if), không dùng được bên ngoài.","Biến toàn cục: khai báo ở đầu chương trình, ngoài mọi hàm, sống suốt thời gian chương trình chạy."],
+code:{cap:"Khối ngoài, khối trong, biến toàn cục",v:"var name = \"Lisa\"\n\nfunc main() {\n    city := \"Kolkata\"\n    {\n        country := \"India\"\n        fmt.Println(city, country)\n    }\n    fmt.Println(name, city)\n    // fmt.Println(country)  lỗi: undefined\n}",
+ex:["Biến toàn cục, khai báo ngoài hàm.","","Bắt đầu hàm main (khối ngoài).","Biến cục bộ của main.","Mở khối trong.","Biến chỉ sống trong khối này.","Khối trong thấy cả city và country.","Đóng khối trong.","Khối ngoài thấy biến toàn cục và city.","Nhưng không thấy country.",""]},
+bad:["Lạm dụng biến toàn cục khiến khó biết ai đã sửa giá trị."],
+terms:[["Scope","Phạm vi nhìn thấy biến."],["Block","Khối code trong { }."],["Biến cục bộ","Chỉ dùng trong hàm hoặc khối khai báo nó."],["Biến toàn cục","Khai báo ngoài hàm, dùng mọi nơi trong package."]],
+sen:["Biến toàn cục viết hoa chữ đầu (Name) thì package khác cũng dùng được; viết thường chỉ trong package này.","Hạn chế biến toàn cục có thể sửa; truyền giá trị qua tham số hàm để code dễ test."]},
+{c:"2",id:"gia-tri-0",t:"Giá trị 0 mặc định",s:"Bài 11: zero value",
+mem:"Biến chưa gán vẫn có giá trị: 0, false, \"\" hoặc nil.",
+easy:"Trong Go, khai báo biến mà chưa gán thì biến tự nhận một giá trị mặc định gọi là zero value: số là 0, bool là false, string là chuỗi rỗng, còn con trỏ, map, slice, hàm là nil. Không bao giờ có biến “rác” chưa xác định.",
+ana:"Ngăn kéo mới mua luôn trống sạch chứ không có đồ lạ của người khác để quên trong đó.",
+ex:["bool: false; int: 0; float: 0 (in với %.2f là 0.00); string: chuỗi rỗng; con trỏ, hàm…: nil.","Ví dụ: `var i int` rồi in ra được 0.","Kiến thức này dùng để kiểm tra biến đã được gán hay chưa."],
+code:{cap:"In zero value",v:"var i int\nvar f float64\nvar s string\nvar b bool\nvar p *int\nfmt.Printf(\"%v %v %q %v %v\\n\", i, f, s, b, p)",
+ex:["Số nguyên chưa gán.","Số thực chưa gán.","Chuỗi chưa gán.","Boolean chưa gán.","Con trỏ chưa gán.","In: 0 0 \"\" false <nil>."]},
+bad:["Nhầm chuỗi rỗng với “chưa nhập”: người dùng cũng có thể cố ý nhập rỗng."],
+terms:[["Zero value","Giá trị mặc định khi chưa gán."],["nil","Giá trị “không trỏ tới đâu” của con trỏ, map, slice…"]],
+sen:["Thiết kế struct sao cho zero value dùng được ngay là phong cách Go hay (ví dụ sync.Mutex dùng luôn không cần khởi tạo).","Map zero value là nil: đọc được nhưng ghi sẽ panic (xem chủ đề Map)."]},
+{c:"2",id:"nhap",t:"Nhập dữ liệu từ bàn phím",s:"Bài 12: fmt.Scanf",
+mem:"Scanf cần dấu & trước biến và trả về (số giá trị đọc được, lỗi).",
+easy:"fmt.Scanf đọc chữ người dùng gõ vào, theo khuôn mẫu giống Printf, rồi lưu vào biến. Phải đặt dấu & trước tên biến (lý do sẽ rõ ở chương con trỏ). Hàm trả về số biến đọc thành công và lỗi nếu có.",
+ana:"Như nhân viên nhập liệu nhận phiếu: ô thứ nhất ghi tên, ô thứ hai ghi có/không. Ghi chữ vào ô đòi số thì phiếu bị trả lại kèm lý do.",
+ex:["Khai báo biến name, in lời nhắc, gọi `fmt.Scanf(\"%s\", &name)`; người dùng gõ Priyanka, in ra “Hey there, Priyanka”.","Nhiều giá trị trong một lệnh: `fmt.Scanf(\"%s %t\", &name, &isMuggle)`; gõ “Hermione false”. Thứ tự verb phải khớp thứ tự biến; Scanf đọc lần lượt, cách nhau bằng dấu cách.","Scanf trả về count (số biến ghi được) và err.","Ví dụ lỗi: chờ một chuỗi và một số nhưng gõ hai chuỗi; count là 1, err là “expected integer”, biến số giữ zero value 0."],
+code:{cap:"Đọc tên và số tuổi, kiểm tra lỗi",v:"var name string\nvar age int\nfmt.Print(\"Nhập tên và tuổi: \")\ncount, err := fmt.Scanf(\"%s %d\", &name, &age)\nfmt.Println(count, err, name, age)",
+ex:["Biến chứa tên.","Biến chứa tuổi.","Lời nhắc để người dùng biết phải gõ gì.","Đọc một chuỗi và một số, lưu vào địa chỉ của name và age.","Gõ “Joe abc” sẽ in: 1 expected integer Joe 0."]},
+bad:["Quên dấu & nên Scanf không ghi được vào biến.","Thứ tự verb khác thứ tự biến."],
+terms:[["Scanf","Đọc dữ liệu theo khuôn mẫu."],["&","Lấy địa chỉ biến."],["count, err","Hai giá trị Scanf trả về."]],
+sen:["Đọc cả dòng có dấu cách thì dùng `bufio.NewScanner(os.Stdin)`; Scanf dừng ở dấu cách.","Trên Windows, Scanf hay để sót ký tự xuống dòng giữa hai lần đọc; Scanln hoặc bufio an toàn hơn.","Công cụ DevOps thường nhận đầu vào qua cờ dòng lệnh (package flag) thay vì hỏi người dùng."]},
+{c:"2",id:"kiem-kieu",t:"Xem kiểu và ép kiểu",s:"Bài 13–14: %T, reflect.TypeOf, strconv",
+mem:"Đổi số với số dùng T(x); đổi số với chuỗi dùng strconv.",
+easy:"Muốn biết một biến thuộc kiểu gì: dùng %T trong Printf hoặc hàm reflect.TypeOf. Muốn đổi kiểu (type casting): giữa các kiểu số thì bọc giá trị trong tên kiểu, như float64(i); giữa số và chuỗi thì dùng package strconv.",
+ana:"Đổi tiền: đổi đô la sang đồng thì giá trị giữ nguyên. Còn đổi số thực sang số nguyên giống làm tròn xuống tờ tiền chẵn: phần lẻ mất luôn.",
+ex:["`fmt.Printf(\"%v %T\", grades, grades)` in 42 int. Tương tự với string, bool, float32.","`reflect.TypeOf(46.0)` cho float64, dùng được với cả giá trị trực tiếp và biến.","int sang float: `f := float64(i)`, 90 thành 90.","float sang int: `int(f)`, 45.89 thành 45; phần thập phân bị cắt bỏ, không làm tròn.","`strconv.Itoa(42)` đổi số thành chuỗi \"42\".","`strconv.Atoi(\"200\")` trả về hai giá trị: số 200 và err là nil. `Atoi(\"200abc\")` trả về 0 và lỗi “invalid syntax”."],
+code:{cap:"Ép kiểu số và chuỗi",v:"i := 90\nf := float64(i)\nx := 45.89\nn := int(x)\ns := strconv.Itoa(42)\nv, err := strconv.Atoi(\"200abc\")\nfmt.Println(f, n, s, v, err)",
+ex:["Số nguyên 90.","Đổi sang số thực.","Số thực 45.89.","Đổi sang số nguyên: còn 45.","Số thành chuỗi \"42\" (cần import \"strconv\").","Chuỗi không hợp lệ: v là 0, err báo lỗi.","In: 90 45 42 0 strconv.Atoi: parsing \"200abc\": invalid syntax."]},
+bad:["Viết `string(65)` để đổi số thành chuỗi: kết quả là chữ \"A\", không phải \"65\".","Bỏ qua err của Atoi."],
+fix:["Phụ đề có chỗ đọc “float 42”, đúng là float32.","Viết thẳng `int(45.89)` với hằng số sẽ lỗi biên dịch “constant truncated”; phải gán vào biến trước như ví dụ trong khóa."],
+terms:[["Type casting","Ép, chuyển đổi kiểu."],["reflect.TypeOf","Hàm trả về kiểu của giá trị."],["strconv","Package chuyển đổi chuỗi và số."],["Itoa, Atoi","Integer to ASCII, ASCII to integer."]],
+sen:["`strconv.ParseFloat`, `ParseBool`, `FormatInt` cho các kiểu khác.","Mẫu `v, err := ...; if err != nil { ... }` là cách xử lý lỗi chuẩn của Go, gặp ở khắp nơi."]},
+{c:"2",id:"hang",t:"Hằng số",s:"Bài 15: const, có kiểu và không kiểu",
+mem:"const phải gán ngay khi khai báo và không đổi được; không dùng := cho hằng.",
+easy:"Hằng (constant) là giá trị cố định, gán một lần lúc khai báo và không bao giờ đổi được. Khai báo bằng const. Có thể ghi kiểu (hằng có kiểu) hoặc không (hằng không kiểu, linh hoạt hơn).",
+ana:"Số Pi, số ngày trong tuần: không ai được phép sửa. Hằng là con số khắc vào đá.",
+ex:["`const age = 12` là hằng không kiểu; `const name string = \"Harry Potter\"` là hằng có kiểu.","Gán lại hằng: lỗi “cannot assign to name”.","Khai báo không gán giá trị: lỗi “missing value in constant declaration”; hằng không có zero value.","Dùng `:=` cho hằng: lỗi “unexpected :=”.","Ví dụ: Pi là hằng float64, dùng tính diện tích hình tròn."],
+code:{cap:"Diện tích hình tròn",v:"const pi float64 = 3.14\nradius := 5.0\narea := pi * radius * radius\nfmt.Println(area)\n// pi = 3.1416   lỗi: cannot assign to pi",
+ex:["Hằng có kiểu.","Biến bán kính.","Tính diện tích.","In 78.5.","Gán lại hằng thì không biên dịch được."]},
+bad:["Dùng biến cho giá trị không bao giờ đổi, để rồi vô tình sửa nó."],
+fix:["Phụ đề nói đổi giá trị hằng gây “runtime panic”. Thực tế đó là lỗi lúc biên dịch: chương trình không chạy được ngay từ đầu, đúng như thông báo trong chính ví dụ của khóa."],
+terms:[["const","Từ khóa khai báo hằng."],["Hằng không kiểu","Kiểu tự xác định khi dùng, linh hoạt."],["Hằng có kiểu","Ghi rõ kiểu, kém linh hoạt hơn."]],
+sen:["`iota` tạo dãy hằng tăng dần, hay dùng cho enum: `const ( Low = iota; Mid; High )`.","Hằng không kiểu có độ chính xác cao khi biên dịch, nên `const big = 1 << 62` vẫn dùng được như số."]},
+{c:"3",id:"so-sanh-logic",t:"So sánh và logic",s:"Bài 16, 17, 19: == != < > && || !",
+mem:"So sánh cho ra true/false; && cần cả hai đúng, || cần một cái đúng, ! đảo ngược.",
+easy:"Toán tử là ký hiệu làm phép tính trên toán hạng (ví dụ a + b: + là toán tử, a và b là toán hạng). Go có 5 nhóm: so sánh, số học, gán, bitwise, logic. Toán tử so sánh trả về true hoặc false. Toán tử logic ghép nhiều điều kiện.",
+ana:"Điều kiện vay ngân hàng: có việc làm VÀ thu nhập trên mức tối thiểu (&&). Được giảm giá nếu là sinh viên HOẶC người cao tuổi (||). KHÔNG có nợ xấu (!).",
+ex:["So sánh: `==` bằng, `!=` khác, `<`, `<=`, `>`, `>=`. Chỉ so sánh giá trị cùng kiểu.","Ví dụ: hai chuỗi city khác nhau thì `city == city2` là false, `!=` là true; 5 < 10 là true; 10 <= 10 là true.","`&&` (AND): đúng khi cả hai đúng. x = 10: `x < 100 && x < 200` là true, `x < 300 && x < 0` là false.","`||` (OR): đúng khi ít nhất một đúng. `x < 0 || x < 200` là true.","`!` (NOT): đảo kết quả, là toán tử một ngôi. `!(10 > 20)` là true."],
+code:{cap:"So sánh và logic",v:"a, b := 5, 10\nfmt.Println(a < b, a == b, a != b)\nx := 10\nfmt.Println(x < 100 && x < 200)\nfmt.Println(x < 0 || x < 200)\nfmt.Println(!(x > 20))",
+ex:["Hai số nguyên.","In true false true.","Biến x bằng 10.","Cả hai đúng: true.","Một trong hai đúng: true.","x > 20 là false, đảo lại: true."]},
+bad:["Viết `=` thay cho `==` trong điều kiện.","So sánh int với float64 trực tiếp: lỗi kiểu."],
+terms:[["Toán tử, toán hạng","Ký hiệu phép tính và giá trị được tính."],["==, !=","Bằng, khác."],["&&, ||, !","Và, hoặc, phủ định."],["Toán tử một ngôi","Chỉ tác động lên một toán hạng."]],
+sen:["&& và || có “đoản mạch”: vế trái đủ quyết định thì vế phải không chạy. Hay dùng để tránh lỗi: `if p != nil && p.ok`.","Chuỗi so sánh được bằng < > theo thứ tự byte (thứ tự từ điển)."]},
+{c:"3",id:"so-hoc-gan",t:"Số học và gán",s:"Bài 18, 20: + - * / % ++ -- += -=",
+mem:"Chia số nguyên bỏ phần lẻ; % lấy số dư; x += y là x = x + y.",
+easy:"Toán tử số học: cộng, trừ, nhân, chia, chia lấy dư, tăng 1 (++), giảm 1 (--). Dấu + với chuỗi là nối chuỗi. Toán tử gán kết hợp như += viết gọn phép “tính rồi gán lại cho chính nó”.",
+ana:"Chia 24 cái kẹo cho 7 bạn: mỗi bạn được 3 cái (24 / 7) và còn dư 3 cái (24 % 7).",
+ex:["`\"foo\" + \"bar\"` ra foobar (nối chuỗi). Nhưng `-` với chuỗi thì lỗi: “operator - not defined on string”.","12 * 2 = 24; 24 / 2 = 12; 24 % 7 = 3.","`i++` tăng i thêm 1, `i--` giảm 1; là toán tử một ngôi, đặt sau tên biến.","Gán: `x = y`; `x += y` nghĩa là x = x + y (10 + 20 = 30); `-=`, `*=`, `/=` (lấy thương), `%=` (lấy dư: 210 %= 20 thành 10)."],
+code:{cap:"Phép tính và gán",v:"fmt.Println(\"foo\" + \"bar\")\nfmt.Println(24 / 7, 24 % 7, 24.0 / 7)\ni := 1\ni++\nx := 10\nx += 20\nx %= 7\nfmt.Println(i, x)",
+ex:["Nối chuỗi: foobar.","3 3 3.4285714285714284 (chia số thực mới có phần lẻ).","i bằng 1.","Tăng lên 2.","x bằng 10.","x = 10 + 20 = 30.","x = 30 % 7 = 2.","In 2 2."]},
+bad:["Viết `j = i++`: trong Go i++ là câu lệnh, không phải biểu thức, nên lỗi.","Không có `++i` trong Go."],
+terms:[["%","Chia lấy dư (modulus)."],["++, --","Tăng, giảm 1."],["+=, -=, *=, /=, %=","Tính rồi gán lại."],["Nối chuỗi","Ghép hai chuỗi bằng +."]],
+sen:["Chia số nguyên cho 0 thì panic khi chạy; chia số thực cho 0 ra +Inf.","Số nguyên tràn không báo lỗi mà quay vòng: `var b uint8 = 255; b++` thành 0."]},
+{c:"3",id:"bitwise",t:"Toán tử bitwise",s:"Bài 21: & | ^ << >>",
+mem:"Làm việc trên từng bit; dịch trái 1 bit là nhân 2, dịch phải 1 bit là chia 2.",
+easy:"Máy tính lưu số dưới dạng dãy bit 0 và 1. Toán tử bitwise làm phép tính trên từng cặp bit: & (AND), | (OR), ^ (XOR, khác nhau thì 1), << dịch trái, >> dịch phải.",
+ana:"Hai hàng công tắc đèn đặt cạnh nhau: & bật đèn chỉ khi cả hai công tắc cùng bật; | bật khi ít nhất một bật; ^ bật khi hai công tắc khác nhau.",
+ex:["12 = 00001100, 25 = 00011001.","`12 & 25` = 00001000 = 8.","`12 | 25` = 00011101 = 29.","`12 ^ 25` = 00010101 = 21.","`212 << 1` = 424 (các bit dịch trái, ô trống điền 0).","`212 >> 2` = 53 (các bit dư bên phải bị bỏ)."],
+code:{cap:"Bitwise",v:"x, y := 12, 25\nfmt.Println(x&y, x|y, x^y)\nfmt.Println(212<<1, 212>>2)\nfmt.Printf(\"%08b\\n\", 12)",
+ex:["Hai số.","In 8 29 21.","In 424 53.","In dạng nhị phân 8 chữ số: 00001100."]},
+bad:["Nhầm & (bitwise) với && (logic)."],
+terms:[["Bit","Chữ số nhị phân 0 hoặc 1."],["&, |, ^","AND, OR, XOR trên từng bit."],["<<, >>","Dịch bit trái, phải."]],
+sen:["Hay dùng cho cờ quyền (permission flag) như quyền file 0755, hoặc gom nhiều lựa chọn vào một số.","Go có thêm `&^` (AND NOT) để xóa bit."]},
+{c:"4",id:"if",t:"if, else if, else",s:"Bài 22: rẽ nhánh theo điều kiện",
+mem:"else phải nằm cùng dòng với dấu } của khối trước.",
+easy:"Luồng điều khiển là thứ tự các lệnh được chạy. Câu lệnh if chạy một khối lệnh khi điều kiện đúng; else chạy khi sai; else if kiểm tra thêm điều kiện khác. Khi một nhánh đúng chạy xong, chương trình ra khỏi cả cụm if.",
+ana:"Bảo vệ ở cổng: nếu có vé thì vào cửa thường, nếu có thẻ VIP thì vào cửa VIP, còn lại mời ra quầy bán vé.",
+ex:["Ví dụ đủ tuổi bầu cử: tuổi >= 18 thì in eligible, ngược lại not eligible.","Ngoặc tròn quanh điều kiện là tùy chọn.","else phải bắt đầu ngay trên dòng có dấu } của if; xuống dòng là lỗi cú pháp.","Nhiều else if được; else cuối là tùy chọn.","fruit là grapes: không phải apple, không phải orange, nên chạy else in “no appetite”."],
+code:{cap:"if, else if, else",v:"fruit := \"grapes\"\nif fruit == \"apple\" {\n    fmt.Println(\"I love apples\")\n} else if fruit == \"orange\" {\n    fmt.Println(\"Oranges are not apples\")\n} else {\n    fmt.Println(\"no appetite\")\n}",
+ex:["Giá trị cần kiểm tra.","Nếu là apple…","…in câu này.","Ngược lại nếu là orange (else if nằm cùng dòng với }).","…in câu này.","Mọi trường hợp còn lại…","…in no appetite (đây là kết quả).","Đóng khối."]},
+bad:["Xuống dòng trước else.","Bỏ dấu { } với lệnh if một dòng: Go bắt buộc có ngoặc nhọn."],
+terms:[["Control flow","Thứ tự chạy các lệnh."],["if, else if, else","Rẽ nhánh theo điều kiện."],["Khối điều kiện","Các lệnh trong { } của một nhánh."]],
+sen:["if có thể kèm câu lệnh khởi tạo: `if v, err := strconv.Atoi(s); err != nil { ... }`, biến v và err chỉ sống trong cụm if.","Phong cách Go: xử lý lỗi rồi return sớm, tránh lồng if sâu."]},
+{c:"4",id:"switch",t:"switch và fallthrough",s:"Bài 23: rẽ nhiều nhánh",
+mem:"Go tự break sau mỗi case; muốn chạy tiếp case sau phải viết fallthrough.",
+easy:"switch so một giá trị với nhiều case, chạy case đầu tiên khớp; không case nào khớp thì chạy default. Khác C và Java, Go tự dừng sau mỗi case. Từ khóa fallthrough buộc chạy luôn case kế tiếp. switch không kèm biểu thức thì mỗi case là một điều kiện.",
+ana:"Thang máy: bấm tầng 3 thì dừng đúng tầng 3 rồi thôi (Go tự break). fallthrough như dặn “dừng tầng 3, rồi dừng luôn tầng 4”.",
+ex:["i = 100: `case 10` không khớp, `case 100, 200` khớp, in “i is either 100 or 200”. i = 800 thì rơi vào default.","Một case liệt kê nhiều giá trị, cách nhau bằng dấu phẩy.","fallthrough: i = 10 khớp case 10, in 10, gặp fallthrough nên chạy tiếp case 20 in 20, lại fallthrough nên chạy default.","switch không biểu thức: `case a+b == 30` và `case a+b <= 30` đều đúng, nhưng chỉ case đầu tiên chạy vì Go ngầm break."],
+code:{cap:"fallthrough",v:"i := 10\nswitch i {\ncase -5:\n    fmt.Println(\"-5\")\ncase 10:\n    fmt.Println(\"10\")\n    fallthrough\ncase 20:\n    fmt.Println(\"20\")\n    fallthrough\ndefault:\n    fmt.Println(\"default\")\n}",
+ex:["Giá trị cần so.","So i với từng case.","Không khớp.","","Khớp!","In 10.","Buộc chạy tiếp case sau…","…dù 10 không bằng 20.","In 20.","Lại chạy tiếp.","Case mặc định.","In default. Kết quả: 10, 20, default.",""]},
+bad:["Thêm break vào cuối mỗi case như C: thừa.","Tưởng fallthrough kiểm tra điều kiện case sau: không, nó chạy vô điều kiện."],
+terms:[["switch, case","So một giá trị với nhiều lựa chọn."],["default","Nhánh khi không case nào khớp."],["fallthrough","Chạy tiếp case kế tiếp."]],
+sen:["fallthrough không được đặt ở case cuối cùng và rất ít dùng trong code thật.","Type switch `switch v := x.(type)` xử lý theo kiểu của giá trị interface, gặp nhiều khi làm việc với JSON."]},
+{c:"4",id:"for",t:"Vòng lặp for",s:"Bài 24: for, break, continue",
+mem:"Go chỉ có for: dạng đầy đủ, dạng chỉ điều kiện (như while), và for {} lặp vô tận.",
+easy:"Vòng lặp chạy lặp một khối lệnh cho tới khi điều kiện sai. Go chỉ có một từ khóa for nhưng dùng được nhiều kiểu. break thoát hẳn vòng lặp, continue bỏ qua phần còn lại của vòng hiện tại và sang vòng sau.",
+ana:"Chạy 5 vòng sân: đếm vòng (khởi tạo), còn dưới 5 thì chạy tiếp (điều kiện), mỗi vòng cộng 1 (bước). continue là bỏ qua vòng bị chuột rút; break là bỏ về luôn.",
+ex:["Cú pháp: `for khởi_tạo; điều_kiện; bước { ... }`. Khởi tạo chạy một lần; điều kiện kiểm tra đầu mỗi vòng; bước chạy cuối mỗi vòng.","Ví dụ in bình phương 1 đến 5: `for i := 1; i <= 5; i++`.","Bỏ khởi tạo và bước: `for i <= 5 { ...; i++ }` giống while.","Bỏ cả điều kiện: lặp vô tận.","break khi i == 3: in 1, 2. continue khi i == 3: in 1, 2, 4, 5."],
+code:{cap:"Bình phương, bỏ qua số 3",v:"for i := 1; i <= 5; i++ {\n    if i == 3 {\n        continue\n    }\n    fmt.Println(i * i)\n}",
+ex:["i từ 1 tới 5, mỗi vòng tăng 1.","Nếu i là 3…","…bỏ qua phần còn lại của vòng này.","","In bình phương: 1 4 16 25.",""]},
+bad:["Quên tăng biến trong dạng chỉ có điều kiện: lặp vô tận.","Tìm từ khóa while: Go không có."],
+terms:[["Loop, iteration","Vòng lặp, một lần lặp."],["break","Thoát vòng lặp."],["continue","Sang vòng tiếp theo."],["Infinite loop","Vòng lặp không tự dừng."]],
+sen:["`for range 10` (Go 1.22) lặp 10 lần gọn gàng.","Từ Go 1.22 mỗi vòng lặp có biến i riêng, sửa lỗi kinh điển khi dùng i trong goroutine."]},
+{c:"5",id:"array",t:"Array",s:"Bài 25: mảng cố định độ dài",
+mem:"Array có độ dài cố định, chỉ số từ 0 tới len-1.",
+easy:"Array (mảng) là dãy các phần tử cùng kiểu, nằm liền nhau trong bộ nhớ, độ dài cố định khi khai báo. Mỗi phần tử có số thứ tự (chỉ số) bắt đầu từ 0. Dùng mảng thay vì tạo nhiều biến rời cho các giá trị cùng loại.",
+ana:"Dãy tủ gửi đồ đánh số 0, 1, 2… ở siêu thị: số tủ cố định, tủ nào cũng cùng cỡ, muốn lấy đồ chỉ cần biết số tủ.",
+ex:["Khai báo `var grades [5]int`: in ra [0 0 0 0 0] vì chưa gán (zero value). Mảng chuỗi chưa gán là ba chuỗi rỗng.","Khởi tạo: `var fruits [2]string = [2]string{\"apples\", \"oranges\"}`, ngắn gọn `marks := [3]int{10, 20, 30}`, hoặc `[...]string{\"Rachel\", \"Phoebe\", \"Monica\"}` để Go tự đếm.","Số giá trị ít hơn độ dài thì phần còn lại là zero value; nhiều hơn thì lỗi.","`len(arr)` trả về độ dài. Truy cập `arr[1]`; chỉ số 6 trong mảng 5 phần tử là lỗi “out of bounds”.","Đổi giá trị: `grades[1] = 100`.","Duyệt bằng `for i := 0; i < len(arr); i++` hoặc `for index, element := range arr`.","Mảng 2 chiều: `[3][2]int{{2,4},{4,16},{8,64}}`; `arr[2][1]` là 64."],
+code:{cap:"Mảng một và hai chiều",v:"grades := [5]int{90, 86, 77}\ngrades[1] = 100\nfmt.Println(grades, len(grades))\nfor i, g := range grades {\n    fmt.Println(i, g)\n}\nm := [3][2]int{{2, 4}, {4, 16}, {8, 64}}\nfmt.Println(m[2][1])",
+ex:["Mảng 5 số, chỉ gán 3; hai ô cuối là 0.","Sửa ô số 1 thành 100.","In [90 100 77 0 0] 5.","Duyệt: i là chỉ số, g là giá trị.","In từng cặp chỉ số và giá trị.","","Mảng 3 phần tử, mỗi phần tử là mảng 2 số.","Phần tử số 2, rồi lấy ô số 1: in 64."]},
+bad:["Truy cập chỉ số bằng len(arr).","Nghĩ có thể thêm phần tử vào array: độ dài là cố định."],
+fix:["Ví dụ bộ nhớ trong phụ đề coi int là 4 byte; trên máy 64 bit, int trong Go là 8 byte."],
+terms:[["Array","Dãy cố định các phần tử cùng kiểu."],["Index","Chỉ số, bắt đầu từ 0."],["len","Hàm lấy độ dài."],["range","Từ khóa duyệt qua array, slice, map."],["Ellipsis (...)","Để Go tự đếm độ dài."]],
+sen:["Array là giá trị: gán `b := a` hay truyền vào hàm sẽ sao chép toàn bộ mảng. Vì vậy code Go thật dùng slice nhiều hơn array.","Độ dài là một phần của kiểu: [3]int và [4]int là hai kiểu khác nhau."]},
+{c:"5",id:"slice",t:"Slice",s:"Bài 26: cửa sổ nhìn vào mảng, append, copy",
+mem:"Slice = con trỏ + len + cap; sửa slice là sửa mảng gốc cho tới khi append vượt cap.",
+easy:"Slice là một đoạn liên tục nhìn vào một mảng bên dưới. Nó gồm ba phần: con trỏ tới phần tử đầu, độ dài (len, số phần tử đang thấy) và sức chứa (cap, số phần tử từ điểm đầu tới cuối mảng gốc). Slice thêm bớt phần tử được nên linh hoạt hơn array.",
+ana:"Slice như khung cửa sổ nhìn ra dãy nhà: khung không chứa nhà, chỉ cho bạn thấy một đoạn. Ai đó sơn lại ngôi nhà bạn đang nhìn thì bạn thấy đổi màu, vì đó là cùng một ngôi nhà.",
+ex:["Khai báo: `grades := []int{10, 20, 30}` (không ghi độ dài). Go tạo mảng trước rồi trả về slice trỏ vào nó.","Cắt từ mảng: `arr[start:end]` lấy từ start đến end-1. Bỏ start thì là 0; bỏ cả hai là lấy hết. Cắt được từ slice khác.","`make([]int, 5, 10)` tạo slice len 5, cap 10, toàn số 0.","`len(s)` và `cap(s)`; với array thì cap bằng len. Slice arr[1:8] của mảng 10 phần tử có cap 9.","Sửa phần tử của slice thì mảng gốc cũng đổi.","`append(s, 10, 20)` thêm phần tử. Nếu mảng gốc hết chỗ, Go cấp mảng mới lớn hơn (ví dụ trong khóa: cap 3 thành 6) và slice mới trỏ sang mảng mới.","Nối hai slice: `append(s1, s2...)`.","Xóa phần tử thứ i: `append(s[:i], s[i+1:]...)`.","`copy(dst, src)` chép phần tử, trả về số phần tử chép được, bằng len nhỏ hơn trong hai slice.","Duyệt bằng range; không cần chỉ số thì thay bằng `_`."],
+code:{cap:"Slice dùng chung mảng gốc",v:"arr := [5]int{10, 20, 30, 40, 50}\ns := arr[1:3]\nfmt.Println(s, len(s), cap(s))\ns[0] = 9000\nfmt.Println(arr)\nd := make([]int, 2)\nn := copy(d, []int{7, 8, 9})\nfmt.Println(d, n)",
+ex:["Mảng gốc 5 phần tử.","Lấy chỉ số 1 và 2.","In [20 30] 2 4 (cap tính từ chỉ số 1 tới cuối mảng).","Sửa phần tử đầu của slice…","…mảng gốc cũng đổi: [10 9000 30 40 50].","Slice đích dài 2.","Chép tối đa 2 phần tử.","In [7 8] 2."]},
+bad:["Gọi `append(s, x)` mà không gán lại `s = append(s, x)`.","Quên rằng hai slice cắt từ cùng mảng sẽ sửa lẫn nhau."],
+fix:["Ví dụ make trong phụ đề tạo cap 10 nhưng lời giảng đọc “capacity eight”; đúng là 10.","“Gấp đôi sức chứa” khi append chỉ là chi tiết cài đặt: slice nhỏ thường tăng gấp đôi, slice lớn tăng khoảng 1,25 lần (Go 1.18 trở đi). Đừng viết code dựa vào con số cụ thể."],
+terms:[["Slice","Đoạn nhìn vào mảng, đổi độ dài được."],["len, cap","Độ dài, sức chứa."],["make","Tạo slice, map với kích thước cho trước."],["append","Thêm phần tử, có thể cấp mảng mới."],["copy","Chép phần tử giữa hai slice."],["Variadic (...)","Truyền nhiều giá trị, dùng khi nối slice."]],
+sen:["Biết trước số phần tử thì `make([]T, 0, n)` để tránh cấp phát lại nhiều lần.","Slice nil và slice rỗng đều có len 0; kiểm tra rỗng bằng `len(s) == 0`, đừng so với nil.","Cắt một slice nhỏ từ mảng rất lớn sẽ giữ cả mảng lớn trong bộ nhớ; copy ra slice mới nếu cần giữ lâu."]},
+{c:"5",id:"map",t:"Map",s:"Bài 27: cặp khóa và giá trị",
+mem:"Đọc map bằng v, ok := m[k]; map nil đọc được nhưng ghi thì panic.",
+easy:"Map là tập không có thứ tự các cặp khóa: giá trị, như từ điển: tra khóa để lấy giá trị rất nhanh. Python gọi là dictionary, Java là hash table. Go cài map bằng bảng băm (hash table) nên thêm, lấy, xóa đều nhanh.",
+ana:"Danh bạ điện thoại: tra tên (khóa) ra số điện thoại (giá trị). Không ai quan tâm tên nào đứng trước.",
+ex:["Khai báo `var m map[string]int` tạo map nil; ghi vào map nil gây lỗi “assignment to entry in nil map”.","Khởi tạo có giá trị: `codes := map[string]string{\"en\": \"English\", \"fr\": \"French\"}`. Hoặc `make(map[string]int)` tạo map rỗng.","`len(codes)` đếm số cặp.","Truy cập `codes[\"en\"]`. Đọc kèm biến thứ hai: `v, found := m[\"hh\"]`; khóa không có thì found là false, v là zero value.","Thêm: `codes[\"it\"] = \"Italian\"`. Gán khóa đã có là cập nhật.","Xóa: `delete(codes, \"en\")`.","Duyệt: `for k, v := range codes` trả về khóa và giá trị.","Xóa hết: delete từng khóa trong vòng lặp, hoặc gán lại bằng make."],
+code:{cap:"Thêm, tra, xóa",v:"codes := map[string]string{\"en\": \"English\", \"fr\": \"French\"}\ncodes[\"it\"] = \"Italian\"\nv, found := codes[\"hh\"]\nfmt.Printf(\"%q %v\\n\", v, found)\ndelete(codes, \"en\")\nfor k, v := range codes {\n    fmt.Println(k, v)\n}",
+ex:["Map mã ngôn ngữ sang tên.","Thêm cặp mới.","Tra khóa không tồn tại.","In \"\" false.","Xóa khóa en.","Duyệt các cặp còn lại (fr, it, thứ tự có thể khác mỗi lần chạy).","",""]},
+bad:["Ghi vào map chỉ khai báo bằng var mà chưa make.","Dựa vào thứ tự khi duyệt map."],
+fix:["Phụ đề gọi lỗi ghi vào map nil là “compiler error”; thật ra chương trình biên dịch được, lỗi xảy ra lúc chạy (panic)."],
+terms:[["Map","Tập cặp khóa: giá trị không thứ tự."],["Key, value","Khóa, giá trị."],["Hash table","Cấu trúc dữ liệu tra cứu nhanh theo khóa."],["delete","Xóa một khóa."],["found, ok","Biến báo khóa có tồn tại không."]],
+sen:["Thứ tự duyệt map được Go cố ý xáo ngẫu nhiên; cần thứ tự thì lấy danh sách khóa, sort rồi duyệt.","Go 1.21 có hàm `clear(m)` xóa toàn bộ map.","Map không an toàn khi nhiều goroutine cùng ghi; dùng sync.Mutex hoặc sync.Map."]},
+{c:"6",id:"ham",t:"Khai báo và gọi hàm",s:"Bài 28–29: func, tham số, giá trị trả về",
+mem:"func tên(tham số kiểu) kiểu_trả_về { ... return ... }",
+easy:"Hàm là khối code tự chứa làm một việc: nhận đầu vào, xử lý, trả đầu ra. Dùng hàm để tái sử dụng (viết một lần, gọi nhiều lần) và để trừu tượng hóa (người gọi chỉ cần biết tên, đầu vào, đầu ra, không cần biết bên trong làm gì).",
+ana:"Máy xay sinh tố: cho trái cây vào (đầu vào), bấm nút, nhận ly sinh tố (đầu ra). Bạn không cần biết động cơ quay thế nào.",
+ex:["Khai báo: từ khóa func, tên hàm, tham số trong ngoặc, kiểu trả về, rồi thân hàm trong { }. Dòng đầu gọi là chữ ký hàm (signature).","`func addNumbers(a int, b int) int { sum := a + b; return sum }`.","return trả kết quả và đưa chương trình về chỗ gọi hàm.","Gọi: `result := addNumbers(2, 3)`.","Tên hàm bắt đầu bằng chữ cái, không có dấu cách, phân biệt hoa thường: `2add` và `add numbers` là sai.","Tham số (parameter) là tên trong định nghĩa hàm; đối số (argument) là giá trị thật truyền vào khi gọi."],
+code:{cap:"Hàm cộng và hàm chào",v:"func addNumbers(a int, b int) int {\n    sum := a + b\n    return sum\n}\n\nfunc printGreeting(str string) {\n    fmt.Println(\"Hey there,\", str)\n}\n\nfunc main() {\n    fmt.Println(addNumbers(2, 3))\n    printGreeting(\"Joe\")\n}",
+ex:["Hàm nhận hai int, trả về một int.","Tính tổng.","Trả kết quả về chỗ gọi.","","","Hàm không trả về gì.","In lời chào.","","","Hàm main.","Gọi hàm cộng: in 5.","Gọi hàm chào: in Hey there, Joe.",""]},
+bad:["Khai báo kiểu trả về nhưng quên return."],
+fix:["Phụ đề nói “function cũng gọi là method”. Trong Go, method là hàm có receiver gắn với một kiểu (xem chủ đề Method); hàm thường không phải method."],
+terms:[["Signature","Tên, tham số và kiểu trả về của hàm."],["Parameter, argument","Tham số, đối số."],["return","Trả kết quả và kết thúc hàm."],["Abstraction","Che giấu chi tiết bên trong."]],
+sen:["Go cho trả về nhiều giá trị: `func div(a, b int) (int, error)`; đây là nền của cách xử lý lỗi.","Tham số cùng kiểu viết gọn: `func add(a, b int) int`.","Hàm variadic `func sum(nums ...int)` nhận số lượng đối số tùy ý; bài tổng kết có nhắc nhưng phụ đề không có bài riêng."]},
+{c:"6",id:"de-quy",t:"Đệ quy",s:"Bài 30: hàm tự gọi chính nó",
+mem:"Mọi hàm đệ quy cần một điểm dừng (base case).",
+easy:"Đệ quy là khi hàm gọi lại chính nó với bài toán nhỏ hơn, cho tới khi gặp trường hợp cơ sở (base case) thì dừng. Hợp với bài toán mà lời giải dựa trên lời giải của phiên bản nhỏ hơn.",
+ana:"Búp bê Nga: mở con lớn thấy con nhỏ hơn, cứ thế mở tới con nhỏ nhất không mở được nữa (base case), rồi xếp lại từ trong ra ngoài.",
+ex:["Giai thừa 5 = 5 × 4 × 3 × 2 × 1.","Hàm factorial: nếu n == 1 thì trả 1 (base case), ngược lại trả `n * factorial(n-1)`.","factorial(5) gọi factorial(4), … tới factorial(1) trả 1; rồi lần ngược: 2, 6, 24, 120.","Cùng một hàm nhưng mỗi lần gọi là một bản chạy riêng."],
+code:{cap:"Giai thừa",v:"func factorial(n int) int {\n    if n == 1 {\n        return 1\n    }\n    return n * factorial(n-1)\n}\n\nfunc main() {\n    fmt.Println(\"Factorial of 5 is:\", factorial(5))\n}",
+ex:["Hàm nhận và trả int.","Base case…","…trả 1, dừng đệ quy.","","Gọi lại chính nó với n - 1.","","","","In Factorial of 5 is: 120.",""]},
+bad:["Thiếu base case hoặc base case không bao giờ tới (ví dụ factorial(0) với điều kiện n == 1): đệ quy vô tận, tràn stack."],
+terms:[["Recursion","Đệ quy."],["Base case","Trường hợp dừng."],["Stack","Vùng nhớ lưu các lần gọi hàm đang chờ."]],
+sen:["Viết base case `n <= 1` để an toàn với 0 và số âm.","Go không tối ưu đệ quy đuôi; với dữ liệu lớn nên dùng vòng lặp."]},
+{c:"6",id:"an-danh-bac-cao",t:"Hàm ẩn danh và hàm bậc cao",s:"Bài 31–32: hàm là giá trị",
+mem:"Hàm cũng là giá trị: gán vào biến, truyền vào hàm khác, trả về từ hàm.",
+easy:"Hàm ẩn danh là hàm không có tên, viết tại chỗ, dùng cho việc ngắn. Hàm bậc cao là hàm nhận một hàm khác làm đầu vào hoặc trả về một hàm. Nhờ vậy ghép được các hàm nhỏ thành chức năng lớn.",
+ana:"Máy pha cà phê nhận viên nang: máy (hàm bậc cao) giữ nguyên, bạn chỉ thay viên nang (hàm truyền vào) để ra espresso hay latte.",
+ex:["`x := func(a, b int) int { return a * b }`: kiểu của x là `func(int, int) int`; gọi `x(20, 30)` ra 600.","Gọi ngay khi khai báo: thêm `(20, 30)` sau thân hàm; lúc này x là int 600.","Bài toán hình tròn: chọn 1 diện tích, 2 chu vi, 3 đường kính. Cách đầu dùng if/else gọi từng hàm; thêm hình mới thì main phình to.","Cách bậc cao: printResult(radius, f) nhận hàm f để gọi; getFunction(query) trả về hàm lấy từ map `map[int]func(float64) float64`.","main chỉ còn một dòng: `printResult(radius, getFunction(query))`."],
+code:{cap:"Truyền hàm vào hàm",v:"func area(r float64) float64     { return 3.14 * r * r }\nfunc diameter(r float64) float64 { return 2 * r }\n\nfunc printResult(r float64, f func(float64) float64) {\n    fmt.Println(\"Result:\", f(r))\n}\n\nfunc main() {\n    ops := map[int]func(float64) float64{1: area, 3: diameter}\n    printResult(7, ops[3])\n    square := func(x float64) float64 { return x * x }\n    printResult(7, square)\n}",
+ex:["Hàm tính diện tích.","Hàm tính đường kính.","","Hàm bậc cao: nhận một hàm f…","…và gọi f với bán kính.","","","","Map từ số lựa chọn sang hàm.","Lấy hàm số 3 và truyền vào: in Result: 14.","Hàm ẩn danh gán vào biến.","Truyền luôn hàm ẩn danh: in Result: 49.",""]},
+bad:["Lấy hàm từ map với khóa không có: được nil, gọi sẽ panic."],
+terms:[["Anonymous function","Hàm không tên."],["Higher-order function","Hàm nhận hoặc trả về hàm."],["Function type","Kiểu hàm, ví dụ func(int) int."],["Composition","Ghép hàm nhỏ thành chức năng lớn."]],
+sen:["Hàm ẩn danh “nhớ” biến xung quanh nó (closure): hay dùng làm bộ đếm hoặc middleware HTTP.","sort.Slice, http.HandleFunc đều nhận hàm làm đối số: bạn đang dùng hàm bậc cao hằng ngày."]},
+{c:"6",id:"defer",t:"defer",s:"Bài 33: hoãn lời gọi tới cuối hàm",
+mem:"defer chạy khi hàm chứa nó kết thúc; nhiều defer chạy ngược thứ tự.",
+easy:"defer đặt trước một lời gọi hàm để hoãn lời gọi đó tới lúc hàm đang chứa nó kết thúc. Đối số được tính ngay lúc gặp defer, nhưng hàm chỉ chạy ở cuối.",
+ana:"Tờ giấy dán trên cửa “nhớ tắt đèn khi ra về”: bạn dán lúc mới vào phòng, nhưng việc tắt đèn chỉ làm khi rời phòng.",
+ex:["main gọi printName(\"Joe\"), rồi `defer printRollNo(23)`, rồi printAddress(\"street-32\").","Kết quả: Joe, street-32, 23. printRollNo bị hoãn nên in sau cùng."],
+code:{cap:"Thứ tự chạy của defer",v:"func main() {\n    fmt.Println(\"Joe\")\n    defer fmt.Println(23)\n    defer fmt.Println(\"chạy trước 23\")\n    fmt.Println(\"street-32\")\n}",
+ex:["Hàm main.","In Joe ngay.","Hoãn: sẽ in 23 khi main kết thúc.","Hoãn thêm một lời gọi; defer sau chạy trước.","In street-32 ngay.","main kết thúc: in “chạy trước 23” rồi mới in 23."]},
+bad:["Đặt defer trong vòng lặp dài: các lời gọi dồn lại tới cuối hàm mới chạy."],
+fix:["Phụ đề giải thích rằng printRollNo chờ “hàm bao quanh là printAddress” trả về. Không đúng: hàm bao quanh là main, nơi chứa câu defer. printRollNo chạy khi main kết thúc; kết quả trùng chỉ vì printAddress là lệnh cuối cùng của main."],
+terms:[["defer","Hoãn lời gọi tới khi hàm chứa nó kết thúc."],["LIFO","Vào sau ra trước: thứ tự chạy của nhiều defer."]],
+sen:["Cách dùng chuẩn: mở xong là hoãn đóng ngay, `f, err := os.Open(p); defer f.Close()`; tương tự với mutex Unlock, resp.Body.Close.","defer vẫn chạy khi hàm panic, nên dùng được với recover để bắt panic."]},
+{c:"7",id:"con-tro",t:"Con trỏ, & và *",s:"Bài 34–37: địa chỉ, khai báo, giải tham chiếu",
+mem:"&x lấy địa chỉ của x; *p lấy hoặc sửa giá trị tại địa chỉ p trỏ tới.",
+easy:"Mỗi biến nằm ở một địa chỉ trong bộ nhớ RAM. Con trỏ là biến chứa địa chỉ của biến khác. Toán tử & lấy địa chỉ; toán tử * đặt trước con trỏ để đọc hoặc sửa giá trị ở địa chỉ đó (gọi là giải tham chiếu).",
+ana:"Biến là ngôi nhà, con trỏ là tờ giấy ghi địa chỉ ngôi nhà. Đưa tờ giấy cho thợ sơn (*p = ...) thì thợ sơn lại chính ngôi nhà đó, dù bạn không mang ngôi nhà đi đâu.",
+ex:["Khi chạy, mỗi biến được cấp vùng nhớ; địa chỉ có thể khác ở mỗi lần chạy.","x = 77 nằm ở địa chỉ 0x0301; `&x` là 0x0301; `*(&x)` là 77.","Kiểu của &i là `*int` (con trỏ tới int). Dấu * trong kiểu khác dấu * giải tham chiếu.","Khai báo: `var ptr *int` có giá trị nil. Khởi tạo: `var p *int = &i`, `var p = &s` hoặc `p := &s`; cả ba cùng chứa một địa chỉ.","Sửa qua con trỏ: `*ps = \"world\"` làm s đổi từ hello thành world."],
+code:{cap:"Đọc và sửa qua con trỏ",v:"x := 77\nptr := &x\nfmt.Printf(\"%T %v %v\\n\", ptr, ptr, *ptr)\n*ptr = 100\nfmt.Println(x)\nvar p *int\nfmt.Println(p == nil)",
+ex:["Biến x.","ptr chứa địa chỉ của x.","In *int 0xc000012345 77 (địa chỉ mỗi máy mỗi khác).","Sửa giá trị tại địa chỉ đó…","…x thành 100.","Con trỏ chưa gán.","In true: zero value của con trỏ là nil."]},
+bad:["Giải tham chiếu con trỏ nil: panic “invalid memory address or nil pointer dereference”, lỗi hay gặp nhất trong Go.","Nhầm *int (kiểu) với *p (giải tham chiếu)."],
+terms:[["Pointer","Biến chứa địa chỉ."],["&","Toán tử lấy địa chỉ."],["*","Giải tham chiếu, hoặc ký hiệu kiểu con trỏ."],["Memory address","Địa chỉ bộ nhớ, viết dạng hex."],["nil","Con trỏ không trỏ tới đâu."]],
+sen:["Go không có phép tính số học trên con trỏ như C, nên an toàn hơn nhiều.","Trả về con trỏ tới biến cục bộ là hợp lệ trong Go: trình biên dịch tự chuyển biến lên heap (escape analysis)."]},
+{c:"7",id:"truyen-tham-so",t:"Truyền giá trị và truyền địa chỉ",s:"Bài 38–39: hàm sửa được biến gốc khi nào",
+mem:"Muốn hàm sửa biến của người gọi thì truyền con trỏ.",
+easy:"Khi gọi hàm, Go sao chép đối số vào tham số. Sửa bản sao trong hàm không ảnh hưởng biến gốc: đó là truyền giá trị. Truyền địa chỉ (con trỏ) thì hàm sửa thẳng vào biến gốc. Slice và map trông như được truyền tham chiếu vì bên trong chúng đã chứa con trỏ.",
+ana:"Đưa bạn bản photo tài liệu thì bạn gạch xóa thoải mái, bản gốc vẫn sạch. Đưa bạn chìa khóa tủ hồ sơ thì bạn sửa được bản gốc.",
+ex:["Truyền giá trị: modify(s string) đổi s thành world, nhưng biến a ở main vẫn là hello. int, float, bool, string đều truyền giá trị.","Truyền địa chỉ: modify(s *string) với `*s = \"world\"`, gọi `modify(&a)`; a thành world.","Slice: hàm đổi `s[0] = 100` thì slice ở main cũng đổi, vì slice trỏ vào cùng mảng gốc.","Map: hàm thêm khóa “k” thì map ở main cũng có khóa đó."],
+code:{cap:"Hai cách truyền",v:"func byValue(s string)    { s = \"world\" }\nfunc byPointer(s *string) { *s = \"world\" }\n\nfunc main() {\n    a := \"hello\"\n    byValue(a)\n    fmt.Println(a)\n    byPointer(&a)\n    fmt.Println(a)\n}",
+ex:["Nhận bản sao: sửa không ảnh hưởng bên ngoài.","Nhận địa chỉ: sửa thẳng vào biến gốc.","","","Biến gốc.","Truyền bản sao…","…in hello.","Truyền địa chỉ…","…in world.",""]},
+bad:["Truyền struct lớn theo giá trị rồi ngạc nhiên vì sửa không ăn.","append trong hàm rồi mong slice bên ngoài dài ra."],
+fix:["Phụ đề nói slice và map “được truyền tham chiếu mặc định”. Chính xác hơn: Go luôn truyền giá trị; giá trị của slice là một bộ mô tả (con trỏ, len, cap) được sao chép, nên sửa phần tử thì thấy, nhưng append làm cấp mảng mới hoặc đổi len thì người gọi không thấy, trừ khi hàm trả slice mới về."],
+terms:[["Pass by value","Truyền bản sao."],["Pass by reference","Truyền địa chỉ để sửa được bản gốc."],["Slice header","Bộ ba con trỏ, len, cap của slice."]],
+sen:["Quy ước Go: hàm muốn đổi độ dài slice thì trả slice mới về, như chính append.","Truyền con trỏ còn để tránh sao chép struct lớn, không chỉ để sửa."]},
+{c:"8",id:"struct",t:"Struct",s:"Bài 40–44: khai báo, khởi tạo, truy cập, truyền vào hàm, so sánh",
+mem:"type Tên struct { trường kiểu }; truy cập bằng dấu chấm.",
+easy:"Struct là kiểu dữ liệu do bạn tự định nghĩa, gom nhiều thông tin liên quan (có thể khác kiểu) dưới một tên. Ví dụ học sinh có tên, số báo danh, điểm, xếp loại.",
+ana:"Struct như mẫu phiếu thông tin học sinh: mẫu (type) quy định các ô; mỗi học sinh điền một phiếu riêng (biến).",
+ex:["Khai báo: `type Student struct { name string; rollNo int; marks []int; grades map[string]int }`. type tạo kiểu mới; mỗi trường có tên và kiểu.","Khởi tạo: `var s Student` (mọi trường là zero value); `st := new(Student)` trả về con trỏ tới struct; `st := Student{name: \"Joe\", rollNo: 12}`; hoặc bỏ tên trường, ghi theo thứ tự khai báo (không khuyến khích).","`fmt.Printf(\"%+v\", s)` in kèm tên trường, tiện gỡ lỗi.","Truy cập và sửa bằng dấu chấm: `c.x = 5`. Trường không tồn tại thì lỗi “has no field or method”.","Truyền struct vào hàm theo giá trị thì hàm không sửa được; truyền con trỏ `calcArea(&c)` thì trường area được cập nhật.","So sánh bằng `==` và `!=` khi cùng kiểu; hai kiểu struct khác nhau thì lỗi “mismatched types” dù trường giống hệt."],
+code:{cap:"Struct học sinh",v:"type Student struct {\n    name   string\n    rollNo int\n}\n\nfunc main() {\n    st := Student{name: \"Joe\", rollNo: 12}\n    st.rollNo = 13\n    other := Student{\"Joe\", 13}\n    fmt.Printf(\"%+v %v\\n\", st, st == other)\n}",
+ex:["Định nghĩa kiểu Student…","…trường tên…","…trường số báo danh.","","","","Khởi tạo kèm tên trường (nên dùng).","Sửa trường bằng dấu chấm.","Khởi tạo theo thứ tự trường (không nên).","In {name:Joe rollNo:13} true.",""]},
+bad:["Khởi tạo theo thứ tự trường: thêm trường mới là code cũ sai âm thầm.","So sánh struct chứa slice hoặc map: lỗi biên dịch vì các kiểu này không so sánh được."],
+terms:[["struct","Kiểu tự định nghĩa gom nhiều trường."],["type","Từ khóa tạo kiểu mới."],["Field","Trường của struct."],["new","Cấp phát và trả về con trỏ."],["%+v","In struct kèm tên trường."]],
+sen:["Truy cập trường qua con trỏ không cần viết (*p).x; Go cho viết p.x.","Trường viết hoa chữ đầu mới được package khác và thư viện JSON nhìn thấy; thêm tag như `json:\"name\"` để đặt tên trường JSON.","Go không có class và kế thừa; dùng nhúng struct (embedding) để tái sử dụng."]},
+{c:"8",id:"method",t:"Method và method set",s:"Bài 45–46: hàm gắn với một kiểu",
+mem:"Receiver con trỏ (c *Circle) thì sửa được struct; receiver giá trị thì chỉ sửa bản sao.",
+easy:"Method là hàm có thêm một tham số đặc biệt gọi là receiver, đặt ngay sau từ khóa func, gắn hàm đó với một kiểu. Gọi bằng dấu chấm: c.calcArea(). Tập các method của một kiểu gọi là method set.",
+ana:"Method như nút bấm gắn trên thiết bị: máy giặt có nút “giặt nhanh”, lò vi sóng có nút “rã đông”. Nút thuộc về đúng thiết bị đó.",
+ex:["Khi một hàm gắn chặt với một struct, nên viết thành method.","Receiver con trỏ: `func (c *Circle) calcArea() { c.area = 3.14 * c.radius * c.radius }`; gọi c.calcArea(), area thành 78.5.","Receiver giá trị: `func (c Circle) calcArea()`; area vẫn là 0 vì method sửa bản sao.","Method set: struct Student có displayName và calculatePercentage. Joe với điểm 90, 75, 80 thì in tên và phần trăm."],
+code:{cap:"Method với receiver con trỏ",v:"type Circle struct {\n    radius float64\n    area   float64\n}\n\nfunc (c *Circle) calcArea() {\n    c.area = 3.14 * c.radius * c.radius\n}\n\nfunc main() {\n    c := Circle{radius: 5}\n    c.calcArea()\n    fmt.Println(c.area)\n}",
+ex:["Struct hình tròn…","…bán kính…","…diện tích.","","","Method của *Circle (receiver nằm giữa func và tên).","Ghi vào trường area của struct gốc.","","","","Tạo hình tròn, area đang là 0.","Gọi method bằng dấu chấm (Go tự lấy &c).","In 78.5.",""]},
+bad:["Dùng receiver giá trị cho method cần sửa struct.","Trộn receiver con trỏ và giá trị trong cùng một kiểu: dễ nhầm, ảnh hưởng việc thỏa interface."],
+terms:[["Method","Hàm gắn với một kiểu."],["Receiver","Tham số đặt trước tên method."],["Pointer receiver","Receiver con trỏ, sửa được bản gốc."],["Method set","Tập method của một kiểu."]],
+sen:["Quy tắc thực tế: struct có method nào sửa dữ liệu thì cho mọi method dùng receiver con trỏ.","Method set của T chỉ gồm method receiver giá trị; của *T gồm cả hai loại. Điều này quyết định kiểu nào thỏa interface."]},
+{c:"8",id:"interface",t:"Interface",s:"Bài 47–48: bản thiết kế cho method set",
+mem:"Kiểu nào có đủ method của interface thì tự động thỏa interface, không cần khai báo.",
+easy:"Interface liệt kê chữ ký các method (tên, đầu vào, đầu ra) nhưng không viết nội dung. Kiểu nào có đủ các method đó thì được coi là thỏa interface, không cần từ khóa implements. Nhờ vậy một hàm nhận interface làm việc được với nhiều kiểu khác nhau.",
+ana:"Ổ cắm điện chuẩn: thiết bị nào có phích cắm đúng chuẩn đều cắm được, dù là quạt, nồi cơm hay sạc điện thoại. Ổ cắm không cần biết trước tên thiết bị.",
+ex:["Cú pháp: `type FixedDeposit interface { getRateOfInterest() float64; calcReturn() float64 }`. Chỉ có chữ ký method, không có biến, không có thân hàm.","Go thỏa interface ngầm định: không có từ khóa implements.","Interface Shape gồm area() và perimeter(). Struct Square và Rect đều viết đủ hai method nên đều thỏa Shape.","Hàm printData(s Shape) nhận được cả Square và Rect: in thông tin hai hình bằng một hàm."],
+code:{cap:"Một hàm cho nhiều hình",v:"type Shape interface {\n    area() float64\n    perimeter() float64\n}\n\ntype Square struct{ side float64 }\n\nfunc (s Square) area() float64      { return s.side * s.side }\nfunc (s Square) perimeter() float64 { return 4 * s.side }\n\nfunc printData(s Shape) {\n    fmt.Println(s.area(), s.perimeter())\n}\n\nfunc main() {\n    printData(Square{side: 2})\n}",
+ex:["Interface Shape…","…cần method area…","…và perimeter.","","","Struct hình vuông.","","Square có area…","…và perimeter, nên tự động thỏa Shape.","","Hàm nhận bất kỳ thứ gì thỏa Shape.","Gọi method qua interface.","","","","Truyền Square vào: in 4 8.",""]},
+bad:["Thiếu một method hoặc sai chữ ký: kiểu không thỏa interface, lỗi khi truyền vào hàm.","Method dùng receiver con trỏ mà truyền giá trị struct: lỗi “does not implement”."],
+terms:[["Interface","Tập chữ ký method."],["Implicit implementation","Thỏa interface ngầm, không cần khai báo."],["Polymorphism","Một hàm làm việc với nhiều kiểu."]],
+sen:["Interface nhỏ là phong cách Go: io.Reader chỉ có một method Read nhưng dùng khắp thư viện chuẩn.","Kỹ thuật kiểm tra lúc biên dịch: `var _ Shape = Square{}` báo lỗi ngay nếu Square không thỏa Shape.","Interface giúp viết test: thay kết nối database thật bằng bản giả có cùng method."]}
+];
+const by=Object.fromEntries(L.map(l=>[l.id,l]));
+L.forEach((l,i)=>{l.n=String(i+1).padStart(2,"0")});
+
+document.getElementById("map8").innerHTML=CH.map(([k,t,r])=>{const ls=L.filter(l=>l.c===k);return `<div class="ch"><h3><i>${k}</i>${esc(t)}</h3><p class="les">${esc(r)} · ${ls.length} chủ đề</p>${ls.map(l=>`<a class="chip" href="#b-${l.id}"><b>${l.n}</b><span>${esc(l.t)}</span></a>`).join("")}</div>`}).join("");
+
+const li=a=>`<ul>${a.map(x=>`<li>${md(x)}</li>`).join("")}</ul>`;
+let html="";
+L.forEach((f,i)=>{
+ if(i===0||L[i-1].c!==f.c){const ch=CH.find(c=>c[0]===f.c);html+=`<div class="chhead band" style="padding-block:18px"><div class="wrap"><h2>Chương ${ch[0]}: ${esc(ch[1])}</h2><span>${esc(ch[2])}</span></div></div>`}
+ html+=`<article class="fx band" id="b-${f.id}"><div class="wrap">
+<aside><div class="num">${f.n}</div><h3>${esc(f.t)}</h3><p class="rule">${esc(f.s)}</p><span class="stage">Chương ${f.c}</span><div class="mem"><small>Nhớ một câu</small>${esc(f.mem)}</div></aside>
+<div class="body">
+<div class="easy"><b>Hiểu đơn giản</b><p>${esc(f.easy)}</p></div>
+<div class="note full"><b>Ví von đời thường</b>${esc(f.ana)}</div>
+<div class="box full"><h4>Chuyện gì xảy ra trong khóa học</h4>${li(f.ex)}</div>
+${f.code?`<div class="code"><div class="cap">${esc(f.code.cap)}</div><pre><code>${esc(f.code.v)}</code></pre><button class="copy" type="button" data-i="${i}">Copy</button><ol>${f.code.ex.map(x=>`<li${x?"":" style=\"list-style:none\""}>${x?md(x):"&nbsp;"}</li>`).join("")}</ol></div>`:""}
+${f.id==="slice"?`<div class="full" id="labSlot"></div>`:""}
+${f.fix?`<div class="box fixn"><h4>Đính chính so với phụ đề</h4>${li(f.fix)}</div>`:""}
+<div class="box bad"><h4>Sai lầm thường gặp</h4>${li(f.bad)}</div>
+<div class="box"><h4>Thuật ngữ trong bài</h4><dl class="tl">${f.terms.map(t=>`<div><dt>${esc(t[0])}</dt><dd>${esc(t[1])}</dd></div>`).join("")}</dl></div>
+<div class="box sen"><h4>Nâng cao: góc senior</h4>${li(f.sen)}</div>
+</div></div></article>`});
+document.getElementById("cards").innerHTML=html;
+const copyTo=(b,v)=>{try{navigator.clipboard.writeText(v).then(()=>{b.textContent="Đã copy";setTimeout(()=>{b.textContent="Copy"},1500)},()=>{b.textContent="Không copy được"})}catch(err){b.textContent="Không copy được"}};
+document.getElementById("cards").addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)return;copyTo(b,L[+b.dataset.i].code.v)});
+
+/* slice lab */
+const slot=document.getElementById("labSlot");
+slot.appendChild(document.getElementById("labTpl").content.cloneNode(true));
+const ORIG=[10,20,30,40,50,60,70,80];
+const lo=document.getElementById("lo"),hi=document.getElementById("hi");
+lo.innerHTML=ORIG.map((_,i)=>`<option value="${i}">${i}</option>`).join("");
+let S={};
+const fillHi=()=>{const l=+lo.value;const cur=+hi.value||0;hi.innerHTML=ORIG.map((_,i)=>i+1).filter(h=>h>=l).map(h=>`<option value="${h}">${h}</option>`).join("");hi.value=String(Math.max(l+2>ORIG.length?ORIG.length:l+2,Math.min(cur,ORIG.length)))};
+const reset=(note)=>{const l=+lo.value,h=+hi.value;S={orig:ORIG.slice(),buf:null,off:l,len:h-l,cap:ORIG.length-l,shared:true,hit:-1,hitNew:-1,log:["arr := [8]int{10, 20, 30, 40, 50, 60, 70, 80}","s := arr["+l+":"+h+"]"],msg:note||"s là cửa sổ nhìn vào arr từ chỉ số "+l+" tới "+(h-1)+". len = "+(h-l)+", cap = "+(ORIG.length-l)+" (đếm từ đầu cửa sổ tới cuối mảng gốc)."};S.buf=S.orig;draw()};
+const cellsHTML=(arr,start,len,cap,hit)=>`<div class="cells">${arr.map((v,i)=>{let c="cell";if(i>=start&&i<start+len)c+=" in";else if(i>=start&&i<start+cap)c+=" cap";if(i===hit)c+=" hit";return `<div class="${c}">${v===null?"·":v}<small>[${i}]</small></div>`}).join("")}</div>`;
+const draw=()=>{const rows=document.getElementById("rows");
+ let h=`<div class="row"><div class="lbl">Mảng gốc arr${S.shared?" (s đang trỏ vào đây)":" (s đã rời đi)"}</div>${cellsHTML(S.orig,S.shared?S.off:-99,S.shared?S.len:0,S.shared?S.cap:0,S.hit)}</div>`;
+ if(!S.shared)h+=`<div class="row"><div class="lbl">Mảng mới do append cấp, s trỏ vào đây</div>${cellsHTML(S.buf,S.off,S.len,S.cap,S.hitNew)}</div>`;
+ rows.innerHTML=h;
+ const sv=S.buf.slice(S.off,S.off+S.len);
+ document.getElementById("stat").innerHTML=`<span>s = <b>[${sv.join(" ")}]</b></span><span>len(s) = <b>${S.len}</b></span><span>cap(s) = <b>${S.cap}</b></span><span>arr = [${S.orig.join(" ")}]</span>`;
+ document.getElementById("msg").textContent=S.msg;
+ document.getElementById("log").textContent=S.log.join("\n");};
+document.getElementById("bApp").addEventListener("click",()=>{S.hit=-1;S.hitNew=-1;S.log.push("s = append(s, 99)");
+ if(S.len<S.cap){const idx=S.off+S.len;S.buf[idx]=99;S.len++;if(S.shared){S.hit=idx;S.msg="Còn chỗ trong sức chứa nên append ghi thẳng vào arr["+idx+"]. Giá trị cũ ở đó bị ghi đè: đây là lỗi khó thấy khi hai slice dùng chung một mảng."}else{S.hitNew=idx;S.msg="Mảng mới còn chỗ nên append chỉ ghi vào mảng mới; arr không bị ảnh hưởng."}}
+ else{const nc=S.cap===0?1:S.cap*2;const nb=new Array(nc).fill(null);for(let i=0;i<S.len;i++)nb[i]=S.buf[S.off+i];nb[S.len]=99;const old=S.cap;S.buf=nb;S.off=0;S.len++;S.cap=nc;S.hitNew=S.len-1;const was=S.shared;S.shared=false;S.msg=(was?"Hết chỗ: Go cấp một mảng mới, chép phần tử sang và thêm 99. Sức chứa tăng từ "+old+" lên "+nc+" (gấp đôi, đúng như ví dụ trong khóa). Từ giờ s và arr là hai vùng nhớ riêng.":"Mảng mới cũng hết chỗ: Go lại cấp mảng lớn hơn, cap từ "+old+" lên "+nc+".")}
+ draw()});
+document.getElementById("bSet").addEventListener("click",()=>{S.hit=-1;S.hitNew=-1;if(S.len===0){S.msg="Slice rỗng: s[0] sẽ panic “index out of range”.";S.log.push("s[0] = 555  // panic");draw();return}
+ S.buf[S.off]=555;S.log.push("s[0] = 555");if(S.shared){S.hit=S.off;S.msg="Sửa s[0] là sửa arr["+S.off+"]: slice chỉ là cửa sổ, dữ liệu nằm ở mảng gốc."}else{S.hitNew=S.off;S.msg="s đã trỏ sang mảng mới, nên arr giữ nguyên."}draw()});
+document.getElementById("bReset").addEventListener("click",()=>reset());
+lo.addEventListener("change",()=>{fillHi();reset()});
+hi.addEventListener("change",()=>reset());
+lo.value="1";fillHi();hi.value="3";reset();
+
+const CS=[
+["Chạy và cấu trúc",[["go version","Xem phiên bản"],["go run main.go","Biên dịch và chạy"],["go build","Tạo file chạy"],["package main","Chương trình chạy được"],["import \"fmt\"","Nhập package"],["func main() { }","Điểm bắt đầu"],["// …   /* … */","Chú thích"]]],
+["Biến và hằng",[["var x int = 5","Khai báo đầy đủ"],["var x int","Zero value: 0"],["x := 5","Khai báo ngắn trong hàm"],["var a, b string = \"x\", \"y\"","Nhiều biến cùng kiểu"],["var ( a int; b bool )","Khối khai báo"],["const pi = 3.14","Hằng"]]],
+["Kiểu và chuyển đổi",[["int  uint8  int64","Số nguyên"],["float32  float64","Số thực"],["string  bool","Chuỗi, đúng sai"],["float64(i)  int(f)","Đổi giữa các kiểu số"],["strconv.Itoa(42)","Số thành chuỗi"],["n, err := strconv.Atoi(s)","Chuỗi thành số"],["reflect.TypeOf(x)","Xem kiểu"]]],
+["In và nhập",[["fmt.Print / Println","In, in xuống dòng"],["fmt.Printf(\"%v %d\\n\", a, b)","In theo khuôn"],["%v %T %d %f %s %q %t %c","Các format verb"],["%+v","Struct kèm tên trường"],["n, err := fmt.Scanf(\"%s\", &x)","Nhập từ bàn phím"]]],
+["Toán tử",[["== != < <= > >=","So sánh"],["+ - * / % ++ --","Số học"],["= += -= *= /= %=","Gán"],["&& || !","Logic"],["& | ^ << >>","Bitwise"]]],
+["Điều khiển",[["if x > 0 { } else if { } else { }","Rẽ nhánh"],["switch x { case 1, 2: … default: … }","Nhiều nhánh"],["fallthrough","Chạy tiếp case sau"],["for i := 0; i < n; i++ { }","Vòng lặp đếm"],["for cond { }   for { }","Kiểu while, vô tận"],["break  continue","Thoát, sang vòng sau"]]],
+["Array, slice, map",[["[5]int{1, 2}  [...]int{1, 2}","Array"],["[]int{1, 2}  make([]int, len, cap)","Slice"],["arr[low:high]","Cắt, không lấy high"],["s = append(s, x)  append(a, b...)","Thêm, nối"],["copy(dst, src)  len(s)  cap(s)","Chép, độ dài, sức chứa"],["m := map[string]int{\"a\": 1}","Map"],["v, ok := m[k]   delete(m, k)","Tra, xóa"],["for i, v := range s { }","Duyệt"]]],
+["Hàm, con trỏ, struct",[["func add(a, b int) int { }","Hàm"],["f := func(x int) int { }","Hàm ẩn danh"],["defer f()","Chạy khi hàm kết thúc"],["p := &x   *p = 5","Lấy địa chỉ, sửa qua con trỏ"],["type S struct { a int }","Struct"],["func (s *S) M() { }","Method"],["type I interface { M() }","Interface"]]]];
+document.getElementById("cheat").innerHTML=CS.map(([h,rows])=>`<div class="ct"><h3>${esc(h)}</h3><table>${rows.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td></tr>`).join("")}</table></div>`).join("");
+
+const G=[];L.forEach(l=>l.terms.forEach(t=>G.push([t[0],t[1],l.id])));
+G.sort((a,b)=>a[0].localeCompare(b[0],"vi"));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
+const gl=document.getElementById("glist"),gq=document.getElementById("gq");
+const drawG=()=>{const q=norm(gq.value.trim());const r=G.filter(g=>!q||norm(g[0]+" "+g[1]).includes(q));gl.innerHTML=r.map(g=>`<div class="gi"><b>${esc(g[0])}</b><a href="#b-${g[2]}">Chủ đề ${by[g[2]].n}</a><p>${esc(g[1])}</p></div>`).join("");document.getElementById("gempty").hidden=r.length>0};
+gq.addEventListener("input",drawG);drawG();
+
+const Q=[
+["hello","Chương trình Go chạy được bắt buộc phải có gì?",null,["package main và hàm main","Một biến toàn cục","File tên main.go"],0,"Go tự gọi hàm main trong package main; tên file không quan trọng."],
+["kieu-du-lieu","Go thuộc loại ngôn ngữ nào?",null,["Kiểu động, thông dịch","Kiểu tĩnh, biên dịch, có suy luận kiểu","Kiểu động, biên dịch"],1,"Go kiểm tra kiểu khi biên dịch, nhưng := cho phép không ghi kiểu."],
+["bien","Đoạn này có lỗi không?","name := \"Lisa\"\nname = 12",["Không, name thành 12","Có: cannot use 12 as string","Có: thiếu var"],1,"Dù khai báo ngắn, name vẫn có kiểu string cố định."],
+["in","fmt.Printf(\"%T\", 3.5) in ra gì?",null,["3.5","float64","float32"],1,"%T in kiểu; số thực không ghi kiểu mặc định là float64."],
+["gia-tri-0","var s string; fmt.Printf(\"%q\", s) in gì?",null,["nil","\"\"","0"],1,"Zero value của string là chuỗi rỗng; %q in kèm ngoặc kép."],
+["kiem-kieu","int(45.89) gán qua biến cho kết quả nào?",null,["46","45","45.89"],1,"Đổi float sang int cắt bỏ phần thập phân, không làm tròn."],
+["hang","Gán lại giá trị cho một const thì sao?",null,["Panic khi chạy","Lỗi khi biên dịch","Được, nếu cùng kiểu"],1,"Chương trình không biên dịch được: cannot assign to …"],
+["so-hoc-gan","fmt.Println(24 / 7, 24 % 7) in gì?",null,["3.43 3","3 3","3 0"],1,"Chia hai số nguyên bỏ phần lẻ; % lấy số dư."],
+["bitwise","12 & 25 bằng bao nhiêu?",null,["8","29","21"],0,"00001100 AND 00011001 = 00001000 = 8. 29 là OR, 21 là XOR."],
+["switch","In ra gì?","i := 10\nswitch i {\ncase 10:\n    fmt.Println(\"10\")\n    fallthrough\ncase 20:\n    fmt.Println(\"20\")\ndefault:\n    fmt.Println(\"default\")\n}",["10","10 20","10 20 default"],1,"fallthrough chạy case 20; case 20 không có fallthrough nên dừng ở đó."],
+["for","Go dùng gì thay cho vòng lặp while?",null,["Từ khóa while","for chỉ có điều kiện: for x < 5 { }","loop"],1,"Go chỉ có for, dùng được ở nhiều dạng."],
+["slice","In ra gì?","arr := [3]int{1, 2, 3}\ns := arr[0:2]\ns[0] = 9\nfmt.Println(arr)",["[1 2 3]","[9 2 3]","[9 2]"],1,"Slice dùng chung mảng gốc; sửa s[0] là sửa arr[0]."],
+["map","Ghi vào map chỉ khai báo bằng var m map[string]int thì sao?",null,["Thêm khóa bình thường","Panic: assignment to entry in nil map","Lỗi biên dịch"],1,"Map nil đọc được nhưng ghi thì panic khi chạy; phải make trước."],
+["defer","In ra gì theo thứ tự?","fmt.Println(\"A\")\ndefer fmt.Println(\"B\")\nfmt.Println(\"C\")",["A B C","A C B","B A C"],1,"B được hoãn tới khi hàm kết thúc."],
+["truyen-tham-so","Hàm func f(s string) { s = \"x\" } được gọi f(a). Biến a đổi không?",null,["Có","Không, hàm sửa bản sao","Chỉ khi a là hằng"],1,"string truyền theo giá trị; muốn sửa phải truyền &a và dùng *string."],
+["interface","Làm sao để struct Square thỏa interface Shape?",null,["Viết type Square implements Shape","Viết đủ các method có trong Shape","Nhúng Shape vào Square"],1,"Go thỏa interface ngầm định: có đủ method là được."]];
+const qz=document.getElementById("quiz");let ans={};
+const drawQ=()=>{qz.innerHTML=Q.map((q,i)=>`<div class="qq"><h3><b>${by[q[0]].n}</b>${esc(q[1])}</h3>${q[2]?`<pre><code>${esc(q[2])}</code></pre>`:""}<div class="opts">${q[3].map((o,j)=>{const a=ans[i];const cls=a===undefined?"":(j===q[4]?"ok":(j===a?"no":""));return `<button class="opt ${cls}" type="button" data-q="${i}" data-o="${j}" ${a!==undefined?"disabled":""}>${esc(o)}</button>`}).join("")}</div>${ans[i]!==undefined?`<p class="exp"><b>${ans[i]===q[4]?"Chính xác.":"Chưa đúng."}</b> ${esc(q[5])} <a href="#b-${q[0]}">Xem lại chủ đề ${by[q[0]].n}</a></p>`:""}</div>`).join("");
+ const done=Object.keys(ans).length,right=Object.entries(ans).filter(([i,a])=>Q[i][4]===a).length;
+ document.getElementById("qsc").textContent=right+"/"+Q.length;
+ document.getElementById("qmsg").textContent=done===Q.length?(right===Q.length?"Xuất sắc, bạn nắm chắc nền tảng Go.":"Đúng "+right+" trên "+Q.length+" câu. Xem lại các chủ đề bị sai qua đường link dưới mỗi câu."):"Đúng "+right+" câu, đã làm "+done+" câu.";};
+qz.addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;ans[+b.dataset.q]=+b.dataset.o;const y=window.scrollY;drawQ();try{window.scrollTo(0,y)}catch(err){}});
+document.getElementById("qreset").addEventListener("click",()=>{ans={};drawQ()});
+drawQ();
+}
+</script>
+</body>
+</html>

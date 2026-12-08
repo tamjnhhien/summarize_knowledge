@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git Sổ tay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: sổ tay kỹ thuật, người mới đọc được, người đi làm vẫn thấy chính xác
+   IDEA cái cây: commit là đốt, nhánh là cành mọc ra, merge là hai cành nhập lại
+   PICTURE sân tập Git: bấm commit, branch, merge, rebase, reset, cherry-pick và cây commit vẽ lại ngay
+   COLOUR trắng, mực đen, xanh lá #15803d (cành cây), vùng nhạt #ecfdf3, vàng ghi chú, đỏ #be123c cho đính chính
+   TYPE Space Grotesk 600 + Inter, JetBrains Mono cho lệnh và mã commit
+   LAYOUT dải tiêu đề, sân tập toàn chiều rộng (đồ thị trên, nút dưới), bản đồ chương, thẻ bài; phone xếp dọc */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b140e);--ink:light-dark(#0e1410,#e6f2ea);--mute:light-dark(#4b5a50,#9db3a4);--co:light-dark(#15803d,#4ade80);--pale:light-dark(#ecfdf3,#12241a);--note:light-dark(#fff4cc,#2a2410);--noteRule:light-dark(#e8c95a,#6b5a1e);--rule:light-dark(#d3e8da,#22392a);--bad:light-dark(#be123c,#ff7a93);--good:light-dark(#0b7a53,#3fd29b);--code:light-dark(#0f1a13,#050a07);--b1:light-dark(#15803d,#4ade80);--b2:light-dark(#2563eb,#7aa7ff);--b3:light-dark(#c2410c,#fb923c);--b4:light-dark(#9333ea,#c084fc);--b5:light-dark(#0e7490,#22d3ee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,3vw,36px);text-wrap:balance}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.lead{color:var(--mute);max-width:72ch;margin:10px 0 0}
+pre,.scroll{overflow-x:auto}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
+p code,li code,td code,dd code{background:var(--pale);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--co)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.strip{background:light-dark(#15803d,#0f3d22);color:#fff}
+.strip .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 48px;align-items:end}
+.strip h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
+.strip p{margin:14px 0 0;max-width:62ch;font-size:17px}
+.back{display:inline-flex;align-items:center;min-height:40px;color:#fff;font-weight:600;font-size:14.5px;margin-bottom:14px;text-decoration:none;border-bottom:1px solid #ffffff80}
+.back:hover,.back:focus-visible{border-bottom-color:#fff;outline:none}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ffffff55}
+.facts div{padding:12px 12px 0 0}
+.facts b{display:block;font:600 clamp(24px,3vw,32px)/1 "Space Grotesk",sans-serif}
+.facts span{font-size:13px}
+@media(max-width:760px){.strip .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="strip band">
+ <div class="wrap">
+  <div>
+   <a class="back" href="index.html">← Thư viện khóa học</a>
+   <h1>Git cho người mới: lưu, rẽ nhánh, hợp nhất và quay ngược thời gian</h1>
+   <p>Tóm tắt khóa Git for Beginners của KodeKloud (giảng viên Lydia Hallie, phần lab do Mumshad Mannambeth hướng dẫn). Bạn đóng vai một tác giả trong nhóm viết truyện cùng Sarah, Max, Tej và người duyệt bài Tom.</p>
+  </div>
+  <div class="facts">
+   <div><b>20</b><span>bài giảng</span></div>
+   <div><b>6</b><span>chương</span></div>
+   <div><b>7</b><span>thao tác trong sân tập</span></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.nav .scroll{display:flex;gap:4px;max-width:1240px;margin-inline:auto;padding:8px max(5vw,16px);white-space:nowrap}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:500;padding:10px 12px;border-radius:6px;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover,.nav a:focus-visible{background:var(--pale);outline:2px solid var(--co);outline-offset:-2px}
+@media(max-width:900px){.nav{position:static}}
+</style>
+<nav class="nav" aria-label="Mục lục"><div class="scroll">
+ <a href="#san-tap">Sân tập Git</a><a href="#vi-sao">Vì sao cần Git</a><a href="#ban-do">6 chương</a><a href="#bai">20 chủ đề</a><a href="#hoc-tiep">Học tiếp</a><a href="#tra-cuu">Bảng tra lệnh</a><a href="#thuat-ngu">Thuật ngữ</a><a href="#trac-nghiem">Trắc nghiệm</a>
+</div></nav>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:20px 28px;margin-top:20px;align-items:start}
+.graph{border:1px solid var(--rule);border-radius:10px;background:var(--pale);overflow-x:auto}
+.graph svg{display:block}
+.graph text{font-family:"JetBrains Mono",monospace}
+.side{display:grid;gap:12px}
+.grp{border:1px solid var(--rule);border-radius:8px;padding:12px}
+.grp h3{font:600 15px/1.3 "Space Grotesk",sans-serif;margin:0 0 8px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btn{font:500 14.5px Inter,sans-serif;min-height:42px;padding:0 12px;border-radius:6px;border:1px solid var(--co);background:var(--bg);color:var(--co);cursor:pointer}
+.btn:hover,.btn:focus-visible{background:var(--co);color:#fff;outline:none}
+.btn.ghost{border-color:var(--rule);color:var(--ink)}
+.btn.ghost:hover,.btn.ghost:focus-visible{background:var(--pale);color:var(--ink);outline:2px solid var(--co)}
+.sel{font:15px Inter,sans-serif;min-height:42px;padding:0 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.sel:focus{outline:2px solid var(--co)}
+.msg{margin:12px 0 0;background:var(--bg);border-left:4px solid var(--co);padding:10px 14px;font-size:15.5px;min-height:52px}
+.term{margin:10px 0 0;background:var(--code);color:#d9f2e2;border-radius:8px;padding:10px 14px;max-height:190px;overflow:auto;font-size:13px;line-height:1.6}
+.term .c{color:#86efac}
+.pres{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pres button{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.pres button:hover,.pres button:focus-visible{border-color:var(--co);outline:none}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--mute);margin-top:8px}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="san-tap" class="band">
+ <div class="wrap">
+  <h2>Sân tập Git: bấm lệnh, nhìn cây commit thay đổi</h2>
+  <p class="lead">Mỗi chấm là một commit, mỗi màu là một nhánh, nhãn đậm có HEAD là nhánh bạn đang đứng. Thử một kịch bản có sẵn hoặc tự bấm. Đây là mô phỏng để hiểu, không chạy Git thật.</p>
+  <div class="pres" id="pres"></div>
+  <div class="lab">
+   <div>
+    <div class="graph" id="graph" role="img" aria-label="Đồ thị commit"></div>
+    <div class="leg"><span>● commit trên nhánh</span><span>○ mờ: commit không còn nhánh nào trỏ tới, chỉ tìm lại được bằng reflog</span><span>◆ commit hợp nhất (merge)</span></div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <pre class="term" id="term"></pre>
+   </div>
+   <div class="side">
+    <div class="grp"><h3>Trên nhánh hiện tại</h3><div class="btns"><button class="btn" type="button" id="bCommit">git commit</button><button class="btn" type="button" id="bBranch">git checkout -b</button><button class="btn ghost" type="button" id="bRevert">git revert HEAD</button><button class="btn ghost" type="button" id="bReset">git reset --hard HEAD~1</button><button class="btn ghost" type="button" id="bReflog">Cứu bằng reflog</button></div></div>
+    <div class="grp"><h3>Với nhánh khác</h3><label for="selB" style="font-size:14px;font-weight:600">Nhánh</label><div class="btns" style="margin-top:4px"><select class="sel" id="selB"></select><button class="btn" type="button" id="bCheckout">checkout</button><button class="btn" type="button" id="bMerge">merge vào nhánh hiện tại</button><button class="btn" type="button" id="bRebase">rebase lên nhánh này</button></div></div>
+    <div class="grp"><h3>Cherry-pick một commit</h3><label for="selC" style="font-size:14px;font-weight:600">Commit không có trên nhánh hiện tại</label><div class="btns" style="margin-top:4px"><select class="sel" id="selC"></select><button class="btn" type="button" id="bPick">git cherry-pick</button></div></div>
+    <button class="btn ghost" type="button" id="bClear">Làm lại từ đầu</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.why{background:var(--pale);border-block:1px solid var(--rule)}
+.wg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;margin-top:20px}
+.note{background:var(--note);border:1px solid var(--noteRule);border-radius:6px;padding:12px 16px}
+.note b{display:block;font-family:"Space Grotesk",sans-serif;margin-bottom:2px}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.stages div{background:var(--bg);border:1px solid var(--rule);border-top:4px solid var(--co);border-radius:6px;padding:10px 12px;font-size:14.5px}
+.stages b{display:block;font-family:"Space Grotesk",sans-serif;font-size:16px}
+.stages code{font-size:12.5px}
+.team{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.team span{background:var(--bg);border:1px solid var(--rule);border-radius:99px;padding:4px 12px;font-size:14.5px}
+@media(max-width:820px){.wg{grid-template-columns:minmax(0,1fr)}.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="vi-sao" class="band why">
+ <div class="wrap">
+  <h2>Vì sao cần Git: chuyện lỗi chính tả trên website</h2>
+  <div class="wg">
+   <div>
+    <p style="margin-top:0">Bạn đã đưa website lên mạng. Trên máy, bạn đang sửa dở: đổi ảnh nền, thêm tiêu đề phụ, chưa muốn đưa lên. Bạn bè báo nút <b>Abbout</b> trên thanh menu bị sai chính tả. Muốn sửa gấp thì làm sao, khi bản trên máy đã lẫn các thay đổi dở dang?</p>
+    <p>Git lưu lại từng trạng thái của code. Bạn quay về đúng trạng thái lúc đưa lên mạng, sửa lỗi chính tả, đưa lên, rồi quay lại tiếp phần đang làm dở mà không mất gì.</p>
+    <p><b>Git là hệ thống quản lý phiên bản phân tán, mã nguồn mở.</b> Quản lý phiên bản: lưu toàn bộ lịch sử, ai sửa gì, khi nào, và quay lại được. Phân tán: mỗi máy giữ một bản đầy đủ của kho; kho từ xa (remote) là tùy chọn, dùng để sao lưu và làm việc nhóm.</p>
+    <div class="team"><span>Sarah, Max, Tej: tác giả</span><span>Tom: người duyệt bài</span><span>Dự án: viết truyện</span></div>
+   </div>
+   <div>
+    <div class="note"><b>Ví von đời thường</b>Git như chức năng lưu game: lưu trước khi đánh trùm, thua thì nạp lại. Thêm nữa, mỗi người trong nhóm có thể chơi một nhánh cốt truyện riêng rồi ghép lại với nhau.</div>
+    <h3 style="font-size:19px;margin:18px 0 0">Một file đi qua 4 chỗ</h3>
+    <div class="stages">
+     <div><b>Thư mục làm việc</b>Đang sửa, Git chỉ biết là có thay đổi.<br><code>git add</code></div>
+     <div><b>Vùng chuẩn bị</b>Những thay đổi sẽ vào commit kế tiếp.<br><code>git commit</code></div>
+     <div><b>Kho cục bộ</b>Các commit trong thư mục .git.<br><code>git push</code></div>
+     <div><b>Kho từ xa</b>GitHub, GitLab, Bitbucket.<br><code>git pull</code></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.map6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.ch{border-top:4px solid var(--co);padding-top:12px}
+.ch h3{font-size:19px;display:flex;gap:10px;align-items:baseline}
+.ch h3 i{font:700 15px/1 "Space Grotesk",sans-serif;font-style:normal;color:#fff;background:var(--co);border-radius:4px;padding:4px 7px}
+:root[data-theme=dark] .ch h3 i{color:#0b140e}
+.ch .les{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.chip{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--pale);border:1px solid var(--rule);border-radius:8px;padding:9px 12px;margin:0 0 7px;min-height:44px;transition:transform .15s,border-color .15s}
+.chip:hover,.chip:focus-visible{border-color:var(--co);transform:translateY(-2px);outline:none}
+.chip b{font:700 14px/1.4 "Space Grotesk",sans-serif;color:var(--co);min-width:1.8em}
+.chip span{font-size:14px;line-height:1.35}
+@media(max-width:980px){.map6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.map6{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="ban-do" class="band">
+ <div class="wrap">
+  <h2>6 chương, 20 chủ đề</h2>
+  <p class="lead">Đi từ lưu một file đầu tiên tới làm việc nhóm và sửa sai. Chương 3 trở đi nên vừa đọc vừa bấm thử trong sân tập.</p>
+  <div class="map6" id="map6"></div>
+ </div>
+</section>
+
+<style>
+.chhead{background:light-dark(#15803d,#0f3d22);color:#fff}
+.chhead .wrap{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline}
+.chhead h2{font-size:clamp(22px,2.6vw,30px)}
+.chhead span{font-size:15px}
+.fx{border-top:1px solid var(--rule)}
+.fx>.wrap{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:24px 48px}
+.fx aside{align-self:start;position:sticky;top:84px}
+.fx .num{font:700 clamp(40px,5vw,60px)/.9 "Space Grotesk",sans-serif;color:var(--co)}
+.fx h3{font-size:clamp(23px,2.5vw,29px);margin-top:10px;text-wrap:balance}
+.fx .rule{margin:10px 0 0;font-size:15px;color:var(--mute)}
+.fx .stage{display:inline-block;margin-top:12px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--pale);color:var(--co)}
+.fx .mem{margin-top:16px;border-top:2px solid var(--ink);padding-top:10px;font-weight:600;font-size:15.5px}
+.fx .mem small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 28px}
+.easy{grid-column:1/-1;background:var(--pale);border-radius:8px;padding:16px 20px;font-size:17.5px;line-height:1.6}
+.easy b{font-family:"Space Grotesk",sans-serif;display:block;font-size:15px;color:var(--co);margin-bottom:4px}
+.easy p{margin:0}
+.full{grid-column:1/-1}
+.box h4{font:600 16.5px/1.3 "Space Grotesk",sans-serif;margin:0 0 6px}
+.box ul{margin:0;padding-left:18px}
+.box li{margin-bottom:7px}
+.bad h4{color:var(--bad)}
+.bad li::marker{color:var(--bad)}
+.fixn{grid-column:1/-1;border:1px solid var(--bad);border-left-width:4px;border-radius:6px;padding:12px 16px}
+.fixn h4{color:var(--bad)}
+.code{grid-column:1/-1;position:relative}
+.code .cap{font-size:14px;color:var(--mute);margin-bottom:6px;font-weight:600}
+.code pre{margin:0;background:var(--code);color:#d9f2e2;padding:16px;border-radius:8px 8px 0 0;line-height:1.55}
+.code ol{margin:0;padding:12px 16px 12px 36px;background:var(--pale);border:1px solid var(--rule);border-top:0;border-radius:0 0 8px 8px;font-size:15px}
+.code ol li{margin-bottom:4px}
+.copy{position:absolute;right:8px;top:34px;font:500 13px Inter,sans-serif;background:#ffffff1a;color:#fff;border:1px solid #ffffff40;border-radius:6px;padding:0 12px;min-height:36px;cursor:pointer}
+.copy:hover,.copy:focus-visible{background:#ffffff33;outline:2px solid #fff}
+.sen{grid-column:1/-1;border:1px solid var(--rule);border-left:4px solid var(--co);border-radius:6px;padding:14px 18px}
+.sen h4{color:var(--co)}
+.try{display:inline-flex;align-items:center;min-height:40px;margin-top:12px;font-weight:600;font-size:14.5px}
+dl.tl2{margin:0}
+dl.tl2 div{margin-bottom:6px}
+dl.tl2 dt{font-weight:600}
+dl.tl2 dd{margin:0;color:var(--mute);font-size:14.5px}
+.tb{width:100%;border-collapse:collapse;font-size:15px}
+.tb th,.tb td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+.tb th{font-family:"Space Grotesk",sans-serif;background:var(--pale)}
+.tb td:first-child{font-weight:600}
+@media(max-width:860px){.fx>.wrap,.body{grid-template-columns:minmax(0,1fr)}.fx aside{position:static}}
+@media(max-width:600px){.tb{font-size:13.5px}.tb th,.tb td{padding:6px 5px}}
+</style>
+<section id="bai">
+ <div class="band" style="padding-bottom:8px"><div class="wrap"><h2>20 chủ đề, giải thích từ dễ đến sâu</h2><p class="lead">Ví von, đính chính, bảng so sánh và mục “Nâng cao” là phần biên soạn thêm. Khung viền đỏ đánh dấu chỗ phụ đề đọc sai lệnh hoặc giải thích chưa đúng.</p></div></div>
+ <div id="cards"></div>
+</section>
+
+<style>
+.next{background:light-dark(#15803d,#0f3d22);color:#fff}
+.next .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:22px}
+.next .g div{border-top:2px solid #ffffff80;padding-top:12px}
+.next h3{font-size:19px;margin-bottom:6px}
+.next p{margin:0}
+.next code{background:#ffffff26;padding:1px 5px;border-radius:4px}
+@media(max-width:820px){.next .g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="hoc-tiep" class="band next">
+ <div class="wrap">
+  <h2 style="max-width:32ch">Phụ đề còn thiếu vài phần. Đây là những gì nên học tiếp</h2>
+  <p style="max-width:72ch">Lời giới thiệu hứa bài về push, pull request, xử lý xung đột merge và “Git hoạt động bên dưới”, nhưng bộ phụ đề không có các bài đó. Tóm tắt nhanh để bạn không hụt:</p>
+  <div class="g">
+   <div><h3>git push</h3><p><code>git push -u origin sarah</code> đẩy nhánh lên kho từ xa và ghi nhớ liên kết; lần sau chỉ cần <code>git push</code>. Bị từ chối vì kho từ xa có commit mới thì pull trước rồi push lại.</p></div>
+   <div><h3>Pull request</h3><p>Đẩy nhánh lên, mở pull request (GitLab gọi merge request) để người khác duyệt, bình luận, chạy CI, rồi mới merge vào main. Đây là cách Tom duyệt truyện của cả nhóm.</p></div>
+   <div><h3>Xung đột merge</h3><p>Hai nhánh sửa cùng một dòng: Git dừng và đánh dấu <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> <code>=======</code> <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> trong file. Sửa tay, <code>git add</code>, rồi <code>git commit</code> (hoặc <code>git rebase --continue</code>).</p></div>
+   <div><h3>Git bên dưới</h3><p>Mỗi commit, cây thư mục, nội dung file là một object có mã băm trong .git/objects. Nhánh chỉ là file chứa mã của một commit. Xem bằng <code>git cat-file -p HEAD</code>.</p></div>
+   <div><h3>Tag và release</h3><p><code>git tag -a v1.0 -m "..."</code> đánh dấu phiên bản; <code>git push --tags</code>. CI thường build artifact theo tag.</p></div>
+   <div><h3>Tìm lỗi nhanh</h3><p><code>git bisect</code> chia đôi lịch sử để tìm commit gây lỗi; <code>git blame file</code> xem dòng nào do ai sửa, commit nào.</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.cheat{background:var(--pale);border-block:1px solid var(--rule)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:16px;margin-top:22px}
+.ct{background:var(--bg);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.ct h3{font-size:17px;padding:12px 14px;border-bottom:1px solid var(--rule)}
+.ct table{width:100%;border-collapse:collapse;font-size:14.5px}
+.ct td{padding:8px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+.ct tr:last-child td{border-bottom:0}
+.ct td:first-child{width:54%}
+.ct code{background:none;padding:0;font-size:13.5px;color:var(--co);font-weight:600;overflow-wrap:anywhere}
+.search{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.search input{font:16px Inter,sans-serif;flex:1 1 260px;min-height:46px;padding:0 14px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+.search input:focus{outline:2px solid var(--co);border-color:var(--co)}
+.glist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 18px;margin-top:16px}
+.gi{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:12px 14px}
+.gi b{font-family:"Space Grotesk",sans-serif;font-size:16px}
+.gi a{font-size:13px;margin-left:6px;text-decoration:none;font-weight:600}
+.gi p{margin:4px 0 0;font-size:15px}
+.quiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:28px 48px;align-items:start;margin-top:20px}
+.qq{border-bottom:1px solid var(--rule);padding:16px 0}
+.qq h3{font:600 17.5px/1.4 Inter,sans-serif;letter-spacing:0;margin-bottom:10px}
+.qq h3 b{color:var(--co);font-family:"Space Grotesk",sans-serif;margin-right:6px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;font:15.5px/1.4 Inter,sans-serif;padding:10px 14px;min-height:44px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled),.opt:focus-visible{border-color:var(--co);outline:none;background:var(--pale)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--bg))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.exp{margin:10px 0 0;font-size:15px;padding:10px 14px;border-left:4px solid var(--co);background:var(--pale)}
+.panel{position:sticky;top:90px;border:1px solid var(--rule);border-radius:8px;padding:20px;background:var(--pale)}
+.panel .big{font:700 clamp(44px,6vw,64px)/1 "Space Grotesk",sans-serif;color:var(--co)}
+footer{padding:20px max(5vw,16px);font-size:13.5px;color:var(--mute)}
+@media(max-width:820px){.quiz{grid-template-columns:minmax(0,1fr)}.panel{position:static;order:-1}}
+</style>
+<section id="tra-cuu" class="band cheat">
+ <div class="wrap">
+  <h2>Bảng tra lệnh nhanh</h2>
+  <p class="lead">Mọi lệnh trong khóa, gom theo việc cần làm.</p>
+  <div class="cgrid" id="cheat"></div>
+ </div>
+</section>
+<section id="thuat-ngu" class="band">
+ <div class="wrap">
+  <h2>Bảng tra thuật ngữ</h2>
+  <p class="lead">Gõ một từ để lọc, gõ không dấu cũng được.</p>
+  <div class="search"><input id="gq" type="search" placeholder="Ví dụ: HEAD, rebase, staging" aria-label="Tìm thuật ngữ"></div>
+  <div class="glist" id="glist"></div>
+  <p id="gempty" hidden style="color:var(--mute)">Không có thuật ngữ khớp. Thử từ ngắn hơn.</p>
+ </div>
+</section>
+<section id="trac-nghiem" class="band cheat">
+ <div class="wrap">
+  <h2>15 câu trắc nghiệm theo tình huống của nhóm viết truyện</h2>
+  <p class="lead">Chọn đáp án để xem giải thích và link về chủ đề liên quan.</p>
+  <div class="quiz">
+   <div id="quiz"></div>
+   <aside class="panel" aria-live="polite"><div class="big" id="qsc">0/15</div><p id="qmsg" style="margin:8px 0 14px">Đúng 0 câu, đã làm 0 câu.</p><button class="btn" id="qreset" type="button">Làm lại</button></aside>
+  </div>
+ </div>
+</section>
+<footer>Nguồn: phụ đề 20 bài khóa Git for Beginners (KodeKloud). Sân tập là mô phỏng đơn giản hóa, không chạy Git thật. Ví von, đính chính, mục “Nâng cao”, phần học tiếp, thuật ngữ và trắc nghiệm là phần biên soạn thêm. <a href="index.html">Về Thư viện khóa học</a>.</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
+
+/* ===== Sân tập Git ===== */
+const NAMES=["sarah","max","tej","feature/signup","hotfix"];
+const COLORS=["--b1","--b2","--b3","--b4","--b5"];
+let S;
+const hid=n=>((n*2654435761)>>>0).toString(16).padStart(8,"0").slice(0,7);
+const reset0=()=>{S={commits:[],branches:{},lanes:{},head:"master",n:0,story:1,log:[],reflog:[],msg:""};mk(["Khởi tạo kho truyện"],"master",[]);S.log.push("git init","git commit -m \"Khởi tạo kho truyện\"");S.msg="Kho mới có một commit trên nhánh master. HEAD trỏ vào master."};
+function mk(m,br,parents,extra){S.n++;const c=Object.assign({id:hid(S.n),parents,msg:m[0],lane:S.lanes[br]??0,merge:parents.length>1},extra||{});if(S.lanes[br]===undefined){S.lanes[br]=Object.keys(S.lanes).length}c.lane=S.lanes[br];S.commits.push(c);S.branches[br]=c.id;return c}
+const byId=id=>S.commits.find(c=>c.id===id);
+const anc=id=>{const s=new Set(),st=[id];while(st.length){const x=st.pop();if(!x||s.has(x))continue;s.add(x);byId(x).parents.forEach(p=>st.push(p))}return s};
+const move=(br,to,act)=>{S.reflog.push({br,from:S.branches[br],to,act});S.branches[br]=to};
+const curId=()=>S.branches[S.head];
+function doCommit(){const m="Thêm truyện "+S.story++;const from=curId();const c=mk([m],S.head,[from]);S.reflog.push({br:S.head,from,to:c.id,act:"commit"});S.log.push(`git add story${S.story-1}.txt`,`git commit -m "${m}"`);S.msg=`Commit ${c.id} mới trên ${S.head}. Nhánh ${S.head} và HEAD dịch tới commit này.`}
+function doBranch(){const name=NAMES.find(n=>!(n in S.branches));if(!name){S.msg="Sân tập giới hạn 6 nhánh; bấm Làm lại để bắt đầu lại.";return}S.branches[name]=curId();S.lanes[name]=Object.keys(S.lanes).length;S.head=name;S.log.push(`git checkout -b ${name}`);S.msg=`Tạo nhánh ${name} trỏ vào cùng commit với nhánh cũ và chuyển sang đó. Nhánh chỉ là một con trỏ, chưa sao chép gì cả.`}
+function doCheckout(b){if(b===S.head){S.msg="Bạn đang ở nhánh này rồi.";return}S.head=b;S.log.push(`git checkout ${b}`);S.msg=`HEAD chuyển sang ${b}. File trong thư mục làm việc đổi theo commit ${curId()}.`}
+function doMerge(b){if(b===S.head){S.msg="Không merge một nhánh vào chính nó.";return}const a=curId(),t=S.branches[b];S.log.push(`git merge ${b}`);
+ if(anc(a).has(t)){S.msg=`Already up to date: ${S.head} đã chứa mọi commit của ${b}.`;return}
+ if(anc(t).has(a)){move(S.head,t,"merge ff");S.msg=`Fast-forward: ${S.head} không có commit nào mà ${b} thiếu, nên Git chỉ dời con trỏ ${S.head} tới ${t}. Không tạo commit mới.`;return}
+ const c=mk([`Merge branch '${b}' into ${S.head}`],S.head,[a,t]);S.reflog.push({br:S.head,from:a,to:c.id,act:"merge"});S.msg=`No fast-forward: cả hai nhánh đều có commit riêng, Git tạo commit hợp nhất ${c.id} có hai cha.`}
+function doRebase(b){if(b===S.head){S.msg="Không rebase lên chính nó.";return}const base=S.branches[b],A=anc(curId()),B=anc(base);const todo=S.commits.filter(c=>A.has(c.id)&&!B.has(c.id)&&!c.merge);S.log.push(`git rebase ${b}`);
+ if(A.has(base)&&!todo.length){S.msg=`Nhánh ${S.head} đã nằm trên ${b}, không có gì để rebase.`;return}
+ const from=curId();let last=base;const ids=[];todo.forEach(c=>{const n=mk([c.msg],S.head,[last],{copyOf:c.id});last=n.id;ids.push(n.id)});S.branches[S.head]=last;S.reflog.push({br:S.head,from,to:last,act:"rebase"});
+ S.msg=todo.length?`Rebase: ${todo.length} commit của ${S.head} được chép lên trên ${b} với mã mới (${ids.join(", ")}). Commit cũ mờ đi: lịch sử đã bị viết lại.`:`${S.head} được dời lên đầu ${b}.`}
+function doReset(){const c=byId(curId());if(!c.parents.length){S.msg="Commit đầu tiên không có cha, không reset được.";return}move(S.head,c.parents[0],"reset");S.log.push("git reset --hard HEAD~1");S.msg=`Nhánh ${S.head} lùi về ${c.parents[0]}. Commit ${c.id} không còn nhánh nào trỏ tới (mờ đi). Với --soft, thay đổi vẫn còn trong vùng chuẩn bị; với --hard, mất khỏi thư mục làm việc.`}
+function doRevert(){const c=byId(curId());if(!c.parents.length){S.msg="Không revert commit khởi tạo trong sân tập này.";return}const from=curId();const n=mk([`Revert "${c.msg}"`],S.head,[from]);S.reflog.push({br:S.head,from,to:n.id,act:"revert"});S.log.push("git revert HEAD");S.msg=`Commit mới ${n.id} làm ngược lại thay đổi của ${c.id}. Lịch sử giữ nguyên, an toàn với nhánh đã chia sẻ.`}
+function doReflog(){for(let i=S.reflog.length-1;i>=0;i--){const r=S.reflog[i];if(r.br===S.head&&r.act==="reset"){S.reflog.splice(i,1);S.branches[S.head]=r.from;S.log.push("git reflog",`git reset --hard HEAD@{1}`);S.msg=`Reflog còn nhớ ${S.head} từng ở ${r.from} trước lần reset. Đã đưa nhánh về đó, commit sống lại.`;return}}S.msg="Reflog chưa ghi lần reset nào trên nhánh này. Thử bấm reset --hard trước."}
+function doPick(id){if(!id){S.msg="Không có commit nào để cherry-pick.";return}const c=byId(id);const from=curId();const n=mk([c.msg],S.head,[from],{copyOf:id});S.reflog.push({br:S.head,from,to:n.id,act:"cherry-pick"});S.log.push(`git cherry-pick ${id}`);S.msg=`Chép riêng commit ${id} (“${c.msg}”) thành ${n.id} trên ${S.head}, không kéo theo các commit khác của nhánh kia.`}
+
+const gEl=document.getElementById("graph");
+function draw(){
+ const reach=new Set();Object.values(S.branches).forEach(id=>anc(id).forEach(x=>reach.add(x)));
+ const lanesUsed=[...new Set(S.commits.map(c=>c.lane))].sort((a,b)=>a-b);const laneY={};lanesUsed.forEach((l,i)=>laneY[l]=i);
+ const nL=lanesUsed.length,stepX=(gEl.clientWidth||600)<520?66:88,padX=50,top=54,stepY=74;
+ const W=Math.max(gEl.clientWidth||600,padX*2+(S.commits.length-1)*stepX+120),H=top+(nL-1)*stepY+48;
+ const pos={};S.commits.forEach((c,i)=>{pos[c.id]={x:padX+i*stepX,y:top+laneY[c.lane]*stepY}});
+ const laneColor=l=>`var(${COLORS[l%COLORS.length]})`;
+ let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+ S.commits.forEach(c=>c.parents.forEach(p=>{const a=pos[p],b=pos[c.id];const mx=(a.x+b.x)/2;const op=reach.has(c.id)?1:.28;s+=`<path d="M${a.x} ${a.y} C${mx} ${a.y},${mx} ${b.y},${b.x} ${b.y}" fill="none" stroke="${laneColor(c.lane)}" stroke-width="3" opacity="${op}"/>`}));
+ S.commits.forEach(c=>{const p=pos[c.id],r=reach.has(c.id),col=laneColor(c.lane);
+  if(c.merge)s+=`<rect x="${p.x-10}" y="${p.y-10}" width="20" height="20" transform="rotate(45 ${p.x} ${p.y})" fill="${col}" opacity="${r?1:.3}"/>`;
+  else s+=`<circle cx="${p.x}" cy="${p.y}" r="11" fill="${r?col:"var(--bg)"}" stroke="${col}" stroke-width="3" opacity="${r?1:.45}"/>`;
+  s+=`<text x="${p.x}" y="${p.y+30}" text-anchor="middle" font-size="12" fill="var(--mute)" opacity="${r?1:.5}">${c.id}</text>`});
+ const at={};Object.entries(S.branches).forEach(([b,id])=>{(at[id]=at[id]||[]).push(b)});
+ Object.entries(at).forEach(([id,bs])=>{const p=pos[id];bs.sort((a,b)=>(a===S.head?-1:b===S.head?1:0));bs.forEach((b,k)=>{const label=(b===S.head?"HEAD → ":"")+b;const w=label.length*7.6+14;const y=p.y-24-k*24;const col=laneColor(S.lanes[b]);
+  s+=`<rect x="${p.x-w/2}" y="${y-15}" width="${w}" height="21" rx="5" fill="${b===S.head?col:"var(--bg)"}" stroke="${col}" stroke-width="1.5"/><text x="${p.x}" y="${y}" text-anchor="middle" font-size="13" font-weight="600" fill="${b===S.head?"var(--bg)":col}">${esc(label)}</text>`})});
+ s+=`</svg>`;
+ const maxStack=Math.max(...Object.values(at).map(a=>a.length));gEl.innerHTML=s.replace(`height="${H}"`,`height="${H+Math.max(0,maxStack-1)*24}"`).replace(`viewBox="0 0 ${W} ${H}"`,`viewBox="0 ${-Math.max(0,maxStack-1)*24} ${W} ${H+Math.max(0,maxStack-1)*24}"`);
+ gEl.scrollLeft=gEl.scrollWidth;
+ document.getElementById("msg").textContent=S.msg;
+ const tm=document.getElementById("term");tm.innerHTML=S.log.slice(-14).map(l=>`<span class="c">$</span> ${esc(l)}`).join("\n");tm.scrollTop=tm.scrollHeight;
+ const sb=document.getElementById("selB");const others=Object.keys(S.branches).filter(b=>b!==S.head);sb.innerHTML=others.length?others.map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join(""):`<option value="">(chưa có nhánh khác)</option>`;
+ const mine=anc(curId());const cand=S.commits.filter(c=>reach.has(c.id)&&!mine.has(c.id)&&!c.merge);const sc=document.getElementById("selC");sc.innerHTML=cand.length?cand.map(c=>`<option value="${c.id}">${c.id} · ${esc(c.msg)}</option>`).join(""):`<option value="">(không có)</option>`;
+}
+const act=f=>()=>{f();draw()};
+document.getElementById("bCommit").addEventListener("click",act(doCommit));
+document.getElementById("bBranch").addEventListener("click",act(doBranch));
+document.getElementById("bRevert").addEventListener("click",act(doRevert));
+document.getElementById("bReset").addEventListener("click",act(doReset));
+document.getElementById("bReflog").addEventListener("click",act(doReflog));
+const selB=()=>document.getElementById("selB").value;
+document.getElementById("bCheckout").addEventListener("click",act(()=>{selB()?doCheckout(selB()):S.msg="Tạo nhánh khác trước đã."}));
+document.getElementById("bMerge").addEventListener("click",act(()=>{selB()?doMerge(selB()):S.msg="Tạo nhánh khác trước đã."}));
+document.getElementById("bRebase").addEventListener("click",act(()=>{selB()?doRebase(selB()):S.msg="Tạo nhánh khác trước đã."}));
+document.getElementById("bPick").addEventListener("click",act(()=>doPick(document.getElementById("selC").value)));
+document.getElementById("bClear").addEventListener("click",act(reset0));
+const PRES=[
+["Nhánh của Sarah và Max",()=>{reset0();doCommit();doBranch();doCommit();doCheckout("master");doBranch();doCommit();S.msg="Như bài 9: Sarah và Max mỗi người một nhánh, mỗi nhánh có commit riêng; master đứng yên."}],
+["Merge fast-forward",()=>{reset0();doBranch();doCommit();doCommit();doCheckout("master");doMerge("sarah")}],
+["Merge no fast-forward",()=>{reset0();doBranch();doCommit();doCheckout("master");doCommit();doMerge("sarah")}],
+["Rebase nhánh Sarah",()=>{reset0();doBranch();doCommit();doCommit();doCheckout("master");doCommit();doCheckout("sarah");doRebase("master")}],
+["Cherry-pick",()=>{reset0();doBranch();doCommit();doCommit();doCheckout("master");doPick(S.commits[1].id)}],
+["Reset rồi cứu bằng reflog",()=>{reset0();doCommit();doCommit();doReset();S.msg+=" Giờ bấm “Cứu bằng reflog”."}]];
+document.getElementById("pres").innerHTML=PRES.map((p,i)=>`<button type="button" data-i="${i}">${esc(p[0])}</button>`).join("");
+document.getElementById("pres").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;PRES[+b.dataset.i][1]();draw()});
+reset0();doCommit();
+let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(draw,60)});ro.observe(gEl);
+draw();
+
+/* ===== Nội dung ===== */
+const CH=[["1","Làm quen với Git","Bài 1–5"],["2","Lưu thay đổi bằng commit","Bài 6–8"],["3","Nhánh và hợp nhất","Bài 9–10"],["4","Làm việc với kho từ xa","Bài 11–14"],["5","Viết lại lịch sử","Bài 15–17"],["6","Hoàn tác và cứu dữ liệu","Bài 18–20"]];
+const L=[
+{c:"1",id:"git-la-gi",t:"Git là gì",s:"Bài 1–2: quản lý phiên bản phân tán",
+mem:"Git lưu mọi trạng thái của code, cho quay lại bất cứ lúc nào, và mỗi máy có một bản đầy đủ.",
+easy:"Git là hệ thống quản lý phiên bản phân tán, mã nguồn mở. Nó theo dõi nội dung, lưu từng trạng thái của dự án (ai sửa gì, khi nào), cho phép quay lại trạng thái cũ mà không mất thay đổi mới, và cho nhiều người làm song song trên các nhánh.",
+ana:"Như lịch sử phiên bản của Google Docs, nhưng cho cả thư mục code, làm việc được khi không có mạng, và mỗi người giữ trọn bộ lịch sử trên máy mình.",
+ex:["Giảng viên Lydia Hallie muốn giúp bạn thành “lập trình viên không sợ Git”: dùng Git hằng ngày và hiểu nó chạy bên dưới thế nào.","Tình huống website: đang sửa dở ảnh nền và tiêu đề phụ thì phát hiện nút About gõ sai thành “Abbout” trên bản đã đưa lên. Git cho quay về bản đã đưa lên, sửa lỗi, rồi quay lại phần đang làm.","Quản lý phiên bản: đi ngược thời gian, làm việc với nhánh. Phân tán: kho từ xa trên máy chủ, kho cục bộ trên máy mỗi người; ai cũng có bản đầy đủ của mã nguồn.","Mỗi bài có lab mô phỏng dự án thật: push, pull, giải quyết xung đột merge, có chấm điểm tự động."],
+bad:["Nghĩ Git và GitHub là một: Git là công cụ, GitHub là dịch vụ lưu kho Git trên mạng."],
+terms:[["Version control","Quản lý phiên bản."],["Distributed","Phân tán: mỗi máy có kho đầy đủ."],["Repository (repo)","Kho chứa code và lịch sử."]],
+sen:["Linus Torvalds tạo Git năm 2005 để quản lý mã nguồn kernel Linux.","Vì phân tán, bạn commit, xem log, tạo nhánh hoàn toàn offline; chỉ push và pull mới cần mạng."]},
+{c:"1",id:"kho-va-vung",t:"Kho cục bộ, kho từ xa và ba vùng",s:"Bài 3: working directory, staging area, commit",
+mem:"Sửa ở thư mục làm việc → git add vào vùng chuẩn bị → git commit vào kho.",
+easy:"Có hai loại kho: cục bộ (trên máy bạn) và từ xa (thường là máy chủ, tùy chọn). Kho cục bộ có ba vùng: thư mục làm việc (thay đổi đang dang dở), vùng chuẩn bị (staging area, những thay đổi sẽ đưa vào commit sắp tới) và các commit đã lưu.",
+ana:"Chụp ảnh tập thể: mọi người trong phòng là thư mục làm việc; ai được gọi đứng vào khung hình là vùng chuẩn bị; bấm máy là commit.",
+ex:["Kho từ xa hữu ích để sao lưu phòng khi máy hỏng, và để làm việc nhóm.","Đồng đội tạo kho cục bộ, pull dữ liệu từ kho từ xa để bắt đầu; sửa xong thì push lên; người khác pull về để đồng bộ.","Thư mục làm việc: Git chỉ biết file có thay đổi, chưa biết làm gì với chúng.","Vùng chuẩn bị: những thay đổi sẽ sớm được commit.","Commit: một trạng thái đã lưu của dự án."],
+bad:["Nghĩ git add đã lưu vào lịch sử: phải commit mới thành một phiên bản."],
+terms:[["Local repository","Kho trên máy bạn."],["Remote repository","Kho trên máy chủ."],["Working directory","Thư mục làm việc."],["Staging area, index","Vùng chuẩn bị."],["Commit","Một trạng thái đã lưu."]],
+sen:["Vùng chuẩn bị cho phép chọn lọc: `git add -p` chỉ đưa một phần của file vào commit.","Toàn bộ kho cục bộ nằm trong thư mục ẩn .git; xóa .git là mất lịch sử."]},
+{c:"1",id:"cai-dat",t:"Cài đặt và cấu hình",s:"Bài 4–5, 7: git --version, git config, lab",
+mem:"Cài xong, khai báo user.name và user.email trước commit đầu tiên.",
+easy:"Cài Git theo hướng dẫn cho hệ điều hành của bạn, hoặc bằng Homebrew trên macOS. Kiểm tra bằng git --version. Trước khi commit, Git cần biết bạn là ai vì mỗi commit ghi tên và email người tạo.",
+ana:"Như ký tên vào biên bản: mỗi commit phải có chữ ký để sau này biết ai làm gì.",
+ex:["`brew install git` trên macOS; `git --version` để kiểm tra.","`git config` với user.name và user.email đặt danh tính tác giả commit.","Lab: nhóm viết truyện gồm Sarah, Max, Tej và người duyệt Tom. Có câu hỏi trắc nghiệm (tìm thông tin bằng lệnh) và câu hỏi thực hành (bấm Check để chấm, xem Hint khi bí).","Từ các lab sau, dùng Gitea (một bản nhẹ giống GitHub) làm kho từ xa."],
+code:{cap:"Cài và cấu hình lần đầu",v:"brew install git\ngit --version\ngit config --global user.name \"Sarah\"\ngit config --global user.email \"sarah@example.com\"\ngit config --list",
+ex:["Cài trên macOS (Ubuntu: sudo apt install git).","In phiên bản, ví dụ git version 2.43.0.","Đặt tên tác giả cho mọi kho trên máy.","Đặt email tác giả.","Xem cấu hình hiện tại."]},
+bad:["Dùng email cá nhân cho kho công ty, hoặc ngược lại: lịch sử ghi mãi mãi."],
+fix:["Phụ đề gọi kho từ xa trong lab là “a lighter version of GitHub known as Git”; công cụ đó là Gitea."],
+terms:[["git config","Cấu hình Git."],["--global","Áp dụng cho mọi kho của người dùng."],["Gitea","Dịch vụ Git tự cài, giống GitHub bản nhẹ."]],
+sen:["`git config --global init.defaultBranch main` để nhánh mặc định là main như GitHub hiện nay.","`git config --global core.editor \"code --wait\"` nếu không muốn soạn commit message bằng vi."]},
+{c:"2",id:"commit-dau",t:"Commit đầu tiên",s:"Bài 6: init, status, add, commit",
+mem:"git init một lần; sau đó lặp lại: sửa → git status → git add → git commit -m.",
+easy:"git init biến thư mục thành kho Git (tạo thư mục ẩn .git). git status cho biết file nào mới, sửa, đã chuẩn bị. git add đưa file vào vùng chuẩn bị. git commit lưu chúng thành một commit kèm lời nhắn ngắn mô tả thay đổi.",
+ana:"Viết nhật ký: git status là xem lại hôm nay có gì mới, git add là chọn chuyện đáng ghi, git commit là viết vào sổ kèm tiêu đề.",
+ex:["`git init` báo “Initialized empty Git repository in .git”; `ls -a` thấy thư mục .git.","Tạo story1.txt với câu “This is a beautiful story”.","`git status`: On branch master (nhánh mặc định), No commits yet, Untracked files: Git thấy file nhưng chưa được bảo phải làm gì.","`git add story1.txt` đưa vào vùng chuẩn bị.","`git commit -m \"Added first story\"` tạo commit đầu tiên. Lời nhắn nên tóm tắt thay đổi trong một câu ngắn."],
+code:{cap:"Từ thư mục trống tới commit đầu tiên",v:"git init\necho \"This is a beautiful story\" > story1.txt\ngit status\ngit add story1.txt\ngit commit -m \"Added first story\"\ngit status",
+ex:["Tạo kho, sinh thư mục .git.","Tạo file truyện.","Thấy story1.txt ở mục Untracked files.","Đưa vào vùng chuẩn bị.","Tạo commit với lời nhắn.","nothing to commit, working tree clean."]},
+bad:["Lời nhắn kiểu “update”, “fix”, “asdf”: sau này không ai biết commit làm gì.","Chạy git init trong thư mục nhà: cả thư mục nhà thành một kho."],
+fix:["Phụ đề nói `-am` là “cờ cho message”. Thực ra là hai cờ: `-a` tự đưa mọi file đã được theo dõi và bị sửa vào vùng chuẩn bị, `-m` là lời nhắn. `-a` không thêm file mới (untracked), nên file mới vẫn phải git add."],
+terms:[["git init","Tạo kho mới."],["git status","Xem trạng thái các file."],["Untracked","File Git chưa theo dõi."],["git add","Đưa vào vùng chuẩn bị."],["Commit message","Lời nhắn mô tả commit."]],
+sen:["Quy ước phổ biến: dòng đầu dưới 50 ký tự, câu mệnh lệnh (“Add first story”), dòng trống rồi mới tới phần giải thích.","Nhiều nhóm dùng Conventional Commits: `feat:`, `fix:`, `docs:` để tự sinh changelog."]},
+{c:"2",id:"trang-thai",t:"Các trạng thái của file và git restore",s:"Bài 7: untracked, staged, modified",
+mem:"git restore file bỏ sửa đổi; git restore --staged file đưa ra khỏi vùng chuẩn bị.",
+easy:"File mới là untracked; git add thì thành staged; commit xong là sạch; sửa tiếp thì thành modified. Sửa nhầm thì git restore lấy lại bản đã commit (hoặc đã stage). Muốn bỏ một file khỏi vùng chuẩn bị mà vẫn giữ nội dung thì git restore --staged.",
+ana:"Bản nháp trên bàn (modified), bản đã kẹp vào bìa chờ nộp (staged), bản đã nộp lưu trữ (committed). restore là rút lại bản trong bìa hay trong kho để thay bản nháp bị làm hỏng.",
+ex:["Commit không có -m thì Git mở trình soạn thảo mặc định (thường là vi) để gõ lời nhắn.","Mỗi commit lưu một bản sao của các file tại thời điểm đó trong thư mục .git; file có hỏng thì vẫn lấy lại được.","Sửa nhầm file đã commit: `git restore story1.txt` lấy lại nội dung của commit trước.","`git add .` đưa mọi thay đổi trong thư mục vào vùng chuẩn bị.","Một file có thể vừa staged vừa modified: Git đã cất bản lúc add; sửa tiếp là thay đổi mới. `git restore` đưa về bản lúc đã stage.","Muốn commit story2 trước story1 đang staged: `git restore --staged story1.txt` rồi add story2 và commit."],
+code:{cap:"Đi qua các trạng thái",v:"echo \"Line 4\" >> story1.txt\ngit add story1.txt\necho \"oops\" > story1.txt\ngit status\ngit restore story1.txt\ngit restore --staged story1.txt",
+ex:["Sửa file: modified.","Đưa vào vùng chuẩn bị: staged.","Lỡ ghi đè nội dung.","Thấy story1.txt vừa “Changes to be committed” vừa “Changes not staged”.","Lấy lại bản lúc đã stage.","Đưa ra khỏi vùng chuẩn bị, nội dung vẫn giữ."]},
+bad:["git restore một file chưa từng add hay commit: Git không có bản nào để lấy lại."],
+terms:[["Modified","Đã sửa so với commit trước."],["Staged","Đã ở vùng chuẩn bị."],["git restore","Lấy lại nội dung từ vùng chuẩn bị hoặc commit."],["--staged","Đưa ra khỏi vùng chuẩn bị."]],
+sen:["git restore có từ Git 2.23 (2019). Tài liệu cũ dùng `git checkout -- file` và `git reset HEAD file` cho cùng việc.","`git diff` xem thay đổi chưa stage, `git diff --staged` xem thay đổi đã stage."]},
+{c:"2",id:"gitignore",t:".gitignore và git rm --cached",s:"Bài 7: bỏ file cá nhân ra khỏi kho",
+mem:"Lỡ add file riêng: git rm --cached file; muốn Git bỏ qua mãi: ghi tên vào .gitignore.",
+easy:"Có file bạn không muốn đưa vào kho: ghi chú cá nhân, log, file build, mật khẩu. Nếu lỡ đưa vào vùng chuẩn bị, dùng git rm --cached để Git thôi theo dõi nhưng vẫn giữ file trên máy. Để Git bỏ qua vĩnh viễn, ghi tên file vào .gitignore và commit chính file .gitignore.",
+ana:".gitignore như tấm biển “đồ cá nhân, không kiểm kê” dán lên ngăn kéo: người kiểm kê đi ngang sẽ bỏ qua.",
+ex:["Tạo notes.txt ghi ý tưởng riêng, rồi `git add .` lỡ đưa cả nó vào.","`git rm --cached notes.txt` bỏ khỏi Git, file vẫn còn; `--force` (-f) thì xóa luôn file.","Thêm notes.txt vào .gitignore: git status không còn thấy notes.txt, nhưng thấy .gitignore mới.","Nên commit .gitignore để cả nhóm dùng chung: thư mục cache, log, file build tạm…"],
+code:{cap:"Bỏ qua file ghi chú",v:"git rm --cached notes.txt\necho \"notes.txt\" >> .gitignore\necho \"*.log\" >> .gitignore\ngit add .gitignore\ngit commit -m \"Ignore personal notes and logs\"",
+ex:["Thôi theo dõi, giữ file trên máy.","Bảo Git bỏ qua notes.txt.","Bỏ qua mọi file đuôi .log.","Đưa .gitignore vào vùng chuẩn bị.","Commit để cả nhóm dùng chung."]},
+bad:["Commit file chứa mật khẩu rồi mới thêm vào .gitignore: file vẫn nằm trong lịch sử, phải đổi mật khẩu ngay."],
+fix:["Phụ đề nói git rm “phải” kèm --cached hoặc --force. Thực ra `git rm file` không cần cờ: xóa file khỏi cả thư mục và Git; `--cached` giữ file trên máy; `-f` chỉ cần khi file đang có thay đổi đã stage."],
+terms:[[".gitignore","Danh sách mẫu tên file Git bỏ qua."],["git rm --cached","Thôi theo dõi, giữ file."],["Tracked file","File Git đang theo dõi."]],
+sen:["gitignore.io và github/gitignore có sẵn mẫu cho Python, Node, Go, Java…","File đã được theo dõi thì thêm vào .gitignore cũng không có tác dụng, phải git rm --cached trước."]},
+{c:"2",id:"atomic",t:"Commit nguyên tử",s:"Bài 7: mỗi commit giải quyết một việc",
+mem:"Một commit = một việc trọn vẹn, có thể là nhiều file; tên commit nói rõ việc đó.",
+easy:"Commit nguyên tử là commit chỉ chứa một nhóm thay đổi phục vụ một mục đích: sửa một lỗi, thêm một tính năng. Không trộn việc không liên quan vào cùng commit, và không chẻ một việc ra nhiều commit.",
+ana:"Như dán nhãn thùng khi chuyển nhà: mỗi thùng một phòng, ghi rõ “bát đĩa bếp”. Một thùng lẫn sách, giày, bát thì khi cần lấy lại rất khổ.",
+ex:["Ví dụ tốt: Sarah thêm trang bìa; Max sửa nút trên thanh menu; Tej thêm tiêu đề phụ. Mỗi commit làm một việc.","Ví dụ xấu: Sarah thêm trang bìa và sửa một lỗi không liên quan; Max sửa nút và thêm tiêu đề phụ chung một commit; Tej “sửa vài lỗi và cải thiện linh tinh”; Max dùng hai commit (JS và CSS) cho cùng một lỗi.","Lợi ích: lịch sử dễ đọc với hàng nghìn commit; và revert được đúng một thay đổi gây lỗi mà không kéo theo thay đổi khác.","story1 và story2 không liên quan thì add và commit riêng từng cái; liên quan (thêm cùng một nhân vật) thì gộp chung."],
+tbl:{h:["Commit","Tốt hay xấu","Vì sao"],r:[["Add front page","Tốt","Một việc"],["Add front page and fix bug","Xấu","Hai việc không liên quan"],["Fix some bugs and improvements","Xấu","Không rõ làm gì"],["Fix button (JS) + Fix button (CSS)","Xấu","Một việc bị chẻ làm hai"]]},
+bad:["Gom cả ngày làm việc vào một commit cuối giờ."],
+terms:[["Atomic commit","Commit nguyên tử: một việc trọn vẹn."],["Revert","Đảo ngược một commit."]],
+sen:["Dùng `git add -p` để tách các thay đổi trong cùng một file ra nhiều commit.","Commit nhỏ, nguyên tử giúp code review nhanh và git bisect chính xác."]},
+{c:"2",id:"log",t:"Xem lịch sử với git log",s:"Bài 8: mã commit, tác giả, ngày, lời nhắn",
+mem:"git log xem đầy đủ; git log --oneline xem gọn mỗi commit một dòng.",
+easy:"git log liệt kê các commit: mã băm (hash), tác giả, ngày, lời nhắn. Thêm --oneline để mỗi commit chỉ một dòng.",
+ana:"Như sổ giao ca: ai, lúc nào, làm gì. --oneline như mục lục của cuốn sổ.",
+ex:["git log in mã commit (sẽ giải thích sau), tên tác giả, ngày và lời nhắn.","`git log --oneline` gọn một dòng mỗi commit.","Có nhiều cách hiển thị khác; khóa học giới thiệu dần."],
+code:{cap:"Xem lịch sử",v:"git log\ngit log --oneline\ngit log --oneline --graph --all\ngit log -p -1",
+ex:["Lịch sử đầy đủ, q để thoát.","Mỗi commit một dòng.","Vẽ cây nhánh bằng ký tự, mọi nhánh (bổ sung ngoài khóa).","Xem nội dung thay đổi của commit mới nhất."]},
+bad:["Nhầm git log với git reflog (xem chủ đề 20)."],
+fix:["Phụ đề viết `--one-line`; đúng là `--oneline` không có gạch giữa."],
+terms:[["Commit hash","Mã định danh duy nhất của commit."],["git log","Xem lịch sử commit."],["--oneline","Hiển thị gọn."]],
+sen:["`git log --author=Sarah --since=\"2 weeks ago\" -- story1.txt` lọc theo người, thời gian, file.","`git show <hash>` xem chi tiết một commit."]},
+{c:"3",id:"branch",t:"Nhánh và HEAD",s:"Bài 9: branch, checkout, HEAD",
+mem:"Nhánh chỉ là con trỏ tới commit cuối; HEAD là chỗ bạn đang đứng.",
+easy:"Nhánh (branch) cho mỗi người hay mỗi tính năng làm việc riêng mà không ảnh hưởng nhánh chính. Thực chất nhánh chỉ là con trỏ trỏ tới một commit, nên tạo nhánh rất nhẹ. HEAD là con trỏ đặc biệt cho biết bạn đang ở nhánh nào, commit nào.",
+ana:"Nhánh như dấu trang trong một cuốn sách viết chung: mỗi người kẹp dấu trang của mình. HEAD là dấu trang bạn đang cầm và đọc.",
+ex:["Không muốn người mới sửa thẳng code đang chạy (production) nên cho họ nhánh riêng; làm xong, test xong mới đưa vào master. Tên nhánh kiểu feature/signup.","`git checkout -b sarah` tạo và chuyển sang nhánh sarah; `git branch` liệt kê nhánh, dấu * là nhánh hiện tại.","Sarah commit truyện mới trên nhánh sarah: master chậm hơn một commit.","Max tạo nhánh max từ master, viết truyện thứ ba: chỉ nhánh max có.","Lệnh: `git branch tên` tạo; `git checkout tên` chuyển; `git checkout -b` tạo và chuyển; `git branch -d` xóa; `git branch` liệt kê.","HEAD trỏ tới commit cuối của nhánh đang đứng, và đi theo khi bạn chuyển nhánh."],
+code:{cap:"Làm việc với nhánh",v:"git checkout -b sarah\ngit add story2.txt\ngit commit -m \"Add second story\"\ngit checkout master\ngit branch\ngit branch -d sarah",
+ex:["Tạo nhánh sarah và chuyển sang.","Đưa truyện mới vào vùng chuẩn bị.","Commit chỉ có trên nhánh sarah.","Quay về master: story2.txt biến khỏi thư mục làm việc.","Liệt kê nhánh, * đánh dấu nhánh hiện tại.","Xóa nhánh (Git từ chối nếu chưa merge; -D để ép)."]},
+bad:["Chuyển nhánh khi còn thay đổi chưa commit: thay đổi đi theo sang nhánh mới hoặc Git từ chối; dùng stash (chủ đề 19)."],
+fix:["Phụ đề vừa tạo nhánh sarah lại nói “hiện có hai nhánh master và develop”; ý là master và sarah.","“feature forward slash signup” nghĩa là tên nhánh `feature/signup`."],
+terms:[["Branch","Nhánh, con trỏ tới commit."],["HEAD","Vị trí hiện tại của bạn."],["checkout","Chuyển nhánh."],["master, main","Nhánh mặc định."]],
+sen:["Git mới có `git switch tên` và `git switch -c tên` thay cho checkout, rõ nghĩa hơn.","GitHub và nhiều nhóm đã đổi nhánh mặc định thành main.","Thử trong sân tập: kịch bản “Nhánh của Sarah và Max”."],try:true},
+{c:"3",id:"merge",t:"Hợp nhất nhánh với git merge",s:"Bài 10: fast-forward và no fast-forward",
+mem:"Đứng ở nhánh nhận, gõ git merge nhánh-cho.",
+easy:"Xong việc trên một nhánh thì đưa thay đổi về nhánh chính bằng git merge. Đứng ở nhánh nhận (ví dụ master) rồi merge nhánh kia vào. Có hai kiểu: fast-forward khi nhánh nhận không có commit nào mới, Git chỉ dời con trỏ; no fast-forward khi cả hai đều có commit riêng, Git tạo một commit hợp nhất có hai cha.",
+ana:"Fast-forward như bạn đọc sách dừng ở chương 3, bạn của bạn đọc tới chương 5 rồi chỉ chỗ: bạn chỉ việc dời dấu trang. No fast-forward như hai người viết hai chương khác nhau, phải ngồi lại ghép thành bản chung.",
+ex:["`git checkout master` rồi `git merge feature/signup`.","Fast-forward: master không có commit thêm so với nhánh kia, Git “lười” chọn cách dễ nhất, không tạo commit mới.","No fast-forward: master có commit mà nhánh kia không có; Git tạo merge commit trên nhánh hiện tại, có hai cha."],
+code:{cap:"Đưa nhánh Sarah về master",v:"git checkout master\ngit merge sarah\ngit log --oneline --graph",
+ex:["Đứng ở nhánh nhận.","Hợp nhất nhánh sarah vào master.","Xem kết quả: đường thẳng nếu fast-forward, có chỗ nhập nếu no fast-forward."]},
+bad:["Merge ngược chiều (đứng ở sarah rồi merge master) khi định đưa sarah vào master."],
+fix:["Phụ đề nói fast-forward “gộp các commit vào nhánh hiện tại”. Chính xác hơn: không có commit nào được tạo hay chép; Git chỉ dời con trỏ nhánh tới commit mới nhất."],
+terms:[["git merge","Hợp nhất nhánh."],["Fast-forward","Chỉ dời con trỏ."],["Merge commit","Commit có hai cha."],["Merge conflict","Hai nhánh sửa cùng chỗ, phải xử lý tay."]],
+sen:["`git merge --no-ff` ép tạo merge commit để giữ dấu vết nhánh tính năng.","Xung đột: sửa các đoạn giữa <<<<<<< và >>>>>>>, git add, git commit; `git merge --abort` để hủy.","Thử trong sân tập: hai kịch bản fast-forward và no fast-forward."],try:true},
+{c:"4",id:"remote",t:"Kết nối kho từ xa",s:"Bài 11: git remote add origin",
+mem:"git remote add origin <URL> một lần; git remote -v để kiểm tra.",
+easy:"Kho từ xa nằm trên GitHub, GitLab, Bitbucket… Mỗi kho có một URL (connection string). git remote add đặt cho URL đó một tên tắt, thường là origin, để từ đó push và fetch không cần gõ URL.",
+ana:"origin như lưu số điện thoại vào danh bạ với tên “Văn phòng”: từ đó gọi “Văn phòng” thay vì nhớ số.",
+ex:["Tạo kho trên GitHub sẽ có URL; `git remote add origin URL` thêm vào dự án cục bộ.","`git remote -v` liệt kê, mỗi kho hai dòng: fetch và push cùng URL."],
+code:{cap:"Thêm kho từ xa và đẩy lần đầu",v:"git remote add origin git@github.com:sarah/story-blog.git\ngit remote -v\ngit push -u origin master",
+ex:["Đặt tên origin cho URL kho trên GitHub.","Kiểm tra: origin (fetch) và origin (push).","Đẩy master lên và ghi nhớ liên kết (bổ sung: bài push không có trong phụ đề)."]},
+bad:["Thêm origin hai lần: lỗi “remote origin already exists”; dùng `git remote set-url origin URL` để đổi."],
+terms:[["Remote","Kho từ xa."],["origin","Tên mặc định của kho từ xa chính."],["Connection string","URL của kho từ xa."],["git push","Đẩy commit lên kho từ xa."]],
+sen:["URL SSH (git@github.com:...) cần khóa SSH; URL HTTPS cần token, GitHub không còn nhận mật khẩu tài khoản.","Kho fork thường có hai remote: origin (bản của bạn) và upstream (bản gốc)."]},
+{c:"4",id:"clone",t:"Sao kho về bằng git clone",s:"Bài 12: nhận dự án có sẵn",
+mem:"Người mới vào dự án: git clone URL, cd vào, git log để thấy toàn bộ lịch sử.",
+easy:"Thành viên mới không cần git init; chỉ cần git clone với URL của kho từ xa để tải toàn bộ code và lịch sử về máy. Git tự tạo thư mục cùng tên kho và tự đặt origin.",
+ana:"Như photo cả cuốn sổ giao ca, kể cả các trang cũ, để bắt đầu làm việc ngay.",
+ex:["Trên GitHub bấm nút Code (khóa học gọi là nút Clone màu xanh), copy đường dẫn SSH.","`git clone` đường dẫn đó; Git tạo thư mục cùng tên kho.","cd vào thư mục, `git log` thấy toàn bộ lịch sử."],
+code:{cap:"Nhận dự án",v:"git clone git@github.com:kodekloud/story-blog.git\ncd story-blog\ngit log --oneline\ngit remote -v",
+ex:["Tải kho về.","Vào thư mục vừa tạo.","Thấy đủ lịch sử.","origin đã được đặt sẵn."]},
+bad:["Clone vào bên trong một kho Git khác: kho lồng kho, dễ rối."],
+terms:[["git clone","Sao kho từ xa về máy."],["SSH URL","Địa chỉ kho dạng git@host:user/repo.git."]],
+sen:["`git clone --depth 1` chỉ lấy commit mới nhất, nhanh hơn cho CI.","Trong GitHub Actions, bước actions/checkout làm đúng việc clone này."]},
+{c:"4",id:"fetch-pull",t:"Cập nhật với fetch và pull",s:"Bài 13: lấy thay đổi của người khác",
+mem:"git pull = git fetch + git merge.",
+easy:"Kho cục bộ không tự biết kho từ xa vừa thay đổi. git fetch tải các commit mới về (vào nhánh theo dõi origin/master) mà chưa đụng tới nhánh của bạn. Sau đó git merge origin/master để cập nhật. git pull làm cả hai bước một lần.",
+ana:"fetch như tải báo về để trên bàn; merge như đọc và ghi chú vào sổ của mình. pull là tải về và ghi luôn.",
+ex:["Trên kho từ xa, nhánh origin/sarah vừa được merge vào origin/master; máy bạn chưa biết.","`git fetch origin master` cập nhật origin/master trên máy.","`git merge origin/master` khi đang ở master để nhánh cục bộ theo kịp.","`git pull origin master` làm fetch và merge cùng lúc."],
+code:{cap:"Theo kịp kho từ xa",v:"git checkout master\ngit fetch origin\ngit log --oneline master..origin/master\ngit merge origin/master\ngit pull origin master",
+ex:["Đứng ở master.","Tải commit mới, chưa đổi nhánh của bạn.","Xem các commit sắp nhận về (bổ sung ngoài khóa).","Hợp nhất vào master cục bộ.","Hoặc làm hai bước trên bằng một lệnh."]},
+bad:["Pull khi đang có thay đổi chưa commit: dễ xung đột; commit hoặc stash trước."],
+fix:["Phụ đề nói `git fetch master`; đúng là `git fetch origin master` (hoặc chỉ `git fetch origin`). Tham số đầu tiên của fetch là tên kho từ xa, không phải tên nhánh."],
+terms:[["git fetch","Tải commit mới, không hợp nhất."],["origin/master","Nhánh theo dõi bản master trên kho từ xa."],["git pull","Fetch rồi merge."]],
+sen:["`git pull --rebase` thay merge bằng rebase để lịch sử thẳng; đặt mặc định: `git config --global pull.rebase true`.","`git fetch --prune` xóa nhánh theo dõi của các nhánh đã bị xóa trên kho từ xa."]},
+{c:"4",id:"fork-pr",t:"Fork và pull request",s:"Bài 14: đóng góp cho dự án không phải của mình",
+mem:"Fork → clone bản fork → tạo nhánh, commit, push → mở pull request về kho gốc.",
+easy:"Dự án mã nguồn mở có hàng triệu người đóng góp nhưng không ai được push thẳng. Bạn fork (tạo bản sao kho trên tài khoản của mình), làm việc trên bản sao, rồi mở pull request đề nghị kho gốc nhận thay đổi. Người duy trì duyệt, góp ý, và merge nếu đồng ý.",
+ana:"Như góp ý sửa sách cho nhà xuất bản: bạn photo một bản (fork), sửa trên bản của mình, gửi bản sửa kèm thư (pull request). Biên tập viên đọc và quyết định có in vào bản chính không.",
+ex:["Nhóm nhỏ ai cũng có quyền push; dự án lớn thì không.","Fork tạo bản sao của riêng bạn, thử nghiệm thoải mái không ảnh hưởng dự án gốc.","Có gì muốn đóng góp thì tạo pull request; người duyệt góp ý; maintainer chấp thuận thì merge vào kho gốc."],
+tbl:{h:["Cách","Khi nào","Quyền cần có"],r:[["Nhánh + pull request trong cùng kho","Thành viên của dự án","Quyền push"],["Fork + pull request","Người ngoài, mã nguồn mở","Chỉ cần đọc được kho"]]},
+bad:["Gửi một pull request khổng lồ trộn nhiều việc: khó duyệt, dễ bị từ chối."],
+terms:[["Fork","Bản sao kho trên tài khoản của bạn."],["Pull request (PR)","Đề nghị hợp nhất thay đổi, kèm duyệt."],["Maintainer","Người duy trì dự án."],["Upstream","Kho gốc."]],
+sen:["Giữ fork cập nhật: `git remote add upstream URL-gốc`, `git fetch upstream`, `git rebase upstream/main`.","Bảo vệ nhánh main: bắt buộc PR, bắt buộc CI xanh và ít nhất một người duyệt."]},
+{c:"5",id:"rebase",t:"Rebase",s:"Bài 15: đặt nhánh lên trên nhánh khác",
+mem:"rebase chép commit sang chỗ mới với mã mới: dùng cho nhánh của riêng bạn, đừng rebase nhánh người khác đang dùng.",
+easy:"Sarah làm truyện dài trên nhánh riêng; trong lúc đó master có thêm commit. Để cập nhật, có thể merge master vào nhánh của Sarah (tạo merge commit), hoặc rebase: nhấc các commit của Sarah lên đặt trên đầu master. Rebase cho lịch sử thẳng, nhưng tạo commit mới với mã mới, tức là viết lại lịch sử.",
+ana:"Merge như ghi thêm phụ lục “đã cập nhật theo bản chính ngày…”. Rebase như viết lại các chương của bạn như thể bạn bắt đầu viết sau khi bản chính đã có các chương mới.",
+ex:["Đứng ở nhánh sarah, `git rebase master`.","Mỗi commit có mã băm duy nhất. Merge không đổi mã của commit nào; rebase chép commit nên mã thay đổi.","Rebase không để lại merge commit nên khó biết nhánh đã được rebase lúc nào, gây khó chịu khi làm nhóm."],
+tbl:{h:["","Merge","Rebase"],r:[["Commit mới","Một merge commit","Chép lại mọi commit của nhánh"],["Mã commit cũ","Giữ nguyên","Thay đổi"],["Lịch sử","Có nhánh rẽ, nhập","Một đường thẳng"],["An toàn với nhánh đã chia sẻ","Có","Không"]]},
+code:{cap:"Đưa nhánh Sarah lên đầu master",v:"git checkout sarah\ngit rebase master\ngit log --oneline --graph --all",
+ex:["Đứng ở nhánh cần dời.","Chép các commit của sarah lên trên master.","Lịch sử giờ là một đường thẳng."]},
+bad:["Rebase nhánh đã push và người khác đang dùng: lịch sử của họ lệch với của bạn, phải ép push và gây rối."],
+terms:[["git rebase","Đặt các commit của nhánh lên trên nhánh khác."],["Rewrite history","Viết lại lịch sử: thay đổi mã commit."]],
+sen:["Đã rebase nhánh của riêng bạn rồi push: dùng `git push --force-with-lease` thay cho --force để không ghi đè việc của người khác.","Xung đột trong lúc rebase: sửa, `git add`, `git rebase --continue`; hoặc `git rebase --abort`.","Thử trong sân tập: kịch bản “Rebase nhánh Sarah”, để ý commit cũ mờ đi."],try:true},
+{c:"5",id:"rebase-i",t:"Rebase tương tác",s:"Bài 16: gộp commit với squash",
+mem:"git rebase -i HEAD~4, đổi pick thành squash cho các commit cần gộp.",
+easy:"git rebase -i cho sửa lịch sử của nhánh trước khi chia sẻ: gộp nhiều commit lặt vặt thành một (squash), đổi thứ tự, sửa lời nhắn, bỏ commit. Git mở danh sách commit trong trình soạn thảo; bạn đổi từ khóa ở đầu mỗi dòng.",
+ana:"Như biên tập bản nháp trước khi nộp: gộp ba đoạn “sửa chính tả”, “sửa tiếp”, “sửa nốt” vào đoạn chính, để bản nộp gọn gàng.",
+ex:["Trên nhánh tính năng có bốn commit đều về truyện thứ hai, lẽ ra chỉ nên là một.","`git rebase -i HEAD~4` mở danh sách bốn commit gần nhất, kèm hướng dẫn các lệnh.","Giữ dòng đầu là pick, đổi ba dòng sau thành squash, lưu và thoát.","Kết quả: một commit chứa thay đổi của cả bốn."],
+code:{cap:"Danh sách trong trình soạn thảo",v:"git rebase -i HEAD~4\npick   a1b2c3d Changes to second story\nsquash e4f5a6b Fix typo in second story\nsquash 7c8d9e0 Add ending to second story\nsquash 1f2a3b4 More changes to second story",
+ex:["Mở rebase tương tác cho 4 commit gần nhất.","Giữ commit đầu.","Gộp vào commit phía trên.","Gộp tiếp.","Gộp tiếp. Lưu, thoát, rồi sửa lời nhắn chung."]},
+bad:["Rebase tương tác các commit đã push lên nhánh dùng chung."],
+fix:["Phụ đề nói “HEAD-4” và “bốn commit đầu tiên”. Đúng là `HEAD~4` (dấu ngã), nghĩa là bốn commit gần nhất tính từ HEAD, không phải bốn commit đầu của kho."],
+terms:[["Interactive rebase","Rebase cho phép sửa từng commit."],["pick, squash","Giữ commit; gộp vào commit trước."],["HEAD~4","Commit cách HEAD 4 bước."]],
+sen:["Các lệnh khác: reword (sửa lời nhắn), edit (dừng để sửa), drop (bỏ), fixup (gộp, bỏ lời nhắn).","Mẹo: `git commit --fixup <hash>` rồi `git rebase -i --autosquash` để Git tự xếp."]},
+{c:"5",id:"cherry-pick",t:"Cherry-pick",s:"Bài 17: lấy đúng một commit từ nhánh khác",
+mem:"git cherry-pick <hash> chép một commit sang nhánh hiện tại.",
+easy:"Khi chỉ cần một thay đổi cụ thể từ nhánh khác mà không muốn kéo theo cả nhánh, dùng cherry-pick với mã của commit đó. Git tạo một bản sao của commit trên nhánh bạn đang đứng.",
+ana:"Như hái đúng một quả anh đào chín trên cành, không bẻ cả cành về.",
+ex:["Đang ở master, muốn lấy thay đổi trong commit về truyện đầu tiên trên nhánh sarah, không lấy phần còn lại.","`git cherry-pick <hash>`: master có một bản sao của commit đó, với mã mới."],
+code:{cap:"Lấy một commit",v:"git log sarah --oneline\ngit checkout master\ngit cherry-pick 3f2a1c9",
+ex:["Tìm mã commit cần lấy trên nhánh sarah.","Đứng ở nhánh nhận.","Chép commit đó sang master."]},
+bad:["Cherry-pick hàng loạt thay vì merge: cùng một thay đổi xuất hiện hai lần với hai mã khác nhau, sau này merge dễ xung đột."],
+fix:["Phụ đề viết `git cherrypick`; tên lệnh đúng có gạch nối: `git cherry-pick`."],
+terms:[["Cherry-pick","Chép một commit sang nhánh khác."]],
+sen:["Dùng nhiều nhất khi đưa một bản sửa lỗi gấp (hotfix) từ main về nhánh release cũ.","`git cherry-pick -x` ghi thêm “cherry picked from commit …” vào lời nhắn để dễ truy vết.","Thử trong sân tập: kịch bản “Cherry-pick”."],try:true},
+{c:"6",id:"revert-reset",t:"Revert và reset",s:"Bài 18: hai cách hoàn tác commit",
+mem:"Đã chia sẻ thì revert (thêm commit đảo ngược); chưa chia sẻ thì reset (lùi con trỏ).",
+easy:"git revert tạo một commit mới làm ngược lại thay đổi của commit cũ, lịch sử giữ nguyên. git reset lùi con trỏ nhánh về commit trước: --soft giữ lại thay đổi trong vùng chuẩn bị để commit lại, --hard xóa sạch thay đổi.",
+ana:"Revert như in thông báo đính chính trên số báo sau. Reset như xé trang nhật ký đi: --soft là xé nhưng giữ tờ giấy để viết lại, --hard là xé và đốt.",
+ex:["Muốn bỏ commit “Added third story”: `git revert` tạo commit mới xóa file third story, commit cũ vẫn nằm trong lịch sử.","`git reset --soft HEAD~1`: nhánh sarah lùi về commit trước; git status vẫn thấy thay đổi của third story, sẵn sàng commit lại.","`git reset --hard HEAD~1`: file third story biến mất hoàn toàn."],
+tbl:{h:["Lệnh","Lịch sử","Thay đổi của commit","Dùng khi"],r:[["git revert <hash>","Thêm commit mới","Bị đảo ngược","Nhánh đã chia sẻ"],["git reset --soft HEAD~1","Lùi một commit","Còn trong vùng chuẩn bị","Muốn commit lại cho đẹp"],["git reset --hard HEAD~1","Lùi một commit","Mất khỏi thư mục làm việc","Bỏ hẳn, nhánh chưa chia sẻ"]]},
+code:{cap:"Hoàn tác",v:"git revert 3f2a1c9\ngit reset --soft HEAD~1\ngit status\ngit reset --hard HEAD~1",
+ex:["Tạo commit đảo ngược commit 3f2a1c9.","Lùi một commit, giữ thay đổi đã stage.","Thấy thay đổi vẫn còn.","Lùi một commit và xóa thay đổi."]},
+bad:["reset --hard trên nhánh đã push rồi ép push: mất việc của đồng đội.","reset --hard khi còn thay đổi chưa commit: mất luôn, reflog cũng không cứu được."],
+fix:["Phụ đề nói reset “nhận số lượng commit”. Cú pháp thật là một vị trí commit: `git reset --soft HEAD~1` (một commit trước HEAD), hoặc một mã commit."],
+terms:[["git revert","Tạo commit đảo ngược."],["git reset --soft","Lùi, giữ thay đổi đã stage."],["git reset --hard","Lùi, xóa thay đổi."],["git reset --mixed","Mặc định: lùi, giữ thay đổi nhưng bỏ khỏi vùng chuẩn bị."]],
+sen:["`git revert -m 1 <merge-hash>` để revert một merge commit.","`git commit --amend` sửa commit cuối nhanh hơn reset --soft rồi commit lại.","Thử trong sân tập: “git revert HEAD” và “git reset --hard HEAD~1”."],try:true},
+{c:"6",id:"stash",t:"Cất tạm với git stash",s:"Bài 19: dọn chỗ để sửa việc gấp",
+mem:"git stash cất thay đổi dở; git stash pop lấy lại.",
+easy:"Đang làm dở mà phải chuyển nhánh sửa việc gấp, chưa muốn commit nửa vời: git stash cất mọi thay đổi trong thư mục làm việc vào một ngăn xếp, để thư mục sạch. Xong việc thì git stash pop lấy lại.",
+ana:"Như dồn đồ đang làm dở trên bàn vào một ngăn kéo để tiếp khách gấp; khách về thì lấy ra bày lại. Ngăn kéo là chồng sách: cái cất sau nằm trên.",
+ex:["Đang viết truyện thứ ba trên nhánh sarah thì có báo lỗi chính tả gấp ở truyện một trên master.","`git stash` cất thay đổi; chuyển sang master sửa và commit.","Quay lại sarah, `git stash pop` lấy thay đổi về.","Stash xếp chồng; `git stash list` liệt kê; `git stash show stash@{1}` xem nội dung; `git stash pop stash@{1}` lấy một cái cụ thể."],
+code:{cap:"Sửa gấp giữa chừng",v:"git stash\ngit checkout master\ngit commit -am \"Fix typo in first story\"\ngit checkout sarah\ngit stash list\ngit stash pop",
+ex:["Cất thay đổi dở, thư mục sạch.","Sang master.","Sửa xong, commit (sau khi sửa file).","Về nhánh sarah.","Xem các lần cất: stash@{0}…","Lấy lần cất mới nhất ra và xóa khỏi chồng."]},
+bad:["Quên mất đã stash; stash tích tụ hàng chục cái không tên."],
+terms:[["git stash","Cất tạm thay đổi."],["stash pop","Lấy ra và xóa khỏi chồng."],["stash@{n}","Lần cất thứ n."]],
+sen:["`git stash push -m \"truyện 3 dở\"` đặt tên cho dễ nhớ; `-u` cất cả file mới chưa theo dõi.","`git stash apply` lấy ra nhưng vẫn giữ trong chồng."]},
+{c:"6",id:"reflog",t:"Cứu dữ liệu với git reflog",s:"Bài 20: khi tưởng đã mất hết",
+mem:"Lỡ reset --hard: git reflog tìm vị trí cũ, rồi git reset --hard HEAD@{1}.",
+easy:"git reflog ghi lại mọi lần HEAD di chuyển: commit, merge, reset, rebase, checkout. Lỡ reset --hard mất commit quan trọng, reflog vẫn nhớ trước đó HEAD ở đâu; reset về vị trí đó là cứu được.",
+ana:"git log là cuốn album ảnh đã chọn; reflog là camera an ninh ghi lại mọi bước bạn đi, kể cả những lần bạn xóa ảnh khỏi album.",
+ex:["Sarah reset --hard một commit tưởng không cần, rồi nhận ra nó quan trọng.","`git reflog` liệt kê các bước; trạng thái trước lần reset là HEAD@{1}.","`git reset --hard HEAD@{1}` đưa kho về như cũ; chính thao tác này cũng được ghi vào reflog.","git log chỉ cho thông tin về commit; reflog cho thông tin về trạng thái của kho."],
+code:{cap:"Cứu commit sau reset --hard",v:"git reset --hard HEAD~1\ngit reflog\ngit reset --hard HEAD@{1}\ngit log --oneline",
+ex:["Lỡ tay: commit cuối biến mất khỏi nhánh.","Thấy dòng HEAD@{1}: commit trước lần reset.","Đưa nhánh về đó.","Commit đã trở lại."]},
+bad:["Hoảng và xóa cả kho clone lại: mất luôn reflog vì nó chỉ nằm trên máy bạn.","Trông cậy reflog cho thay đổi chưa từng commit: reflog chỉ nhớ commit."],
+fix:["Phụ đề đọc vị trí là “HEAD^1”. Đúng là `HEAD@{1}`: HEAD^1 là cha của commit hiện tại, còn HEAD@{1} là vị trí HEAD một bước trước theo reflog."],
+terms:[["git reflog","Nhật ký mọi lần HEAD di chuyển."],["HEAD@{n}","Vị trí HEAD n bước trước."],["HEAD~n, HEAD^","Tổ tiên thứ n, cha của commit hiện tại."]],
+sen:["Reflog là cục bộ và mặc định giữ khoảng 90 ngày; commit không còn tham chiếu sẽ bị dọn sau đó.","Muốn chắc ăn trước thao tác nguy hiểm: `git branch backup` tạo nhánh dự phòng, rẻ và nhanh.","Thử trong sân tập: “Reset rồi cứu bằng reflog”."],try:true}
+];
+const by=Object.fromEntries(L.map(l=>[l.id,l]));
+L.forEach((l,i)=>{l.n=String(i+1).padStart(2,"0")});
+document.getElementById("map6").innerHTML=CH.map(([k,t,r])=>{const ls=L.filter(l=>l.c===k);return `<div class="ch"><h3><i>${k}</i>${esc(t)}</h3><p class="les">${esc(r)} · ${ls.length} chủ đề</p>${ls.map(l=>`<a class="chip" href="#b-${l.id}"><b>${l.n}</b><span>${esc(l.t)}</span></a>`).join("")}</div>`}).join("");
+const li=a=>`<ul>${a.map(x=>`<li>${md(x)}</li>`).join("")}</ul>`;
+let html="";
+L.forEach((f,i)=>{
+ if(i===0||L[i-1].c!==f.c){const ch=CH.find(c=>c[0]===f.c);html+=`<div class="chhead band" style="padding-block:18px"><div class="wrap"><h2>Chương ${ch[0]}: ${esc(ch[1])}</h2><span>${esc(ch[2])}</span></div></div>`}
+ html+=`<article class="fx band" id="b-${f.id}"><div class="wrap">
+<aside><div class="num">${f.n}</div><h3>${esc(f.t)}</h3><p class="rule">${esc(f.s)}</p><span class="stage">Chương ${f.c}</span><div class="mem"><small>Nhớ một câu</small>${esc(f.mem)}</div>${f.try?`<a class="try" href="#san-tap">Thử trong sân tập ↑</a>`:""}</aside>
+<div class="body">
+<div class="easy"><b>Hiểu đơn giản</b><p>${esc(f.easy)}</p></div>
+<div class="note full"><b>Ví von đời thường</b>${esc(f.ana)}</div>
+<div class="box full"><h4>Chuyện gì xảy ra trong khóa học</h4>${li(f.ex)}</div>
+${f.tbl?`<div class="full scroll"><table class="tb"><thead><tr>${f.tbl.h.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${f.tbl.r.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}
+${f.code?`<div class="code"><div class="cap">${esc(f.code.cap)}</div><pre><code>${esc(f.code.v)}</code></pre><button class="copy" type="button" data-i="${i}">Copy</button><ol>${f.code.ex.map(x=>`<li>${md(x)}</li>`).join("")}</ol></div>`:""}
+${f.fix?`<div class="box fixn"><h4>Đính chính so với phụ đề</h4>${li(f.fix)}</div>`:""}
+<div class="box bad"><h4>Sai lầm thường gặp</h4>${li(f.bad)}</div>
+<div class="box"><h4>Thuật ngữ trong bài</h4><dl class="tl2">${f.terms.map(t=>`<div><dt>${esc(t[0])}</dt><dd>${esc(t[1])}</dd></div>`).join("")}</dl></div>
+<div class="box sen"><h4>Nâng cao: góc senior</h4>${li(f.sen)}</div>
+</div></div></article>`});
+document.getElementById("cards").innerHTML=html;
+const copyTo=(b,v)=>{try{navigator.clipboard.writeText(v).then(()=>{b.textContent="Đã copy";setTimeout(()=>{b.textContent="Copy"},1500)},()=>{b.textContent="Không copy được"})}catch(err){b.textContent="Không copy được"}};
+document.getElementById("cards").addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)return;copyTo(b,L[+b.dataset.i].code.v)});
+
+const CS=[
+["Bắt đầu",[["git --version","Kiểm tra cài đặt"],["git config --global user.name \"Tên\"","Danh tính tác giả"],["git init","Tạo kho"],["git clone URL","Sao kho về"]]],
+["Lưu thay đổi",[["git status","Trạng thái"],["git add file  git add .","Đưa vào vùng chuẩn bị"],["git commit -m \"...\"","Tạo commit"],["git commit -am \"...\"","Add file đã theo dõi rồi commit"],["git restore file","Bỏ sửa đổi"],["git restore --staged file","Bỏ khỏi vùng chuẩn bị"],["git rm --cached file","Thôi theo dõi, giữ file"],["git log --oneline","Lịch sử gọn"]]],
+["Nhánh",[["git branch","Liệt kê"],["git branch tên  git branch -d tên","Tạo, xóa"],["git checkout tên","Chuyển nhánh"],["git checkout -b tên","Tạo và chuyển"],["git merge nhánh","Hợp nhất vào nhánh hiện tại"]]],
+["Kho từ xa",[["git remote add origin URL","Thêm kho từ xa"],["git remote -v","Liệt kê"],["git push -u origin nhánh","Đẩy lên"],["git fetch origin","Tải về, chưa hợp nhất"],["git pull origin master","Tải về và hợp nhất"]]],
+["Viết lại lịch sử",[["git rebase master","Đặt nhánh lên đầu master"],["git rebase -i HEAD~4","Sửa 4 commit gần nhất"],["git cherry-pick <hash>","Chép một commit"]]],
+["Hoàn tác và cứu",[["git revert <hash>","Commit đảo ngược"],["git reset --soft HEAD~1","Lùi, giữ thay đổi"],["git reset --hard HEAD~1","Lùi, xóa thay đổi"],["git stash  git stash pop","Cất tạm, lấy lại"],["git stash list  git stash show stash@{1}","Xem các lần cất"],["git reflog  git reset --hard HEAD@{1}","Cứu sau khi lỡ tay"]]]];
+document.getElementById("cheat").innerHTML=CS.map(([h,rows])=>`<div class="ct"><h3>${esc(h)}</h3><table>${rows.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td></tr>`).join("")}</table></div>`).join("");
+
+const G=[];L.forEach(l=>l.terms.forEach(t=>G.push([t[0],t[1],l.id])));
+G.sort((a,b)=>a[0].localeCompare(b[0],"vi"));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d");
+const gl=document.getElementById("glist"),gq=document.getElementById("gq");
+const drawG=()=>{const q=norm(gq.value.trim());const r=G.filter(g=>!q||norm(g[0]+" "+g[1]).includes(q));gl.innerHTML=r.map(g=>`<div class="gi"><b>${esc(g[0])}</b><a href="#b-${g[2]}">Chủ đề ${by[g[2]].n}</a><p>${esc(g[1])}</p></div>`).join("");document.getElementById("gempty").hidden=r.length>0};
+gq.addEventListener("input",drawG);drawG();
+
+const Q=[
+["kho-va-vung","Bạn vừa sửa story1.txt nhưng chưa làm gì thêm. File đang ở đâu?",["Vùng chuẩn bị","Thư mục làm việc (modified)","Kho từ xa"],1,"Chỉ git add mới đưa vào vùng chuẩn bị."],
+["commit-dau","git status báo story1.txt là Untracked files. Nghĩa là gì?",["File bị lỗi","Git thấy file nhưng chưa được bảo theo dõi","File đã commit"],1,"Cần git add để Git bắt đầu theo dõi."],
+["commit-dau","git commit -am \"msg\" với một file hoàn toàn mới chưa add thì sao?",["File mới được commit","File mới không vào commit","Git báo lỗi cú pháp"],1,"-a chỉ tự stage file đã được theo dõi; file mới vẫn phải git add."],
+["trang-thai","Lỡ đưa story1.txt vào vùng chuẩn bị, muốn bỏ ra nhưng giữ nội dung?",["git restore --staged story1.txt","git rm story1.txt","git reset --hard"],0,"--staged chỉ bỏ khỏi vùng chuẩn bị."],
+["gitignore","Muốn Git thôi theo dõi notes.txt nhưng không xóa file?",["git rm notes.txt","git rm --cached notes.txt","git restore notes.txt"],1,"--cached giữ file trên máy; nhớ thêm vào .gitignore."],
+["atomic","Commit nào đúng tinh thần commit nguyên tử?",["Add front page and fix login bug","Fix some bugs and improvements","Add subtitle to landing page"],2,"Một việc, mô tả rõ."],
+["branch","Nhánh trong Git thực chất là gì?",["Một bản sao của toàn bộ code","Con trỏ tới một commit","Một thư mục riêng"],1,"Vì vậy tạo nhánh gần như tức thì."],
+["merge","master không có commit nào mới kể từ khi tạo nhánh sarah. git merge sarah trên master sẽ là gì?",["Fast-forward","No fast-forward, tạo merge commit","Xung đột"],0,"Git chỉ dời con trỏ master lên."],
+["remote","Lệnh nào cho biết origin trỏ tới URL nào?",["git remote -v","git log","git status"],0,"Hiện URL fetch và push của mỗi remote."],
+["fetch-pull","git pull tương đương với gì?",["git fetch + git merge","git push + git merge","git clone + git fetch"],0,"Tải về rồi hợp nhất."],
+["fork-pr","Muốn đóng góp cho dự án mã nguồn mở bạn không có quyền push?",["Clone rồi push thẳng","Fork, sửa trên bản fork, mở pull request","Gửi email file zip"],1,"Pull request để maintainer duyệt và merge."],
+["rebase","Điều gì xảy ra với mã commit khi rebase?",["Giữ nguyên","Các commit được chép lại với mã mới","Bị xóa hết"],1,"Rebase viết lại lịch sử; merge thì không."],
+["rebase-i","Gộp 4 commit gần nhất thành một?",["git rebase -i HEAD~4 rồi đổi pick thành squash","git merge --squash HEAD-4","git reset --hard HEAD~4"],0,"Giữ pick ở dòng đầu, squash các dòng sau."],
+["revert-reset","Commit lỗi đã push lên nhánh chung. Cách an toàn để hoàn tác?",["git reset --hard HEAD~1 rồi push --force","git revert <hash>","Xóa kho"],1,"Revert thêm commit mới, không viết lại lịch sử người khác đang dùng."],
+["reflog","Lỡ git reset --hard mất commit. Cứu thế nào?",["Không cứu được","git reflog rồi git reset --hard HEAD@{1}","git stash pop"],1,"Reflog nhớ vị trí trước lần reset."]];
+const qz=document.getElementById("quiz");let ans={};
+const drawQ=()=>{qz.innerHTML=Q.map((q,i)=>`<div class="qq"><h3><b>${by[q[0]].n}</b>${esc(q[1])}</h3><div class="opts">${q[2].map((o,j)=>{const a=ans[i];const cls=a===undefined?"":(j===q[3]?"ok":(j===a?"no":""));return `<button class="opt ${cls}" type="button" data-q="${i}" data-o="${j}" ${a!==undefined?"disabled":""}>${esc(o)}</button>`}).join("")}</div>${ans[i]!==undefined?`<p class="exp"><b>${ans[i]===q[3]?"Chính xác.":"Chưa đúng."}</b> ${esc(q[4])} <a href="#b-${q[0]}">Xem lại chủ đề ${by[q[0]].n}</a></p>`:""}</div>`).join("");
+ const done=Object.keys(ans).length,right=Object.entries(ans).filter(([i,a])=>Q[i][3]===a).length;
+ document.getElementById("qsc").textContent=right+"/"+Q.length;
+ document.getElementById("qmsg").textContent=done===Q.length?(right===Q.length?"Xuất sắc, bạn đã là lập trình viên không sợ Git.":"Đúng "+right+" trên "+Q.length+" câu. Xem lại chủ đề bị sai qua đường link dưới mỗi câu."):"Đúng "+right+" câu, đã làm "+done+" câu.";};
+qz.addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;ans[+b.dataset.q]=+b.dataset.o;const y=window.scrollY;drawQ();try{window.scrollTo(0,y)}catch(err){}});
+document.getElementById("qreset").addEventListener("click",()=>{ans={};drawQ()});
+drawQ();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux Basics Sổ tay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: sổ tay kỹ thuật kể chuyện, người mới đọc được, người đi làm vẫn thấy chính xác
+   IDEA cuốn nhật ký 3 tuần của thực tập sinh Bob: lịch đếm ngược tới buổi demo, mỗi sự cố mở ra một chương
+   PICTURE dòng thời gian 24/6 → 15/7 với từng sự cố và chương học tương ứng
+   COLOUR trắng, mực đen, cam đất #c2410c, vùng nhạt #fff1e8, vàng ghi chú #fff4cc, đỏ #be123c cho đính chính
+   TYPE Space Grotesk 600 + Inter, JetBrains Mono cho lệnh
+   LAYOUT dải tiêu đề, dòng thời gian toàn chiều rộng, bản đồ chương, thẻ bài; phone xếp dọc */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16100c);--ink:light-dark(#14100d,#f3ece6);--mute:light-dark(#5a4f47,#b3a499);--co:light-dark(#c2410c,#fb8c4c);--pale:light-dark(#fff1e8,#2a1c13);--note:light-dark(#fff4cc,#2a2410);--noteRule:light-dark(#e8c95a,#6b5a1e);--rule:light-dark(#ecd9cb,#3a2a20);--bad:light-dark(#be123c,#ff7a93);--good:light-dark(#0b7a53,#3fd29b);--code:light-dark(#1c1410,#0b0705)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,3vw,36px);text-wrap:balance}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.lead{color:var(--mute);max-width:72ch;margin:10px 0 0}
+pre,.scroll{overflow-x:auto}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
+p code,li code,td code,dd code{background:var(--pale);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--co)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.strip{background:light-dark(#c2410c,#5a2208);color:#fff}
+.strip .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 48px;align-items:end}
+.strip h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
+.strip p{margin:14px 0 0;max-width:62ch;font-size:17px}
+.back{display:inline-flex;align-items:center;min-height:40px;color:#fff;font-weight:600;font-size:14.5px;margin-bottom:14px;text-decoration:none;border-bottom:1px solid #ffffff80}
+.back:hover,.back:focus-visible{border-bottom-color:#fff;outline:none}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ffffff55}
+.facts div{padding:12px 12px 0 0}
+.facts b{display:block;font:600 clamp(24px,3vw,32px)/1 "Space Grotesk",sans-serif}
+.facts span{font-size:13px}
+@media(max-width:760px){.strip .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="strip band">
+ <div class="wrap">
+  <div>
+   <a class="back" href="index.html">← Thư viện khóa học</a>
+   <h1>Linux cơ bản: 3 tuần của thực tập sinh Bob</h1>
+   <p>Tóm tắt khóa Linux Basics Course &amp; Labs của KodeKloud (Michael Forrester giới thiệu, Mumshad Mannambeth dẫn dắt). Khóa học kể chuyện Bob, thực tập sinh ở công ty giả tưởng Caleston Technologies, nhận một chiếc laptop Ubuntu và có 3 tuần để học Linux kịp buổi demo cho khách hàng.</p>
+  </div>
+  <div class="facts">
+   <div><b>46</b><span>bài giảng</span></div>
+   <div><b>21</b><span>ngày tới buổi demo</span></div>
+   <div><b>37</b><span>chủ đề trên trang</span></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.nav .scroll{display:flex;gap:4px;max-width:1240px;margin-inline:auto;padding:8px max(5vw,16px);white-space:nowrap}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:500;padding:10px 12px;border-radius:6px;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover,.nav a:focus-visible{background:var(--pale);outline:2px solid var(--co);outline-offset:-2px}
+@media(max-width:900px){.nav{position:static}}
+</style>
+<nav class="nav" aria-label="Mục lục"><div class="scroll">
+ <a href="#cau-chuyen">Câu chuyện</a><a href="#bat-dau">Đọc thế nào</a><a href="#ban-do">9 chương</a><a href="#bai">37 chủ đề</a><a href="#thu-tay">Thử tay</a><a href="#doan-loi">Đoán lỗi của Bob</a><a href="#tra-cuu">Bảng tra lệnh</a><a href="#thuat-ngu">Thuật ngữ</a><a href="#trac-nghiem">Trắc nghiệm</a>
+</div></nav>
+
+<style>
+.tl{position:relative;margin-top:26px;display:grid;gap:0}
+.tl::before{content:"";position:absolute;left:118px;top:6px;bottom:6px;width:4px;background:var(--co);border-radius:2px}
+.ev{display:grid;grid-template-columns:100px 36px minmax(0,1fr) minmax(0,220px);gap:6px 14px;align-items:start;padding:10px 0}
+.ev .d{font:700 16px/1.2 "Space Grotesk",sans-serif;text-align:right;padding-top:4px}
+.ev .d small{display:block;font:500 12.5px Inter,sans-serif;color:var(--mute)}
+.ev .dot{width:22px;height:22px;border-radius:50%;background:var(--bg);border:5px solid var(--co);margin:4px 0 0 7px;position:relative;z-index:1}
+.ev.hot .dot{background:var(--co)}
+.ev h3{font-size:18px;margin-bottom:3px}
+.ev p{margin:0;font-size:15.5px}
+.ev .go a{display:inline-block;background:var(--pale);border:1px solid var(--rule);border-radius:99px;padding:5px 12px;text-decoration:none;font-weight:600;font-size:14px;margin:0 6px 6px 0}
+.cast{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:24px}
+.cast div{border-left:4px solid var(--co);background:var(--pale);padding:10px 12px;font-size:14.5px}
+.cast b{display:block;font-family:"Space Grotesk",sans-serif;font-size:16px}
+.cd{font:700 clamp(40px,6vw,64px)/1 "Space Grotesk",sans-serif;color:var(--co)}
+@media(max-width:760px){.tl::before{left:7px}.ev{grid-template-columns:36px minmax(0,1fr)}.ev .d{grid-column:2;text-align:left;order:-1;padding-top:0}.ev .dot{grid-row:1/3;margin-left:-4px}.ev .go{grid-column:2}}
+</style>
+<section id="cau-chuyen" class="band">
+ <div class="wrap">
+  <div style="display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between">
+   <div style="max-width:70ch"><h2>Mỗi sự cố của Bob mở ra một chương học</h2>
+   <p class="lead">Khóa học không liệt kê lệnh khô khan mà để Bob gặp đúng loại rắc rối người mới hay gặp, rồi có người hướng dẫn. Đọc dòng thời gian này trước để biết vì sao mỗi chủ đề lại cần.</p></div>
+   <div><div class="cd">15/7</div><div style="color:var(--mute);font-size:14px">10 giờ sáng: demo cho khách hàng</div></div>
+  </div>
+  <div class="tl" id="tl"></div>
+  <div class="cast" id="cast"></div>
+ </div>
+</section>
+
+<style>
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.path{border:1px solid var(--rule);border-top:4px solid var(--co);border-radius:6px;padding:16px 18px}
+.path h3{font-size:19px;margin-bottom:6px}
+.path ol{margin:8px 0 0;padding-left:20px}
+.lesson{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.note{background:var(--note);border:1px solid var(--noteRule);border-radius:6px;padding:12px 16px}
+.note b{display:block;font-family:"Space Grotesk",sans-serif;margin-bottom:2px}
+@media(max-width:820px){.paths,.lesson{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="bat-dau" class="band" style="background:var(--pale);border-block:1px solid var(--rule)">
+ <div class="wrap">
+  <h2>Đọc trang này thế nào</h2>
+  <p class="lead">Mỗi chủ đề đi từ dễ đến sâu: hiểu đơn giản, ví von đời thường, chuyện gì xảy ra trong khóa, lệnh mẫu giải thích từng dòng, sai lầm thường gặp, thuật ngữ, và phần nâng cao. Khung viền đỏ “Đính chính” đánh dấu chỗ phụ đề nói sai, thường là sai tên tùy chọn của lệnh.</p>
+  <div class="paths">
+   <div class="path"><h3>Chưa làm kỹ thuật</h3><ol><li>Đọc <a href="#cau-chuyen">câu chuyện của Bob</a>.</li><li>Ở mỗi chủ đề, đọc “Hiểu đơn giản” và “Ví von”.</li><li>Bấm thử <a href="#thu-tay">máy tính quyền chmod</a>.</li></ol></div>
+   <div class="path"><h3>Fresher, sinh viên</h3><ol><li>Mở một terminal Linux (máy ảo, WSL hoặc lab KodeKloud) và gõ lại từng lệnh.</li><li>Giữ <a href="#tra-cuu">bảng tra lệnh</a> bên cạnh.</li><li>Làm <a href="#trac-nghiem">trắc nghiệm</a> và thử <a href="#doan-loi">đoán lỗi của Bob</a>.</li></ol></div>
+   <div class="path"><h3>Đã đi làm</h3><ol><li>Đọc “Đính chính” và “Nâng cao”: netplan, nftables, plocate, lvextend -r…</li><li>Dùng phần thử tay cron và chmod làm công cụ tra nhanh.</li></ol></div>
+  </div>
+  <div class="lesson">
+   <div class="note"><b>Bài học ngoài kỹ thuật</b>Bob mất gần một tuần làm việc người khác đẩy sang (Project Sapphire) trong khi việc chính (Project Mercury) bị trễ. Lời khuyên của Dave: ưu tiên việc quản lý giao, và không phải nhận mọi việc từ người không phải quản lý của mình.</div>
+   <div class="note"><b>Vì sao kể chuyện</b>Giảng viên lấy cảm hứng từ hai cuốn tiểu thuyết về DevOps là The Phoenix Project và The Unicorn Project: hiểu “vì sao” cần một công cụ thì nhớ lâu hơn chỉ học “làm thế nào”.</div>
+  </div>
+ </div>
+</section>
+
+<style>
+.map9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.ch{border-top:4px solid var(--co);padding-top:12px}
+.ch h3{font-size:19px;display:flex;gap:10px;align-items:baseline}
+.ch h3 i{font:700 15px/1 "Space Grotesk",sans-serif;font-style:normal;color:#fff;background:var(--co);border-radius:4px;padding:4px 7px}
+.ch .les{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.chip{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--pale);border:1px solid var(--rule);border-radius:8px;padding:9px 12px;margin:0 0 7px;min-height:44px;transition:transform .15s,border-color .15s}
+.chip:hover,.chip:focus-visible{border-color:var(--co);transform:translateY(-2px);outline:none}
+.chip b{font:700 14px/1.4 "Space Grotesk",sans-serif;color:var(--co);min-width:1.8em}
+.chip span{font-size:14px;line-height:1.35}
+@media(max-width:980px){.map9{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.map9{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="ban-do" class="band">
+ <div class="wrap">
+  <h2>9 chương, 37 chủ đề</h2>
+  <p class="lead">46 bài giảng (gồm các đoạn kể chuyện và video hướng dẫn lab) gom thành 37 chủ đề theo đúng thứ tự khóa học.</p>
+  <div class="map9" id="map9"></div>
+ </div>
+</section>
+
+<style>
+.chhead{background:light-dark(#c2410c,#5a2208);color:#fff}
+.chhead .wrap{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline}
+.chhead h2{font-size:clamp(22px,2.6vw,30px)}
+.chhead span{font-size:15px}
+.fx{border-top:1px solid var(--rule)}
+.fx>.wrap{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:24px 48px}
+.fx aside{align-self:start;position:sticky;top:84px}
+.fx .num{font:700 clamp(40px,5vw,60px)/.9 "Space Grotesk",sans-serif;color:var(--co)}
+.fx h3{font-size:clamp(23px,2.5vw,29px);margin-top:10px;text-wrap:balance}
+.fx .rule{margin:10px 0 0;font-size:15px;color:var(--mute)}
+.fx .stage{display:inline-block;margin-top:12px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--pale);color:var(--co)}
+.fx .mem{margin-top:16px;border-top:2px solid var(--ink);padding-top:10px;font-weight:600;font-size:15.5px}
+.fx .mem small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 28px}
+.easy{grid-column:1/-1;background:var(--pale);border-radius:8px;padding:16px 20px;font-size:17.5px;line-height:1.6}
+.easy b{font-family:"Space Grotesk",sans-serif;display:block;font-size:15px;color:var(--co);margin-bottom:4px}
+.easy p{margin:0}
+.full{grid-column:1/-1}
+.box h4{font:600 16.5px/1.3 "Space Grotesk",sans-serif;margin:0 0 6px}
+.box ul{margin:0;padding-left:18px}
+.box li{margin-bottom:7px}
+.bad h4{color:var(--bad)}
+.bad li::marker{color:var(--bad)}
+.fixn{grid-column:1/-1;border:1px solid var(--bad);border-left-width:4px;border-radius:6px;padding:12px 16px}
+.fixn h4{color:var(--bad)}
+.code{grid-column:1/-1;position:relative}
+.code .cap{font-size:14px;color:var(--mute);margin-bottom:6px;font-weight:600}
+.code pre{margin:0;background:var(--code);color:#f3e6dc;padding:16px;border-radius:8px 8px 0 0;line-height:1.55}
+.code ol{margin:0;padding:12px 16px 12px 36px;background:var(--pale);border:1px solid var(--rule);border-top:0;border-radius:0 0 8px 8px;font-size:15px}
+.code ol li{margin-bottom:4px}
+.copy{position:absolute;right:8px;top:34px;font:500 13px Inter,sans-serif;background:#ffffff1a;color:#fff;border:1px solid #ffffff40;border-radius:6px;padding:0 12px;min-height:36px;cursor:pointer}
+.copy:hover,.copy:focus-visible{background:#ffffff33;outline:2px solid #fff}
+.sen{grid-column:1/-1;border:1px solid var(--rule);border-left:4px solid var(--co);border-radius:6px;padding:14px 18px}
+.sen h4{color:var(--co)}
+dl.tl2{margin:0}
+dl.tl2 div{margin-bottom:6px}
+dl.tl2 dt{font-weight:600}
+dl.tl2 dd{margin:0;color:var(--mute);font-size:14.5px}
+.tb{width:100%;border-collapse:collapse;font-size:15px}
+.tb th,.tb td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+.tb th{font-family:"Space Grotesk",sans-serif;background:var(--pale)}
+.tb td:first-child{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--co);white-space:nowrap}
+@media(max-width:860px){.fx>.wrap,.body{grid-template-columns:minmax(0,1fr)}.fx aside{position:static}}
+@media(max-width:600px){.tb{font-size:13.5px}.tb th,.tb td{padding:6px 5px}}
+</style>
+<section id="bai">
+ <div class="band" style="padding-bottom:8px"><div class="wrap"><h2>37 chủ đề, giải thích từ dễ đến sâu</h2><p class="lead">Ví von, đính chính, bảng tóm tắt và mục “Nâng cao” là phần biên soạn thêm, không có trong khóa. Lệnh có <code>sudo</code> cần quyền quản trị; hãy thử trên máy ảo hoặc lab, đừng thử trên máy đang dùng làm việc.</p></div></div>
+ <div id="cards"></div>
+</section>
+
+<style>
+.tools{background:var(--pale);border-block:1px solid var(--rule)}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:22px}
+.tool{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:clamp(16px,2.4vw,26px)}
+.tool h3{font-size:22px;margin-bottom:6px}
+.perm{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.perm th,.perm td{padding:6px;text-align:center;border-bottom:1px solid var(--rule)}
+.perm th:first-child,.perm td:first-child{text-align:left}
+.perm input{width:22px;height:22px;accent-color:var(--co)}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.out div{background:var(--pale);border-radius:6px;padding:10px 12px}
+.out small{display:block;font-size:12.5px;color:var(--mute)}
+.out b{font:700 24px/1.2 "JetBrains Mono",monospace;color:var(--co);overflow-wrap:anywhere}
+.row2{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:10px}
+.row2 label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.row2 input[type=text]{font:16px "JetBrains Mono",monospace;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:8em}
+.row2 input:focus{outline:2px solid var(--co)}
+.btn{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--co);background:var(--bg);color:var(--co);cursor:pointer}
+.btn:hover,.btn:focus-visible{background:var(--co);color:#fff;outline:none}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{font:500 14px "JetBrains Mono",monospace;min-height:40px;padding:0 10px;border-radius:99px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.presets button:hover,.presets button:focus-visible{border-color:var(--co);outline:none}
+.cronf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.cronf label{display:grid;gap:4px;font-size:13px;font-weight:600;text-align:center}
+.cronf input{font:600 18px "JetBrains Mono",monospace;min-height:48px;text-align:center;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.cronf input:focus{outline:2px solid var(--co)}
+.say{margin-top:14px;background:var(--pale);border-left:4px solid var(--co);padding:12px 14px;font-size:16.5px}
+.say code{background:none;padding:0}
+.err{color:var(--bad);font-weight:600}
+@media(max-width:860px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="thu-tay" class="band tools">
+ <div class="wrap">
+  <h2>Thử tay: tính quyền chmod và đọc lịch cron</h2>
+  <p class="lead">Hai thứ người mới hay phải tra đi tra lại. Bấm, gõ, và xem kết quả đổi ngay.</p>
+  <div class="tgrid">
+   <div class="tool">
+    <h3>Máy tính quyền chmod</h3>
+    <p style="margin:0">Tick quyền cho chủ sở hữu, nhóm và người khác; hoặc gõ số bát phân rồi bấm Áp dụng.</p>
+    <table class="perm"><thead><tr><th>Ai</th><th>r (4)</th><th>w (2)</th><th>x (1)</th></tr></thead><tbody id="permBody"></tbody></table>
+    <div class="out"><div><small>Bát phân</small><b id="oOct">750</b></div><div><small>Như ls -l</small><b id="oSym">rwxr-x---</b></div><div><small>Lệnh</small><b id="oCmd" style="font-size:16px">chmod 750 file</b></div></div>
+    <div class="row2"><label for="octIn">Số bát phân<input type="text" id="octIn" inputmode="numeric" maxlength="3" value="750"></label><button class="btn" type="button" id="octGo">Áp dụng</button></div>
+    <div class="presets" id="permPre"></div>
+    <p id="permSay" class="say"></p>
+   </div>
+   <div class="tool">
+    <h3>Đọc lịch cron</h3>
+    <p style="margin:0">Gõ 5 trường lịch như trong <code>crontab -e</code>. Hỗ trợ <code>*</code>, số, <code>*/n</code>, dãy <code>1-5</code> và danh sách <code>1,15</code>.</p>
+    <div class="cronf">
+     <label for="cMin">Phút<input id="cMin" type="text" value="0"></label>
+     <label for="cHour">Giờ<input id="cHour" type="text" value="21"></label>
+     <label for="cDom">Ngày<input id="cDom" type="text" value="*"></label>
+     <label for="cMon">Tháng<input id="cMon" type="text" value="*"></label>
+     <label for="cDow">Thứ<input id="cDow" type="text" value="*"></label>
+    </div>
+    <div class="presets" id="cronPre"></div>
+    <p class="say" id="cronSay" aria-live="polite"></p>
+    <p style="font-size:14px;color:var(--mute);margin:10px 0 0">Thứ: 0 hoặc 7 là Chủ nhật, 1 là thứ Hai … 6 là thứ Bảy. Tháng: 1 đến 12.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.sus{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-top:20px}
+.su{border:1px solid var(--rule);border-radius:8px;padding:14px 16px;background:var(--bg)}
+.su h3{font-size:17px;margin-bottom:6px}
+.su p{margin:0 0 6px;font-size:15px}
+.su .ck{font-size:14px;color:var(--mute)}
+</style>
+<section id="doan-loi" class="band">
+ <div class="wrap">
+  <h2>Đoán lỗi của Bob lúc 8 giờ 50</h2>
+  <p class="lead">Sáng 15/7, ứng dụng chạy tốt trên laptop nhưng lỗi trên máy dev. Bob đã kiểm tra: cổng giữa máy app và máy database đã mở, telnet thông. Trên laptop, Bob chạy bằng tài khoản của mình; trên máy dev, chạy bằng tài khoản dịch vụ <code>mercury</code>. Thông báo lỗi cho thấy ứng dụng không kết nối được database. Bob chợt hiểu ra và sửa kịp trong một giờ, nhưng <b>khóa học không nói đáp án</b>. Dưới đây là các “nghi phạm” hợp lý, dùng đúng kiến thức trong khóa để kiểm tra.</p>
+  <div class="sus" id="sus"></div>
+ </div>
+</section>
+
+<style>
+.cheat{background:var(--pale);border-block:1px solid var(--rule)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:16px;margin-top:22px}
+.ct{background:var(--bg);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.ct h3{font-size:17px;padding:12px 14px;border-bottom:1px solid var(--rule)}
+.ct table{width:100%;border-collapse:collapse;font-size:14.5px}
+.ct td{padding:8px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+.ct tr:last-child td{border-bottom:0}
+.ct td:first-child{width:52%}
+.ct code{background:none;padding:0;font-size:13.5px;color:var(--co);font-weight:600;overflow-wrap:anywhere}
+</style>
+<section id="tra-cuu" class="band cheat">
+ <div class="wrap">
+  <h2>Bảng tra lệnh nhanh</h2>
+  <p class="lead">Các lệnh trong khóa, gom theo việc cần làm.</p>
+  <div class="cgrid" id="cheat"></div>
+ </div>
+</section>
+
+<style>
+.search{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.search input{font:16px Inter,sans-serif;flex:1 1 260px;min-height:46px;padding:0 14px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+.search input:focus{outline:2px solid var(--co);border-color:var(--co)}
+.glist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 18px;margin-top:16px}
+.gi{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:12px 14px}
+.gi b{font-family:"Space Grotesk",sans-serif;font-size:16px}
+.gi a{font-size:13px;margin-left:6px;text-decoration:none;font-weight:600}
+.gi p{margin:4px 0 0;font-size:15px}
+</style>
+<section id="thuat-ngu" class="band">
+ <div class="wrap">
+  <h2>Bảng tra thuật ngữ</h2>
+  <p class="lead">Gõ một từ để lọc, gõ không dấu cũng được.</p>
+  <div class="search"><input id="gq" type="search" placeholder="Ví dụ: kernel, fstab, sudo" aria-label="Tìm thuật ngữ"></div>
+  <div class="glist" id="glist"></div>
+  <p id="gempty" hidden style="color:var(--mute)">Không có thuật ngữ khớp. Thử từ ngắn hơn.</p>
+ </div>
+</section>
+
+<style>
+.quiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:28px 48px;align-items:start;margin-top:20px}
+.qq{border-bottom:1px solid var(--rule);padding:16px 0}
+.qq h3{font:600 17.5px/1.4 Inter,sans-serif;letter-spacing:0;margin-bottom:10px}
+.qq h3 b{color:var(--co);font-family:"Space Grotesk",sans-serif;margin-right:6px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;font:15.5px/1.4 Inter,sans-serif;padding:10px 14px;min-height:44px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled),.opt:focus-visible{border-color:var(--co);outline:none;background:var(--pale)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--bg))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.exp{margin:10px 0 0;font-size:15px;padding:10px 14px;border-left:4px solid var(--co);background:var(--pale)}
+.panel{position:sticky;top:90px;border:1px solid var(--rule);border-radius:8px;padding:20px;background:var(--pale)}
+.panel .big{font:700 clamp(44px,6vw,64px)/1 "Space Grotesk",sans-serif;color:var(--co)}
+footer{padding:20px max(5vw,16px);font-size:13.5px;color:var(--mute)}
+@media(max-width:820px){.quiz{grid-template-columns:minmax(0,1fr)}.panel{position:static;order:-1}}
+</style>
+<section id="trac-nghiem" class="band cheat">
+ <div class="wrap">
+  <h2>18 câu trắc nghiệm, mỗi câu một tình huống của Bob</h2>
+  <p class="lead">Chọn đáp án để xem giải thích và link về chủ đề liên quan.</p>
+  <div class="quiz">
+   <div id="quiz"></div>
+   <aside class="panel" aria-live="polite"><div class="big" id="qsc">0/18</div><p id="qmsg" style="margin:8px 0 14px">Đúng 0 câu, đã làm 0 câu.</p><button class="btn" id="qreset" type="button">Làm lại</button></aside>
+  </div>
+ </div>
+</section>
+<footer>Nguồn: phụ đề 46 bài khóa Linux Basics Course &amp; Labs (KodeKloud). Câu chuyện, nhân vật và Caleston Technologies là hư cấu của khóa học. Ví von, đính chính, bảng tóm tắt, mục “Nâng cao”, công cụ thử tay, phần đoán lỗi, thuật ngữ và trắc nghiệm là phần biên soạn thêm. <a href="index.html">Về Thư viện khóa học</a>.</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
+
+const TL=[
+["24/6","21 ngày","Ngày đầu đi làm","Gặp Dave (kỹ sư hệ thống lâu năm) trên tàu. Nhận laptop chạy Ubuntu thay vì Windows. Quản lý Andrew giao việc đầu tiên: học Linux qua tài liệu Quick Start.",["dieu-huong","bash-shell"]],
+["26/6","19 ngày","Họp nhóm Project Mercury","Mục tiêu: chạy ứng dụng mẫu trên máy dev Ubuntu để demo ngày 15/7. Donald (developer cấp cao) liên tục chuyển việc dự án khác là Project Sapphire sang cho Bob.",[]],
+["28/6","17 ngày","Buổi học đầu với Dave","Bob thắc mắc /etc, /var, /dev là gì, kernel là gì. Dave dạy khái niệm lõi rồi đến quản lý gói.",["kernel","fhs","distro-goi"]],
+["2/7","13 ngày","Bị nhắc nhở","Andrew không hài lòng vì Project Mercury chưa tiến triển, yêu cầu Bob tập trung và chạy được ứng dụng trên laptop trong tuần.",[]],
+["3/7","12 ngày","Chuyển code Django sang Linux","Cần chép file, giải nén, sửa cấu hình. Bob học chương 2 của Quick Start: nén, tìm kiếm, chuyển hướng, vi.",["nen","tim-kiem","vi"]],
+["5/7","10 ngày","Sự cố bảo mật","Bộ phận an ninh phát hiện Bob để tài liệu mật của khách hàng ở thư mục chia sẻ cho cả công ty. Dave dạy tài khoản, phân quyền, SSH, iptables, cron.",["tai-khoan","phan-quyen","ssh"]],
+["8/7","7 ngày","Không vào được kho phần mềm","Trình duyệt báo lỗi tên miền khi mở caleston-repos. Jackie bên mạng dạy DNS, switch, router, gateway.",["dns","routing"]],
+["9/7","6 ngày","Hết dung lượng ổ đĩa","Laptop 128 GB nhưng df chỉ thấy khoảng 50 GB. Mohan, quản trị lưu trữ, dạy partition, filesystem, NFS, LVM.",["phan-vung","lvm"]],
+["12/7","3 ngày","Ứng dụng tắt khi đóng terminal","Dave chỉ cách biến script thành dịch vụ systemd tự chạy khi khởi động và tự khởi động lại khi lỗi.",["systemd-unit","systemctl"]],
+["15/7","8:50","Phòng họp khẩn","Ứng dụng lỗi trên máy dev, còn một giờ trước demo. Donald cùng Bob dò từng khả năng; Bob chợt nhận ra nguyên nhân và sửa kịp.",["doan-loi"]],
+["15/7","10:00","Demo thành công","Khách hàng hài lòng. Dave mời Bob vào nhóm DevOps thử nghiệm cho giai đoạn 2 và gợi ý thi chứng chỉ Linux Essentials.",[]]];
+const CAST=[["Bob","Thực tập sinh, developer front-end mới, quen Windows."],["Andrew","Quản lý trực tiếp của Bob."],["Dave","Kỹ sư hệ thống chính, 15 năm ở công ty, người dạy chính."],["Donald","Developer cấp cao, bận Project Sapphire."],["Amira, Aditi","Quản lý dự án, kỹ sư kiểm thử."],["Jackie, Vikram, Mohan","Mạng, an ninh, lưu trữ."]];
+
+const CH=[["1","Lệnh cơ bản và shell","Bài 1–7"],["2","Khái niệm lõi","Bài 8–14"],["3","Quản lý gói","Bài 15–18"],["4","Làm việc với file","Bài 19–23"],["5","Mạng","Bài 24–26"],["6","Bảo mật và lập lịch","Bài 27–35"],["7","Dịch vụ với systemd","Bài 36–38"],["8","Lưu trữ","Bài 39–44"],["9","Kết thúc dự án","Bài 45–46"]];
+
+const L=[
+{c:"1",id:"vi-sao",t:"Vì sao học Linux",s:"Bài 1, 6: Linux trong thế giới DevOps",
+mem:"Gần như mọi công cụ DevOps chạy trên Linux trước, và nhiều cái chỉ chạy trên Linux.",
+easy:"Linux là hệ điều hành chạy phần lớn máy chủ trên thế giới. Các công cụ cloud và DevOps thường ra đời trên Linux trước. Vì vậy biết dùng dòng lệnh Linux là kỹ năng nền của kỹ sư DevOps.",
+ana:"Muốn làm đầu bếp nhà hàng thì phải quen bếp công nghiệp, dù ở nhà bạn nấu bằng bếp ga mini. Máy chủ là bếp công nghiệp, và bếp công nghiệp chạy Linux.",
+ex:["Thống kê trong khóa: cả 500 siêu máy tính nhanh nhất chạy Linux; 96,3% trong 1 triệu website hàng đầu chạy Linux; khoảng 86% điện thoại thông minh dùng nhân Linux (Android).","Docker nhiều năm chỉ có trên Linux; máy điều khiển của Ansible phải là Linux; control plane của Kubernetes chỉ chạy trên Linux. Các kỳ thi chứng chỉ Kubernetes, Ansible đều làm trên Linux.","Khó khăn của người chuyển từ Windows: dòng lệnh, cây thư mục, trình soạn thảo vi, khác biệt giữa các bản phân phối, phụ thuộc gói, mạng và DNS, quyền, sudo, SELinux, và thiếu chỗ thực hành.","Mỗi bài có lab chạy trên trình duyệt: câu hỏi trắc nghiệm (gõ lệnh để tìm đáp án) và câu hỏi cấu hình (làm xong bấm Check để chấm), có gợi ý khi bí."],
+bad:["Học thuộc lệnh mà không thực hành: khóa học nhấn mạnh thực hành là quan trọng nhất."],
+terms:[["Hệ điều hành","Phần mềm quản lý phần cứng và chạy các chương trình."],["CLI","Giao diện dòng lệnh."],["Distro","Bản phân phối Linux: Ubuntu, CentOS, Debian…"]],
+sen:["Trên Windows, cài WSL2 là có Ubuntu thật để luyện; trên macOS có thể dùng máy ảo hoặc Docker.","Số liệu trong khóa được ghi khoảng năm 2020; tỷ lệ Linux trên máy chủ và cloud vẫn đang tăng."]},
+{c:"1",id:"dieu-huong",t:"Đi lại trong cây thư mục",s:"Bài 4: pwd, ls, cd, mkdir, đường dẫn tuyệt đối và tương đối",
+mem:"pwd xem đang ở đâu, ls xem có gì, cd để đi, mkdir -p tạo cả đường.",
+easy:"Mọi thứ trong Linux nằm trong một cây thư mục bắt đầu từ gốc /. Mỗi người dùng có thư mục nhà, ví dụ /home/michael. Bạn di chuyển giữa các thư mục bằng cd, xem vị trí bằng pwd, xem nội dung bằng ls và tạo thư mục bằng mkdir.",
+ana:"Cây thư mục như tòa nhà nhiều tầng: / là sảnh chính, /home là khu căn hộ, /home/michael là căn hộ của Michael. Đường dẫn tuyệt đối là địa chỉ đầy đủ từ sảnh; đường dẫn tương đối là chỉ đường từ chỗ bạn đang đứng.",
+ex:["Bài tập: tạo cây thư mục châu lục (Asia, Europe, Africa, America), quốc gia và thành phố trong /home/michael.","`pwd` in thư mục hiện tại; `ls` liệt kê; `mkdir Asia Europe Africa America` tạo nhiều thư mục cùng lúc.","`cd Asia` rồi `mkdir China India`. `mkdir India/Mumbai` tạo Mumbai bên trong India có sẵn; `mkdir -p India/Mumbai` tạo luôn India nếu chưa có.","Lên một cấp: `cd ..`; về nhà: `cd` không tham số; hoặc gõ đường dẫn đầy đủ.","Đường dẫn tuyệt đối bắt đầu từ / (ví dụ /home/michael/Asia); đường dẫn tương đối tính từ thư mục hiện tại (cd Asia).","`pushd /etc` nhớ thư mục hiện tại rồi nhảy sang /etc; `popd` quay lại. Đẩy nhiều lần thì cái đẩy sau ra trước."],
+code:{cap:"Dựng cây thư mục",v:"pwd\nmkdir Asia Europe Africa America\ncd Asia\nmkdir -p India/Mumbai\ncd ..\ncd /home/michael/Asia\ncd\npushd /etc\npopd",
+ex:["In /home/michael.","Tạo bốn thư mục châu lục.","Vào Asia (đường dẫn tương đối).","Tạo India và Mumbai bên trong cùng lúc.","Lên một cấp, về /home/michael.","Vào Asia bằng đường dẫn tuyệt đối.","Về thư mục nhà từ bất cứ đâu.","Nhớ chỗ đang đứng, nhảy sang /etc.","Quay lại chỗ đã nhớ."]},
+bad:["Gõ sai hoa thường: Linux phân biệt Asia và asia.","Dùng đường dẫn tương đối khi không chắc mình đang ở đâu: chạy pwd trước."],
+terms:[["Root directory (/)","Thư mục gốc, trên cùng của cây."],["Home directory","Thư mục nhà, ví dụ /home/bob, viết tắt ~."],["Absolute path","Đường dẫn đầy đủ từ /."],["Relative path","Đường dẫn tính từ thư mục hiện tại."],["pushd, popd","Ngăn xếp thư mục để nhảy đi rồi quay về."]],
+sen:["`cd -` quay lại thư mục vừa ở, nhanh hơn pushd cho trường hợp đơn giản.","Dấu ~ là thư mục nhà: `cd ~/Asia`."]},
+{c:"1",id:"thao-tac-file",t:"Sao chép, di chuyển, xem file",s:"Bài 4: mv, cp, rm, cat, touch, more, less, ls -l",
+mem:"mv vừa di chuyển vừa đổi tên; cp và rm cần -r với thư mục.",
+easy:"mv di chuyển hoặc đổi tên, cp sao chép, rm xóa. cat in nội dung file, cat > ghi nội dung mới, touch tạo file rỗng. more và less cho đọc file dài từng trang. ls có thêm tùy chọn để xem chi tiết, file ẩn, sắp theo thời gian.",
+ana:"mv như dọn đồ sang phòng khác hoặc dán nhãn mới cho hộp; cp như photo thêm một bản; rm là bỏ vào máy hủy giấy, không có thùng rác để lục lại.",
+ex:["Sửa cây thư mục: `mv Europe/Morocco Africa/` chuyển Morocco về đúng châu Phi; `mv` cũng dùng để sửa tên Mumbai bị gõ sai.","`cp Asia/India/Mumbai/city.txt Africa/Egypt/Cairo/` sao chép file; `rm Europe/UK/London/Tottenham.txt` xóa file. Với thư mục, cp và rm cần tùy chọn `-r` (đệ quy).","`cat city.txt` in nội dung. `cat > city.txt` chờ bạn gõ, Enter xuống dòng, Ctrl+D để lưu (ghi đè nội dung cũ).","`touch country.txt` tạo file rỗng.","more: Space xuống một trang, Enter xuống một dòng, b lùi một trang, / tìm chữ, q thoát; more đọc cả file một lúc nên không hợp file lớn. less tương tự nhưng linh hoạt hơn.","`ls -l` xem quyền, chủ sở hữu, thời gian; `ls -a` hiện file ẩn (tên bắt đầu bằng dấu chấm); `.` là thư mục hiện tại, `..` là thư mục cha; `ls -lt` sắp mới nhất trước, `ls -ltr` cũ nhất trước."],
+code:{cap:"Sửa cây thư mục và đọc file",v:"mv Europe/Morocco Africa/\ncp Asia/India/Mumbai/city.txt Africa/Egypt/Cairo/\nrm Europe/UK/London/Tottenham.txt\ncat Asia/India/Mumbai/city.txt\ncat > Africa/Egypt/Cairo/city.txt\ntouch Asia/China/country.txt\nless /etc/services\nls -la\nls -ltr",
+ex:["Chuyển thư mục Morocco sang Africa.","Sao chép file sang thư mục Cairo.","Xóa file.","In nội dung: Mumbai.","Gõ nội dung mới, Ctrl+D để lưu.","Tạo file rỗng.","Đọc file dài từng trang, q để thoát.","Liệt kê chi tiết, kể cả file ẩn.","Sắp theo thời gian sửa, cũ nhất ở trên."]},
+bad:["`rm -r` nhầm thư mục: Linux không có thùng rác ở dòng lệnh.","Dùng `cat >` lên file có sẵn mà quên rằng nó ghi đè."],
+fix:["Phụ đề nói trong more dùng “backslash” để tìm; đúng là dấu gạch chéo xuôi `/` rồi gõ chữ cần tìm."],
+terms:[["mv, cp, rm","Di chuyển hoặc đổi tên, sao chép, xóa."],["-r (recursive)","Áp dụng cho cả thư mục và mọi thứ bên trong."],["cat","In hoặc nối nội dung file."],["touch","Tạo file rỗng hoặc cập nhật thời gian."],["Pager","Chương trình đọc từng trang: more, less."],["File ẩn","File có tên bắt đầu bằng dấu chấm."]],
+sen:["`rm -i` hoặc `cp -i` hỏi xác nhận trước khi xóa hay ghi đè.","`ls -lh` in dung lượng dễ đọc (K, M, G)."]},
+{c:"1",id:"tro-giup",t:"Tìm trợ giúp",s:"Bài 5: whatis, man, --help, apropos",
+mem:"Quên lệnh thì apropos; quên tùy chọn thì --help; cần chi tiết thì man.",
+easy:"Không ai nhớ hết lệnh. Linux có sẵn bốn cách tra: whatis cho mô tả một dòng, man cho sách hướng dẫn đầy đủ, --help cho danh sách tùy chọn nhanh, apropos để tìm lệnh theo từ khóa.",
+ana:"whatis như đọc tên sách; --help như đọc mục lục; man như đọc cả cuốn; apropos như hỏi thủ thư “có sách nào nói về chuyện này không”.",
+ex:["`whatis date` mô tả lệnh trong một dòng.","`man date` mở trang hướng dẫn với ví dụ và tùy chọn; q để thoát.","`date --help` hoặc `-h` in nhanh các tùy chọn; nhiều lệnh tự in phần này khi bạn dùng sai.","`apropos modpr` tìm trong tên và mô tả các trang man, ra modprobe và modprobe.d."],
+code:{cap:"Bốn cách tra cứu",v:"whatis date\nman date\ndate --help\napropos modpr",ex:["Mô tả một dòng.","Trang hướng dẫn đầy đủ.","Danh sách tùy chọn.","Tìm lệnh chứa từ khóa."]},
+bad:["apropos báo “nothing appropriate” trên máy mới: cần chạy `sudo mandb` để dựng chỉ mục."],
+terms:[["man page","Trang hướng dẫn chính thức của lệnh."],["apropos","Tìm lệnh theo từ khóa."]],
+sen:["`tldr` (cài thêm) cho ví dụ ngắn gọn dễ nhớ hơn man.","`type lệnh` cho biết lệnh là builtin, alias hay file chạy."]},
+{c:"1",id:"bash-shell",t:"Shell Bash",s:"Bài 7: các loại shell, tab, alias, history",
+mem:"Tab để tự hoàn thành, alias để đặt tên tắt, history để xem lại.",
+easy:"Shell là chương trình nhận lệnh bạn gõ và chuyển cho hệ điều hành. Có nhiều loại shell; Bash phổ biến nhất nhờ tự hoàn thành bằng phím Tab, alias, lịch sử lệnh và brace expansion.",
+ana:"Shell là người phiên dịch giữa bạn và hệ điều hành. Bash là người phiên dịch nhanh nhạy, đoán trước bạn định nói gì (Tab) và nhớ những gì bạn đã nói (history).",
+ex:["Các shell: Bourne Shell (sh, từ thập niên 1970), C Shell, Korn Shell, Z Shell, Bourne Again Shell (Bash).","`echo $SHELL` xem shell đang dùng; `chsh` đổi shell mặc định, đăng nhập lại mới có hiệu lực.","Gõ vài ký tự rồi nhấn Tab để tự hoàn thành tên lệnh, file, thư mục, tùy chọn.","`alias dt=date` đặt tên tắt; sau đó gõ `dt` sẽ chạy date.","`history` liệt kê các lệnh đã chạy."],
+code:{cap:"Làm quen Bash",v:"echo $SHELL\nalias dt=date\ndt\nhistory | tail -5\nchsh -s /bin/zsh",
+ex:["In /bin/bash.","Đặt alias.","Chạy alias, in ngày giờ.","Xem 5 lệnh gần nhất.","Đổi shell mặc định sang zsh (đăng nhập lại để thấy)."]},
+bad:["Alias gõ ở terminal mất khi đóng cửa sổ: ghi vào ~/.bashrc để giữ."],
+fix:["Phụ đề nói “sau khi đặt alias, gõ date mỗi khi muốn in ngày”; đúng là gõ tên alias `dt`."],
+terms:[["Shell","Chương trình nhận và chạy lệnh."],["Bash","Bourne Again Shell, phổ biến nhất."],["Tab completion","Tự hoàn thành bằng phím Tab."],["alias","Tên tắt cho một lệnh."],["history","Danh sách lệnh đã chạy."]],
+sen:["Ctrl+R tìm ngược trong lịch sử lệnh, rất tiện.","`!!` chạy lại lệnh trước; `sudo !!` chạy lại với sudo."]},
+{c:"1",id:"bien-moi-truong",t:"Biến môi trường, PATH và dấu nhắc",s:"Bài 7: env, export, PATH, which, PS1",
+mem:"export để biến đi theo các chương trình con; PATH là danh sách chỗ tìm lệnh.",
+easy:"Biến môi trường lưu thông tin về phiên làm việc, ví dụ SHELL, HOME, LOGNAME. Xem bằng env, đặt bằng export. Biến PATH liệt kê các thư mục mà shell tìm lệnh. Biến PS1 quyết định dấu nhắc trông như thế nào.",
+ana:"PATH như danh bạ: gõ tên lệnh, shell lật danh bạ theo thứ tự; tên không có trong danh bạ thì báo “command not found”.",
+ex:["`env` liệt kê mọi biến môi trường; `echo $LOGNAME` in một biến (thêm $ trước tên).","`export OFFICE=caleston` đặt biến cho shell và các chương trình nó khởi chạy; `OFFICE=caleston` không có export thì chỉ shell hiện tại thấy.","Muốn giữ sau khi đăng nhập lại: ghi vào ~/.profile hoặc ~/.pam_environment.","`echo $PATH` in danh sách thư mục; `which obs` không ra gì và chạy obs báo command not found vì /opt/obs/bin không có trong PATH.","`export PATH=$PATH:/opt/obs/bin` nối thêm thư mục; `which obs` giờ tìm thấy.","`echo $PS1` cho `\\w$`; đổi PS1 để hiện ngày (\\d), giờ (\\t), tên người dùng (\\u), tên máy (\\h), thư mục (\\w). Hiện tên máy giúp không gõ nhầm lệnh lên server khác."],
+code:{cap:"Biến và PATH",v:"export OFFICE=caleston\necho $OFFICE\necho $PATH\nexport PATH=$PATH:/opt/obs/bin\nwhich obs\nPS1=\"[\\d \\t \\u@\\h:\\w]$ \"",
+ex:["Đặt biến môi trường.","In caleston.","Xem các thư mục tìm lệnh.","Thêm thư mục cài OBS Studio vào cuối PATH.","In /opt/obs/bin/obs.","Dấu nhắc mới: [Tue Dec 08 10:00:00 bob@caleston-lp10:~]$"]},
+bad:["Viết `export PATH=/opt/obs/bin` thiếu $PATH: mất hết các thư mục cũ, ls cũng không chạy được.","Có dấu cách quanh dấu =."],
+terms:[["Biến môi trường","Thông tin phiên làm việc mà shell và chương trình dùng."],["export","Cho biến đi theo các chương trình con."],["PATH","Danh sách thư mục tìm lệnh."],["which","Cho biết lệnh nằm ở đâu."],["PS1","Biến quy định dấu nhắc."]],
+sen:["Thực tế hay ghi export vào ~/.bashrc (shell tương tác) hoặc ~/.profile (lúc đăng nhập); ~/.pam_environment đã lỗi thời trên nhiều distro mới.","Biến môi trường là cách truyền cấu hình cho ứng dụng trong container và CI, đúng tinh thần nhân tố Config của 12-Factor."]},
+{c:"2",id:"kernel",t:"Kernel",s:"Bài 9: nhân hệ điều hành và phiên bản",
+mem:"Kernel là thủ thư: quản bộ nhớ, CPU, thiết bị và nhận yêu cầu từ chương trình.",
+easy:"Kernel (nhân) là phần cốt lõi của hệ điều hành, đứng giữa phần cứng và các chương trình. Nó lo bốn việc: quản lý bộ nhớ, quản lý tiến trình (ai được dùng CPU, bao lâu), điều khiển thiết bị, và nhận yêu cầu dịch vụ từ chương trình (system call) cùng bảo mật.",
+ana:"Ví von của khóa học: thư viện trường đại học. Sách và máy tính là phần cứng, sinh viên là chương trình, thủ thư là kernel. Không có thủ thư thì sách bị lấy lung tung, không ai trả đúng hạn.",
+ex:["Kernel Linux là monolithic (tự làm lập lịch CPU, quản lý bộ nhớ…) và modular (mở rộng bằng module nạp động).","`uname` chỉ in Linux; `uname -r` hoặc `uname -a` in phiên bản, ví dụ 4.15.0-72-generic.","Linus Torvalds viết kernel đầu tiên năm 1991. Mã nguồn mọi phiên bản có ở kernel.org. Ubuntu 20.04 dùng kernel 5."],
+code:{cap:"Xem kernel",v:"uname\nuname -r\nuname -a",ex:["In Linux.","In phiên bản, ví dụ 4.15.0-72-generic.","In đầy đủ: tên máy, phiên bản, kiến trúc…"]},
+bad:["Nhầm kernel với distro: Ubuntu, CentOS là distro, cùng dùng kernel Linux."],
+fix:["Phụ đề tách 4.15.0-72 thành “4 là phiên bản kernel, 15 là major, 0 là minor, 72 là patch”. Cách hiểu thông dụng: 4.15 là phiên bản (4 chính, 15 phụ), 0 là bản vá, 72 là số bản build riêng của Ubuntu, generic là biến thể.","Bản kernel “mới nhất” 5.5.10 là con số năm 2020; nay kernel đã sang dòng 6.x."],
+terms:[["Kernel","Nhân hệ điều hành."],["Monolithic","Mọi chức năng chính nằm trong một khối."],["Kernel module","Phần mở rộng nạp vào kernel khi cần."],["uname","Lệnh xem thông tin kernel."]],
+sen:["`lsmod` liệt kê module đang nạp, `modprobe` nạp module.","Container dùng chung kernel với máy chủ: lý do container Linux cần máy chủ Linux."]},
+{c:"2",id:"kernel-user",t:"Kernel space, user space và system call",s:"Bài 9: hai vùng bộ nhớ",
+mem:"Chương trình thường ở user space; muốn đụng phần cứng phải xin kernel qua system call.",
+easy:"Bộ nhớ chia hai vùng. Kernel space dành riêng cho kernel và driver, có quyền truy cập phần cứng không giới hạn. User space là nơi mọi chương trình khác chạy, bị giới hạn. Khi cần mở file hay xin bộ nhớ, chương trình gửi yêu cầu đặc biệt tới kernel gọi là system call.",
+ana:"Trong thư viện, kho sách chỉ thủ thư được vào (kernel space); phòng đọc là của sinh viên (user space). Muốn mượn sách trong kho thì phải điền phiếu (system call).",
+ex:["Ứng dụng viết bằng C, Java, Python, Ruby đều chạy trong user space, còn gọi là userland.","Mở file /etc/os-release để xem phiên bản hệ điều hành là một system call open.","Các system call khác được nêu: close, getpid, readdir, closedir."],
+code:{cap:"Nhìn thấy system call",v:"cat /etc/os-release\nstrace -e trace=openat cat /etc/os-release",
+ex:["Xem tên và phiên bản distro.","Theo dõi các system call openat mà lệnh cat gửi tới kernel (cần cài strace)."]},
+bad:["Nghĩ chương trình đọc thẳng ổ đĩa: luôn phải qua kernel."],
+fix:["Phụ đề kể strlen là system call. Không phải: strlen là hàm của thư viện C chạy hoàn toàn trong user space."],
+terms:[["Kernel space","Vùng nhớ dành cho kernel."],["User space, userland","Vùng nhớ của các chương trình thường."],["System call","Yêu cầu dịch vụ gửi tới kernel."]],
+sen:["strace là công cụ gỡ lỗi mạnh: xem chương trình đang mở file nào, kẹt ở đâu."]},
+{c:"2",id:"phan-cung",t:"Phần cứng và sudo",s:"Bài 10: udev, dmesg, lsblk, lscpu, free, lshw",
+mem:"Muốn biết máy có gì: lsblk (đĩa), lscpu (CPU), free (RAM), lspci (card), lshw (tất cả).",
+easy:"Khi cắm thiết bị, driver trong kernel phát hiện và gửi sự kiện (uevent) tới dịch vụ udev ở user space; udev tạo file thiết bị trong /dev. Có một loạt lệnh ls… để xem thông tin phần cứng. Một số lệnh cần quyền quản trị, chạy bằng sudo.",
+ana:"Cắm USB như khách mới vào khách sạn: bảo vệ (driver) báo lễ tân (udev), lễ tân xếp phòng và ghi tên trên bảng (/dev/sdb).",
+ex:["`dmesg` in thông điệp kernel trong ring buffer, kể cả lúc khởi động; lọc bằng `dmesg | grep`.","`udevadm info` truy vấn thông tin thiết bị; `udevadm monitor` theo dõi khi cắm rút.","`lspci` liệt kê thiết bị PCI: card mạng, card đồ họa, RAID.","`lsblk` liệt kê đĩa (sda) và phân vùng (sda1…); số major (8 là đĩa SCSI) chỉ loại driver, số minor phân biệt các thiết bị cùng loại.","`lscpu`: kiến trúc 32 hay 64 bit; socket × core × thread = số CPU ảo (1 × 4 × 2 = 8). CPU 32 bit chỉ dùng tối đa 4 GB RAM.","`lsmem --summary` và `free -m` xem bộ nhớ.","`lshw` cảnh báo thiếu thông tin; `sudo lshw` chạy với quyền root, hỏi mật khẩu của chính bạn."],
+code:{cap:"Khám phá phần cứng",v:"dmesg | grep -i usb\nlsblk\nlscpu\nfree -m\nsudo lshw | less",
+ex:["Tìm thông điệp liên quan USB.","Đĩa và phân vùng.","Thông tin CPU.","RAM tính bằng MB.","Toàn bộ phần cứng, cần quyền root."]},
+bad:["Dùng sudo cho mọi lệnh “cho chắc”: dễ làm hỏng hệ thống và tạo file thuộc root trong thư mục nhà."],
+terms:[["Device driver","Phần mềm điều khiển thiết bị."],["udev","Dịch vụ tạo file thiết bị trong /dev."],["Major, minor number","Số loại driver, số thứ tự thiết bị."],["Socket, core, thread","Khe CPU, nhân, luồng."],["sudo","Chạy lệnh với quyền root."]],
+sen:["`lsusb` cho thiết bị USB; `nproc` in nhanh số CPU.","Trên máy ảo cloud, lshw ít ý nghĩa; xem metadata của nhà cung cấp."]},
+{c:"2",id:"khoi-dong",t:"Quá trình khởi động",s:"Bài 11: BIOS POST, GRUB2, kernel, systemd",
+mem:"Bật máy → tự kiểm tra phần cứng → GRUB chọn và nạp kernel → kernel khởi chạy systemd → các dịch vụ.",
+easy:"Máy Linux khởi động qua bốn bước. BIOS tự kiểm tra phần cứng (POST). Bộ nạp khởi động (GRUB2) hiện menu và nạp kernel vào bộ nhớ. Kernel giải nén, khởi tạo phần cứng và bộ nhớ rồi chạy tiến trình init. Init (ngày nay là systemd) gắn filesystem và khởi chạy các dịch vụ.",
+ana:"Mở cửa hàng buổi sáng: kiểm tra điện nước (POST), quản lý mở khóa và chọn ca làm (GRUB), trưởng ca vào vị trí (kernel), rồi trưởng ca gọi từng bộ phận vào việc (systemd).",
+ex:["Khởi động xảy ra khi bật máy đang tắt, hoặc khởi động lại máy đang chạy.","POST lỗi thì máy dừng ngay, chưa tới Linux.","Bootloader nằm trong /boot; GRUB2 (Grand Unified Bootloader 2) là phổ biến nhất, có thể cho chọn Windows hoặc Ubuntu ở máy dual boot.","Init của distro hiện đại gọi systemd; trước đó dùng SysV init (RHEL 6, CentOS 6). systemd khởi động nhanh hơn nhờ chạy song song các dịch vụ.","Kiểm tra: `ls -l /sbin/init` trỏ tới /lib/systemd/systemd."],
+code:{cap:"Kiểm tra hệ thống init",v:"ls -l /sbin/init\nsystemd-analyze blame | head",ex:["Thấy liên kết tới systemd.","Dịch vụ nào làm chậm khởi động nhất (bổ sung ngoài khóa)."]},
+bad:["Nghĩ BIOS là một phần của Linux: POST chạy trước khi Linux được nạp."],
+terms:[["BIOS POST","Tự kiểm tra phần cứng khi bật máy."],["Bootloader, GRUB2","Chương trình nạp kernel."],["init","Tiến trình đầu tiên, PID 1."],["systemd","Hệ thống init hiện đại."],["SysV init","Hệ thống init cũ."]],
+sen:["Máy mới dùng UEFI thay BIOS và bảng GPT; ý tưởng các bước không đổi.","Trong container, PID 1 là ứng dụng của bạn chứ không phải systemd."]},
+{c:"2",id:"runlevel",t:"Runlevel và target",s:"Bài 12: chế độ đồ họa và dòng lệnh",
+mem:"Runlevel 5 = graphical.target, runlevel 3 = multi-user.target.",
+easy:"Linux chạy được ở nhiều chế độ, gọi là runlevel. Runlevel 5 có giao diện đồ họa; runlevel 3 chỉ có dòng lệnh. Với systemd, runlevel gọi là target. Khi khởi động, init bảo đảm mọi dịch vụ cần cho chế độ đó được chạy.",
+ana:"Như chế độ của máy điều hòa: làm mát, quạt, sưởi. Mỗi chế độ bật một nhóm bộ phận khác nhau; máy chủ không cần “màn hình” nên chạy chế độ dòng lệnh cho nhẹ.",
+ex:["Máy Dave vào thẳng dòng lệnh vì đặt runlevel 3; laptop Bob là 5.","`runlevel` in runlevel hiện tại.","Giao diện đồ họa cần dịch vụ display manager; chế độ dòng lệnh không cần.","`systemctl get-default` đọc /etc/systemd/system/default.target, là liên kết tới graphical.target trong /lib/systemd/system.","`sudo systemctl set-default multi-user.target` chuyển mặc định sang dòng lệnh."],
+code:{cap:"Xem và đổi target",v:"runlevel\nsystemctl get-default\nsudo systemctl set-default multi-user.target",ex:["In ví dụ N 5.","In graphical.target.","Lần khởi động sau vào thẳng dòng lệnh."]},
+bad:["Đổi target trên laptop rồi hoảng vì mất giao diện: đăng nhập dòng lệnh và đặt lại graphical.target."],
+terms:[["Runlevel","Chế độ hoạt động kiểu cũ (0 đến 6)."],["Target","Tên gọi runlevel trong systemd."],["graphical.target","Có giao diện đồ họa."],["multi-user.target","Nhiều người dùng, chỉ dòng lệnh."]],
+sen:["`sudo systemctl isolate multi-user.target` đổi ngay không cần khởi động lại.","Máy chủ cloud gần như luôn ở multi-user.target."]},
+{c:"2",id:"loai-file",t:"Các loại file",s:"Bài 13: mọi thứ là file",
+mem:"Ký tự đầu của ls -l: - file, d thư mục, l liên kết, c b thiết bị, s socket, p pipe.",
+easy:"Câu nói quen thuộc: trong Linux, mọi thứ là file, kể cả thư mục và thiết bị. Có ba nhóm: file thường, thư mục, và file đặc biệt (thiết bị ký tự, thiết bị khối, liên kết, socket, named pipe). Nhận biết bằng lệnh file hoặc ký tự đầu tiên của ls -l.",
+ana:"Trong một tòa nhà, mọi thứ đều có số phòng: phòng ở, kho, phòng máy, cả hộp thư. Cách gọi giống nhau nhưng mỗi loại dùng một kiểu.",
+ex:["File thường: văn bản, ảnh, script, cấu hình.","Thư mục: file chứa file khác.","Thiết bị ký tự (c): giao tiếp tuần tự như chuột, bàn phím. Thiết bị khối (b): đọc ghi theo khối như ổ cứng.","Hard link: nhiều tên cùng trỏ tới một khối dữ liệu. Symbolic link: giống shortcut, trỏ tới file khác; xóa symlink không ảnh hưởng dữ liệu gốc.","Socket: cho hai tiến trình nói chuyện. Named pipe: nối đầu ra của tiến trình này vào đầu vào tiến trình kia, một chiều.","`file /home/michael` in directory; `ls -l` nhìn ký tự đầu."],
+tbl:{h:["Ký tự","Loại","Ví dụ"],r:[["-","File thường","script.sh, ảnh.jpg"],["d","Thư mục","/home/bob"],["l","Liên kết mềm","/sbin/init"],["c","Thiết bị ký tự","/dev/tty0"],["b","Thiết bị khối","/dev/sda"],["s","Socket","/run/docker.sock"],["p","Named pipe","tạo bằng mkfifo"]]},
+code:{cap:"Nhận biết loại file",v:"file /home/michael\nls -ld /dev/sda /dev/tty0\nln -s /etc/hosts my-hosts\nls -l my-hosts",ex:["In: directory.","b ở /dev/sda, c ở /dev/tty0.","Tạo liên kết mềm.","Ký tự đầu là l, có mũi tên -> /etc/hosts."]},
+bad:["Xóa file gốc của symlink: symlink thành liên kết “gãy”."],
+fix:["Phụ đề nói với hard link “xóa một liên kết sẽ xóa dữ liệu”. Sai: dữ liệu chỉ bị xóa khi tên (hard link) cuối cùng bị xóa; xóa một tên thì các tên khác vẫn đọc được."],
+terms:[["Regular file","File thường."],["Character, block device","Thiết bị ký tự, thiết bị khối."],["Hard link","Thêm tên cho cùng dữ liệu."],["Symbolic link","Liên kết mềm, như shortcut."],["Socket, named pipe","Kênh trao đổi giữa tiến trình."]],
+sen:["`ls -li` hiện số inode: hai hard link có cùng inode.","Hard link không trỏ được sang filesystem khác và không dùng cho thư mục; symlink thì được."]},
+{c:"2",id:"fhs",t:"Cây thư mục chuẩn",s:"Bài 14: /etc, /var, /opt, /tmp, /dev…",
+mem:"Cấu hình ở /etc, log ở /var, phần mềm ngoài ở /opt, tạm ở /tmp.",
+easy:"Các thư mục ở gốc / được tạo khi cài hệ điều hành, mỗi cái có vai trò riêng theo một chuẩn chung (FHS). Biết chúng là biết nên tìm cấu hình, log, chương trình ở đâu.",
+ana:"Như căn nhà quy hoạch sẵn: bếp, kho, phòng khách, nhà để xe. Ai đến cũng biết đồ gì để ở đâu.",
+ex:["Dave gắn ổ chia sẻ mạng vào /mnt, chép gói phần mềm sang /tmp, cài xong thì gỡ /mnt và xóa /tmp.","USB của Bob không thành ổ G như Windows mà xuất hiện dưới /media; `df` cho thấy nó là /dev/sdb1.","Bảng tóm tắt các thư mục chính ở dưới."],
+tbl:{h:["Thư mục","Dùng để","Ghi chú"],r:[["/home","Thư mục nhà người dùng","Trừ root"],["/root","Nhà của root",""],["/opt","Phần mềm bên thứ ba","Nơi cài ứng dụng Project Mercury"],["/mnt","Gắn filesystem tạm thời",""],["/tmp","Dữ liệu tạm","Có thể bị xóa khi khởi động lại"],["/media","Thiết bị ngoài: USB, đĩa",""],["/dev","File thiết bị","sda, tty…"],["/bin","Lệnh cơ bản: cp, mv, mkdir","Distro mới trỏ về /usr/bin"],["/etc","File cấu hình","Quan trọng nhất"],["/lib, /lib64","Thư viện dùng chung",""],["/usr","Ứng dụng và dữ liệu của userland","Firefox, Thunderbird, vi"],["/var","Log, cache, dữ liệu biến đổi","/var/log"]]},
+code:{cap:"Dạo quanh",v:"ls /\ndf -h\ncat /etc/hostname\nls /var/log",ex:["Xem các thư mục gốc.","Các filesystem đang gắn, dung lượng dễ đọc.","Đọc một file cấu hình trong /etc.","Các file log."]},
+bad:["Cài phần mềm tự viết lung tung vào /usr/bin: nên để ở /opt hoặc /usr/local."],
+terms:[["FHS","Chuẩn cây thư mục Linux."],["Mount","Gắn một filesystem vào thư mục."],["df","Xem các filesystem đã gắn."]],
+sen:["/proc và /sys là filesystem ảo kernel tạo ra: `cat /proc/cpuinfo`.","/usr/local dành cho phần mềm tự biên dịch, không do trình quản lý gói cài."]},
+{c:"3",id:"distro-goi",t:"Distro, gói và phụ thuộc",s:"Bài 15: vì sao cần trình quản lý gói",
+mem:"Gói chứa phần mềm và danh sách phụ thuộc; trình quản lý gói lo phần phụ thuộc giúp bạn.",
+easy:"Có hàng trăm distro Linux, thường chia theo trình quản lý gói: họ RPM (RHEL, CentOS, Fedora) và họ Debian (Debian, Ubuntu, Linux Mint). Gói (package) là file nén chứa phần mềm và thông tin mô tả, kèm danh sách các gói khác nó cần. Trình quản lý gói tự tải và cài đủ phụ thuộc.",
+ana:"Mua đồ chơi chạy pin: món đồ (gói) cần pin AA (phụ thuộc), pin lại cần bộ sạc (phụ thuộc của phụ thuộc). Trình quản lý gói như cửa hàng giao trọn bộ, không để bạn về nhà mới biết thiếu pin.",
+ex:["CentOS là bản cộng đồng tách từ RHEL; RHEL trả phí, đổi lại có hỗ trợ và tính năng mới sớm hơn.","Ví dụ: cài GIMP bằng file gimp.deb trên Ubuntu 18.04 thất bại vì thiếu phụ thuộc.","Trình quản lý gói: kiểm tra chữ ký số và checksum để bảo đảm gói đáng tin; tra cứu, tải, cài, cập nhật từ kho; nhóm gói theo chức năng; xử lý phụ thuộc để tránh “dependency hell”.","Các công cụ: dpkg (gốc của Debian), apt và apt-get (giao diện trên dpkg), rpm (gốc của Red Hat), yum và dnf (giao diện trên rpm)."],
+bad:["Tải file .deb hay .rpm từ trang lạ rồi cài: không được kiểm tra nguồn gốc."],
+fix:["Phụ đề xếp Arch Linux vào họ Debian. Sai: Arch có trình quản lý gói riêng là pacman.","CentOS Linux đã ngừng (CentOS 7 hết hỗ trợ 6/2024, CentOS 8 cuối 2021); thay thế phổ biến là Rocky Linux, AlmaLinux hoặc CentOS Stream."],
+terms:[["Package","Gói phần mềm."],["Dependency","Phụ thuộc: gói khác cần có."],["Repository","Kho chứa gói."],["Dependency hell","Rối loạn do phụ thuộc chồng chéo."]],
+sen:["Ngoài .deb và .rpm còn Snap, Flatpak, AppImage đóng gói kèm phụ thuộc; container cũng giải quyết cùng bài toán theo cách khác.","Khi viết Dockerfile, chọn image base Debian/Ubuntu thì dùng apt, base RHEL-like thì dùng dnf."]},
+{c:"3",id:"rpm-yum",t:"RPM và YUM",s:"Bài 16: họ Red Hat",
+mem:"rpm cài từng file và không lo phụ thuộc; yum lấy từ kho và lo phụ thuộc.",
+easy:"RPM (Red Hat Package Manager) là công cụ cấp thấp, làm việc với file .rpm: cài, gỡ, nâng cấp, tra cứu, kiểm tra. Nó không tự giải quyết phụ thuộc. YUM là công cụ cấp cao, lấy gói từ kho, tự cài phụ thuộc, bên dưới vẫn gọi RPM.",
+ana:"RPM như tự lắp từng linh kiện bạn mang về; YUM như đặt hàng qua đại lý, đại lý gom đủ linh kiện còn thiếu rồi giao.",
+ex:["`rpm -ivh gói.rpm` cài (-i cài, -v chi tiết, -h hiện thanh tiến độ); `rpm -e` gỡ; `rpm -Uvh` nâng cấp; `rpm -q` tra gói đã cài; `rpm -V` kiểm tra file đã cài so với gói gốc.","Cơ sở dữ liệu RPM ở /var/lib/rpm.","Kho của YUM khai báo trong /etc/yum.repos.d, file đuôi .repo; máy RHEL có subscription có redhat.repo. Có thể thêm kho bên thứ ba, ví dụ kho NGINX để có bản mới nhất.","Khi `yum install`: kiểm tra đã cài chưa, tìm trong các kho, kiểm tra phụ thuộc, hiện bản tóm tắt chờ bạn gõ y (thêm -y để bỏ qua), rồi tải và cài.","`yum repolist` liệt kê kho; `yum provides scp` cho biết gói openssh-clients cung cấp lệnh scp; `yum remove`, `yum update gói`, `yum update` cập nhật tất cả."],
+code:{cap:"Làm việc với RPM và YUM",v:"sudo rpm -ivh telnet.rpm\nrpm -q telnet\nsudo rpm -e telnet\nyum repolist\nyum provides scp\nsudo yum install -y httpd\nsudo yum update",
+ex:["Cài từ file .rpm.","Kiểm tra đã cài và phiên bản.","Gỡ gói.","Liệt kê các kho.","Tìm gói chứa lệnh scp.","Cài httpd kèm phụ thuộc, không hỏi lại.","Cập nhật mọi gói."]},
+bad:["Dùng rpm -i cho gói có phụ thuộc rồi bị lỗi: dùng yum hoặc dnf."],
+fix:["Phụ đề ghi kiểm tra gói là `rpm -v`; đúng là `-V` viết hoa (-v thường chỉ là chi tiết)."],
+terms:[["rpm","Trình quản lý gói cấp thấp họ Red Hat."],["yum, dnf","Trình quản lý gói cấp cao họ Red Hat."],[".repo","File khai báo kho của yum."],["EPEL","Kho gói bổ sung cho RHEL/CentOS."]],
+sen:["RHEL 8 trở đi dùng dnf; lệnh yum vẫn có nhưng trỏ về dnf.","`dnf history` và `dnf history undo` để quay lại một lần cài."]},
+{c:"3",id:"dpkg-apt",t:"DPKG và APT",s:"Bài 17–18: họ Debian và Ubuntu",
+mem:"apt update để làm mới danh sách, apt upgrade để nâng cấp, apt install để cài.",
+easy:"Bên Debian/Ubuntu, dpkg là công cụ cấp thấp làm việc với file .deb, không lo phụ thuộc. apt và apt-get là công cụ cấp cao, lấy gói từ kho khai báo trong /etc/apt/sources.list và tự cài phụ thuộc. apt thân thiện hơn apt-get nên được khuyên dùng.",
+ana:"Như quan hệ rpm và yum: dpkg là thợ lắp, apt là đại lý gom hàng.",
+ex:["`dpkg -i` cài hoặc nâng cấp; `-r` gỡ; `-l` liệt kê gói đã cài; `-s` trạng thái; `-p` chi tiết gói.","`apt update` tải danh sách gói mới từ các nguồn; nên chạy ngay sau khi cài hệ điều hành hoặc thêm nguồn.","`apt upgrade` nâng cấp mọi gói đã cài; `apt edit-sources` mở sources.list để sửa.","`apt install`, `apt remove`, `apt search`, `apt list`.","So với apt-get: apt có thanh tiến độ, gọn mắt; apt search có sẵn, còn apt-get phải dùng apt-cache search và in nhiều thông tin thừa."],
+code:{cap:"Làm việc với apt",v:"sudo apt update\nsudo apt upgrade\napt search telnet\nsudo apt install telnet\ndpkg -l | grep telnet\nsudo apt remove telnet",
+ex:["Làm mới danh sách gói.","Nâng cấp mọi gói đã cài.","Tìm gói.","Cài gói kèm phụ thuộc.","Kiểm tra đã cài bằng dpkg.","Gỡ gói."]},
+bad:["Cài gói mà quên apt update, nhận lỗi “Unable to locate package”."],
+terms:[["dpkg","Trình quản lý gói cấp thấp họ Debian."],["apt, apt-get","Trình quản lý gói cấp cao họ Debian."],["sources.list","Danh sách kho của apt."]],
+sen:["Trong script và Dockerfile nên dùng apt-get: giao diện ổn định cho máy đọc; apt dành cho người gõ tay.","Dockerfile chuẩn: `apt-get update && apt-get install -y --no-install-recommends gói && rm -rf /var/lib/apt/lists/*` trong cùng một lệnh RUN."]},
+{c:"4",id:"nen",t:"Dung lượng, tar và nén",s:"Bài 19–20: du, tar, gzip, bzip2, xz",
+mem:"tar gom nhiều file thành một; -z nén thêm bằng gzip: tar -czf để tạo, tar -xzf để giải.",
+easy:"du và ls -lh xem dung lượng. tar gom nhiều file và thư mục thành một file (tarball), tiện để lưu trữ và chuyển đi. Nén thì dùng gzip, bzip2 hoặc xz để giảm dung lượng; giải nén bằng gunzip, bunzip2, unxz; đọc file nén không cần giải bằng zcat, bzcat, xzcat.",
+ana:"tar như cho đồ vào một thùng các-tông; nén như hút chân không túi quần áo cho nhỏ lại. Có thể vừa cho vào thùng vừa hút chân không (tar -z).",
+ex:["Bối cảnh 3/7: Bob phải chép code Django từ Windows sang Linux, giải nén và sửa cấu hình.","`du -sk file` cho kilobyte; `du -sh file` dễ đọc, ví dụ 98M; `ls -lh` cũng in dung lượng dễ đọc.","`tar -cf test.tar file1 file2` tạo; `tar -tf test.tar` xem bên trong; `tar -xf test.tar` giải; thêm `-z` để nén gzip.","Kích thước sau nén phụ thuộc loại dữ liệu, thuật toán và mức nén. Mỗi lệnh thêm đuôi .gz, .bz2, .xz."],
+code:{cap:"Đóng gói và nén",v:"du -sh test.img\ntar -cf test.tar file1 file2\ntar -tf test.tar\ntar -xf test.tar\ntar -czf code.tar.gz django-project/\ngzip test.img\nzcat hostfile.txt.gz",
+ex:["Xem dung lượng dễ đọc.","Gom hai file thành test.tar.","Xem có gì bên trong.","Giải ra thư mục hiện tại.","Gom và nén cả thư mục.","Nén, tạo test.img.gz.","Đọc file nén mà không giải."]},
+bad:["Quên -f hoặc đặt -f không ở cuối cụm tùy chọn: tar hiểu sai tên file."],
+terms:[["tar, tarball","Công cụ gom file, file kết quả."],["gzip, bzip2, xz","Các công cụ nén."],["du","Xem dung lượng file và thư mục."]],
+sen:["`tar -xzf file.tar.gz -C /opt/app` giải vào thư mục chỉ định.","xz nén nhỏ nhất nhưng chậm nhất; gzip nhanh và phổ biến nhất; zstd đang dần thay thế trong nhiều hệ thống."]},
+{c:"4",id:"tim-kiem",t:"Tìm file và tìm chữ",s:"Bài 21: locate, find, grep",
+mem:"locate nhanh nhưng có thể cũ; find chậm mà chắc; grep tìm chữ trong file.",
+easy:"locate tra trong cơ sở dữ liệu có sẵn nên rất nhanh, nhưng file mới tạo có thể chưa có; chạy updatedb để cập nhật. find tìm thật trên đĩa với nhiều điều kiện. grep tìm dòng chứa một mẫu chữ trong file.",
+ana:"locate như tra mục lục in sẵn của thư viện; find như tự đi dọc các kệ; grep như dùng bút dạ quang tìm một câu trong sách.",
+ex:["`locate city.txt` in mọi đường dẫn chứa tên đó; dựa vào mlocate.db; `sudo updatedb` làm mới.","`find /home/michael -name city.txt` tìm theo tên trong thư mục chỉ định.","`grep second sample.txt` in dòng chứa “second”; phân biệt hoa thường, thêm `-i` để không phân biệt.","`grep -R \"third line\" /home/michael` tìm đệ quy trong thư mục.","`-v` in dòng không khớp; `-w` khớp nguyên từ (exam không khớp examples); kết hợp `-vw`.","`-A1` in thêm 1 dòng sau dòng khớp, `-B1` 1 dòng trước, dùng chung được."],
+code:{cap:"Tìm kiếm",v:"sudo updatedb\nlocate city.txt\nfind /home/michael -name city.txt\ngrep -i second sample.txt\ngrep -R \"third line\" /home/michael\ngrep -w exam example.txt\ngrep -A1 Arsenal premier-league-table.txt",
+ex:["Cập nhật cơ sở dữ liệu của locate.","Tìm nhanh theo tên.","Tìm thật trên đĩa.","Tìm không phân biệt hoa thường.","Tìm trong mọi file của thư mục.","Chỉ khớp nguyên từ exam.","Dòng Arsenal và 1 dòng ngay sau."]},
+bad:["Dùng locate cho file vừa tạo rồi tưởng file không tồn tại."],
+terms:[["locate, updatedb","Tìm nhanh bằng cơ sở dữ liệu, cập nhật cơ sở dữ liệu."],["find","Tìm file theo điều kiện."],["grep","Tìm dòng khớp mẫu."]],
+sen:["Distro mới dùng plocate thay mlocate, lệnh vẫn là locate.","find mạnh hơn nhiều: `find /var/log -name \"*.log\" -mtime -1 -size +10M` tìm log sửa trong 1 ngày và lớn hơn 10 MB.","ripgrep (rg) nhanh hơn grep -R với mã nguồn lớn."]},
+{c:"4",id:"io",t:"Chuyển hướng, pipe và tee",s:"Bài 22: stdin, stdout, stderr",
+mem:"> ghi đè, >> nối thêm, 2> cho lỗi, | nối lệnh, tee vừa in vừa ghi.",
+easy:"Mỗi lệnh có ba luồng: đầu vào chuẩn (stdin), đầu ra chuẩn (stdout) và lỗi chuẩn (stderr). Có thể chuyển các luồng này vào file, hoặc nối đầu ra của lệnh này thành đầu vào của lệnh kia bằng dấu |.",
+ana:"Lệnh như vòi nước có hai ống ra: nước sạch (stdout) và nước thải (stderr). Bạn có thể dẫn từng ống vào bể khác nhau, hoặc nối ống nước sạch sang máy lọc tiếp theo (pipe).",
+ex:["`>` ghi stdout vào file, ghi đè; `>>` nối vào cuối file.","`2>` ghi lỗi vào file; `2>>` nối lỗi; `2> /dev/null` vứt lỗi đi (/dev/null như “thùng rác không đáy”).","Pipe `|`: `grep hello sample.txt | less` đưa kết quả grep cho less hiển thị. Nối được nhiều lệnh liền nhau.","`tee` nhận đầu vào, vừa in ra màn hình vừa ghi file; `tee -a` để nối thêm."],
+code:{cap:"Chuyển hướng",v:"echo \"SSH\" > shell.txt\necho \"this is the Bash shell\" >> shell.txt\ncat missing_file 2> error.txt\ncat missing_file 2> /dev/null\ngrep hello sample.txt | less\necho \"Zsh\" | tee -a shell.txt",
+ex:["Ghi đè shell.txt bằng một dòng.","Nối thêm một dòng.","Lỗi “No such file” vào error.txt.","Bỏ lỗi, không in gì.","Đưa kết quả grep sang less.","In Zsh ra màn hình và nối vào file."]},
+bad:["Gõ `> file` khi định `>>`: mất dữ liệu cũ.","Viết `sudo echo x > /etc/file`: chuyển hướng chạy bằng quyền của bạn nên vẫn bị từ chối; dùng `echo x | sudo tee /etc/file`."],
+terms:[["stdin, stdout, stderr","Ba luồng chuẩn, số 0, 1, 2."],["Redirection","Chuyển luồng vào file."],["Pipe","Nối đầu ra lệnh này vào đầu vào lệnh sau."],["/dev/null","Nơi vứt bỏ dữ liệu."],["tee","Vừa in vừa ghi file."]],
+sen:["`lệnh > log.txt 2>&1` gom cả lỗi và kết quả vào một file.","`set -o pipefail` trong script để pipe báo lỗi nếu lệnh giữa chừng thất bại."]},
+{c:"4",id:"vi",t:"Trình soạn thảo vi",s:"Bài 23: ba chế độ và các phím cần nhớ",
+mem:"i để gõ, Esc để thôi, :wq để lưu và thoát, :q! để thoát không lưu.",
+easy:"vi có sẵn trên hầu hết mọi máy Linux. Nó có ba chế độ: lệnh (mặc định khi mở, gõ phím là ra lệnh), chèn (gõ chữ vào file) và dòng cuối (lưu, thoát). Người mới hay “kẹt” trong vi vì không biết mình đang ở chế độ nào.",
+ana:"vi như đàn piano có bàn đạp: không đạp thì phím là lệnh di chuyển và sửa; đạp “i” thì phím thành chữ; nhả bằng Esc.",
+ex:["`vi /home/michael/sample.txt` mở hoặc tạo file, vào chế độ lệnh.","Chuyển sang chèn: i (cũng có a, o, I, A, O). Về chế độ lệnh: Esc. Sang dòng cuối: dấu hai chấm.","Di chuyển: phím mũi tên hoặc h (trái), j (xuống), k (lên), l (phải).","Chế độ lệnh: yy copy dòng, p dán, x xóa ký tự, dd xóa dòng, d3d xóa 3 dòng, u hoàn tác, Ctrl+R làm lại.","Tìm: /mẫu tìm xuống, ?mẫu tìm lên; n kết quả tiếp theo, N theo chiều ngược lại.","Dòng cuối: :w lưu, :q thoát, :wq lưu và thoát, :q! thoát bỏ thay đổi.","vim là vi cải tiến; trên đa số distro, vi chính là liên kết tới vim. Xem khác biệt bằng `:h vi-differences` trong vim."],
+code:{cap:"Các phím cần nhớ",v:"vi sample.txt\ni   ...gõ chữ...   Esc\nyy  p\ndd  3dd  x\nu   Ctrl+r\n/line   n   N\n:w   :q   :wq   :q!",
+ex:["Mở file.","Vào chế độ chèn, gõ, rồi Esc về chế độ lệnh.","Copy dòng, dán xuống dưới.","Xóa dòng, xóa 3 dòng, xóa một ký tự.","Hoàn tác, làm lại.","Tìm chữ line, tới kết quả sau, kết quả trước.","Lưu; thoát; lưu và thoát; thoát không lưu."]},
+bad:["Gõ chữ khi đang ở chế độ lệnh: các ký tự thành lệnh, file bị sửa lung tung; nhấn Esc rồi u để hoàn tác."],
+fix:["Phụ đề nói ZZ là “lưu file”. Đúng hơn: ZZ lưu rồi thoát luôn, giống :wq."],
+terms:[["Command mode","Chế độ lệnh, mặc định."],["Insert mode","Chế độ gõ chữ."],["Last line mode","Chế độ dòng cuối, gõ sau dấu :"],["vim","Phiên bản cải tiến của vi."]],
+sen:["Gõ `vimtutor` để có bài học vi 30 phút ngay trên máy.","Muốn dễ hơn thì nano có sẵn trên Ubuntu; nhưng vi gần như luôn có trên máy chủ và container tối giản."]},
+{c:"5",id:"dns",t:"DNS và phân giải tên",s:"Bài 24–25: /etc/hosts, resolv.conf, tên miền",
+mem:"Tên → IP: xem /etc/hosts trước, rồi hỏi máy chủ DNS trong /etc/resolv.conf.",
+easy:"Máy tính nói chuyện bằng địa chỉ IP, con người thích dùng tên. Phân giải tên là đổi tên ra IP. Mỗi máy tự tra file /etc/hosts trước, nếu không có thì hỏi máy chủ DNS khai báo trong /etc/resolv.conf. Thứ tự tra do /etc/nsswitch.conf quyết định.",
+ana:"/etc/hosts như danh bạ riêng trong điện thoại bạn; máy chủ DNS như tổng đài 1080 của cả thành phố. Gọi ai thì xem danh bạ riêng trước, không có mới gọi tổng đài.",
+ex:["8/7: Bob mở http://caleston-repos bị lỗi DNS_PROBE_FINISHED_NXDOMAIN, nghĩa là máy không tìm ra IP của tên đó. Jackie (nhóm mạng) nhận ra tên đúng là caleston-repos-01; có thể laptop Dave dùng tên riêng ghi trong file hosts.","Ví dụ: hai máy 192.168.1.10 và .11. Thêm dòng `192.168.1.11 db` vào /etc/hosts của máy A thì `ping db` chạy. Máy A tin tuyệt đối file này, kể cả khi bạn ghi google.com trỏ về máy B.","Nhiều máy thì sửa file hosts khắp nơi rất mệt, nên gom vào máy chủ DNS; khai báo `nameserver 192.168.1.100` trong /etc/resolv.conf.","Có cả hai nơi: mặc định xem file trước (dòng `hosts: files dns` trong nsswitch.conf).","Tên lạ như facebook.com: thêm nameserver công cộng 8.8.8.8, hoặc cấu hình DNS nội bộ chuyển tiếp ra ngoài.","Tên miền: dấu chấm gốc, .com là tên miền cấp cao nhất, google là tên miền, www hay maps là tên miền con. DNS có thể cache kết quả trong ít giây tới vài phút.","`search mycompany.com` trong resolv.conf cho phép gõ `ping web` mà hiểu là web.mycompany.com.","Bản ghi: A (tên → IPv4), AAAA (tên → IPv6), CNAME (tên → tên khác).","Kiểm tra: `nslookup` và `dig` hỏi thẳng máy chủ DNS, bỏ qua /etc/hosts."],
+code:{cap:"Kiểm tra phân giải tên",v:"echo \"192.168.1.11 db\" | sudo tee -a /etc/hosts\nping -c 2 db\ncat /etc/resolv.conf\ngrep hosts /etc/nsswitch.conf\nnslookup www.google.com\ndig www.google.com",
+ex:["Thêm tên db vào file hosts.","Thử ping 2 lần theo tên.","Xem máy chủ DNS và search domain.","Xem thứ tự tra: files trước, dns sau.","Hỏi máy chủ DNS.","Hỏi máy chủ DNS, in chi tiết bản ghi."]},
+bad:["Dùng ping để kiểm tra DNS khi máy đích chặn ping.","Thêm tên vào /etc/hosts trên laptop rồi quên rằng máy chủ không có dòng đó."],
+fix:["Đoạn phụ đề bài 24 bị lặp “You have a DNS server” mười mấy lần: lỗi tạo phụ đề, không mất nội dung."],
+terms:[["DNS","Hệ thống phân giải tên miền."],["/etc/hosts","Bảng tên → IP cục bộ."],["/etc/resolv.conf","Khai báo máy chủ DNS và search domain."],["/etc/nsswitch.conf","Thứ tự tra cứu tên."],["A, AAAA, CNAME","Các loại bản ghi DNS."],["nslookup, dig","Công cụ hỏi DNS."]],
+sen:["Ubuntu mới dùng systemd-resolved: resolv.conf trỏ về 127.0.0.53, xem cấu hình thật bằng `resolvectl status`.","Trong Kubernetes, lỗi DNS rất hay gặp: dùng `kubectl exec ... -- nslookup tên-service`."]},
+{c:"5",id:"routing",t:"Switch, router và gateway",s:"Bài 26: ip link, ip addr, ip route",
+mem:"Cùng mạng thì nói chuyện qua switch; khác mạng thì phải qua router, khai báo bằng ip route.",
+easy:"Máy cắm vào switch qua card mạng (interface) và có IP cùng dải là nói chuyện được với nhau. Muốn sang mạng khác phải qua router. Mỗi máy cần biết “cửa ra” (gateway) cho từng mạng, hoặc một cửa ra mặc định cho mọi nơi khác, kể cả Internet.",
+ana:"Mạng như một căn phòng: người trong phòng nói chuyện trực tiếp (switch). Muốn sang phòng khác phải đi qua cửa (gateway); router là hành lang nối các phòng. Mỗi người phải biết cửa ở đâu.",
+ex:["`ip link` xem interface (ví dụ eth0); `ip addr add 192.168.1.10/24 dev eth0` gán IP.","Switch chỉ chuyển gói trong cùng một mạng.","Router nối hai mạng 192.168.1.0 và 192.168.2.0, có một IP ở mỗi mạng (1.1 và 2.1).","`route` hoặc `ip route` xem bảng định tuyến; ban đầu trống nên B không tới được C.","`ip route add 192.168.2.0/24 via 192.168.1.1` trên B; và chiều ngược lại trên C cũng phải khai báo.","`ip route add default via 192.168.1.1`: mọi mạng không biết thì đi qua router này (default giống 0.0.0.0). Có hai router (nội bộ và Internet) thì cần hai dòng riêng.","Không vào được Internet: xem bảng định tuyến và default gateway trước tiên.","Thay đổi bằng lệnh ip mất khi khởi động lại; muốn lưu thì ghi vào file cấu hình mạng."],
+code:{cap:"Cấu hình mạng tạm thời",v:"ip link\nsudo ip addr add 192.168.1.10/24 dev eth0\nip addr\nip route\nsudo ip route add 192.168.2.0/24 via 192.168.1.1\nsudo ip route add default via 192.168.1.1",
+ex:["Liệt kê interface.","Gán IP cho eth0.","Xem IP đã gán.","Xem bảng định tuyến.","Đường tới mạng 2.0 đi qua router 1.1.","Đường mặc định cho mọi mạng khác."]},
+bad:["Chỉ thêm route ở một chiều nên gói đi được mà không về được."],
+fix:["Phụ đề hướng dẫn lưu cấu hình vào /etc/network/interfaces. Ubuntu từ 18.04 dùng netplan (/etc/netplan/*.yaml); RHEL dùng NetworkManager (nmcli)."],
+terms:[["Interface","Card mạng thật hoặc ảo."],["Switch","Nối các máy trong một mạng."],["Router","Nối các mạng với nhau."],["Gateway","Cửa ra khỏi mạng hiện tại."],["Default route","Đường mặc định cho mọi đích lạ."]],
+sen:["Lệnh `route`, `ifconfig`, `netstat` thuộc gói net-tools đã cũ; dùng `ip` và `ss`.","Công cụ dò lỗi theo lớp: ip link → ip addr → ip route → ping gateway → nslookup → curl."]},
+{c:"6",id:"tai-khoan",t:"Tài khoản, nhóm và sudo",s:"Bài 27–28: UID, GID, su, sudo, sudoers",
+mem:"Dùng sudo thay vì đăng nhập root; quyền sudo cấu hình bằng visudo.",
+easy:"Mỗi người dùng có một tài khoản với tên, UID, nhóm chính (GID), thư mục nhà và shell. Nhóm gom nhiều người dùng để cấp quyền chung. Có các loại tài khoản: người dùng, root (UID 0, toàn quyền), tài khoản hệ thống và tài khoản dịch vụ. Muốn chạy lệnh quản trị, dùng sudo; ai được dùng sudo do file /etc/sudoers quyết định.",
+ana:"Công ty cấp thẻ nhân viên (tài khoản) và thẻ phòng ban (nhóm). sudo như xin chìa khóa phòng máy từ bảo vệ: phải có tên trong danh sách, và mỗi lần mượn đều được ghi sổ.",
+ex:["5/7: an ninh phát hiện Bob để tài liệu mật trong thư mục chia sẻ cho mọi người. Dave dạy quản lý tài khoản và quyền.","Bảo mật Linux rộng: xác thực người dùng, PAM, firewall (iptables, firewalld), SSH hardening, SELinux.","`id michael` in UID, GID và các nhóm; thông tin nằm trong /etc/passwd và /etc/group.","Root UID 0. Tài khoản hệ thống (sshd, mail) thường UID dưới 100 hoặc 500 đến 1000. Tài khoản dịch vụ như nginx tạo khi cài dịch vụ.","`who` xem ai đang đăng nhập; `last` xem lịch sử đăng nhập và lần khởi động lại.","`su` chuyển sang người dùng khác, cần mật khẩu của người đó (không khuyến khích); `sudo` hỏi mật khẩu của chính bạn.","Sửa /etc/sudoers bằng `visudo`. Có sudo rồi thì có thể đặt shell của root là nologin để không ai đăng nhập root trực tiếp."],
+tbl:{h:["Trường","Ý nghĩa","Ví dụ"],r:[["bob","Người dùng, hoặc %nhóm","%admin"],["ALL","Máy được áp dụng","thường là ALL"],["(ALL:ALL)","Được chạy với tư cách user:nhóm nào","(ALL)"],["ALL","Lệnh được chạy","/usr/bin/shutdown -r now"]]},
+code:{cap:"Xem tài khoản và cấu hình sudo",v:"id bob\nwho\nlast | head\nsudo visudo\nbob    ALL=(ALL:ALL) ALL\nsarah  localhost=/usr/bin/shutdown -r now",
+ex:["UID, GID, nhóm của bob.","Ai đang đăng nhập.","Lịch sử đăng nhập gần đây.","Mở /etc/sudoers an toàn (kiểm tra cú pháp trước khi lưu).","Dòng trong sudoers: bob có toàn quyền.","Sarah chỉ được dùng sudo để khởi động lại máy."]},
+bad:["Sửa /etc/sudoers bằng vi thường rồi gõ sai cú pháp: mất luôn quyền sudo.","Làm việc hằng ngày bằng tài khoản root."],
+fix:["Phụ đề gọi PAM là “Pluggable Authentication Model”; đúng là Pluggable Authentication Modules."],
+terms:[["UID, GID","Mã người dùng, mã nhóm."],["root","Siêu người dùng, UID 0."],["Tài khoản dịch vụ","Tài khoản để chạy một dịch vụ."],["su, sudo","Chuyển người dùng; chạy lệnh với quyền khác."],["/etc/sudoers, visudo","File cấu hình sudo; công cụ sửa an toàn."],["nologin","Shell chặn đăng nhập."]],
+sen:["Thay vì sửa thẳng /etc/sudoers, tạo file riêng trong /etc/sudoers.d/.","Ubuntu cấp sudo qua nhóm sudo, RHEL qua nhóm wheel: `usermod -aG sudo bob`."]},
+{c:"6",id:"file-kiem-soat",t:"Các file passwd, shadow, group",s:"Bài 29: nơi lưu thông tin tài khoản",
+mem:"passwd: thông tin người dùng; shadow: mật khẩu đã băm; group: nhóm và thành viên.",
+easy:"Thông tin tài khoản nằm trong các file ở /etc, mỗi dòng một người hoặc một nhóm, các trường cách nhau bằng dấu hai chấm. Ai cũng đọc được /etc/passwd nhưng chỉ root ghi được. Không sửa các file này bằng trình soạn thảo; hãy dùng lệnh.",
+ana:"Ba cuốn sổ ở phòng nhân sự: sổ thông tin nhân viên ai cũng xem được (passwd), két sắt chứa mật khẩu (shadow), sổ danh sách phòng ban (group).",
+ex:["/etc/passwd: tên, mật khẩu (luôn là x vì nằm ở shadow), UID, GID, GECOS (họ tên, điện thoại…, có thể để trống), thư mục nhà, shell.","/etc/shadow: tên, mật khẩu đã băm (* hoặc trống là chưa đặt), ngày đổi gần nhất, số ngày tối thiểu và tối đa giữa hai lần đổi, số ngày cảnh báo, số ngày không hoạt động, ngày hết hạn. Ngày tính theo epoch (từ 1/1/1970).","/etc/group: tên nhóm, mật khẩu (x), GID, danh sách thành viên cách nhau bằng dấu phẩy."],
+code:{cap:"Ví dụ một dòng ở mỗi file",v:"grep bob /etc/passwd\nbob:x:1002:1002::/home/bob:/bin/bash\nsudo grep bob /etc/shadow\nbob:$6$0h0utOtO$5JcuRxR7y72LLQk4Kdog7u...:18341:0:99999:7:::\ngrep developer /etc/group\ndeveloper:x:1001:bob,sara",
+ex:["Tìm dòng của bob.","Tên:mật khẩu(x):UID:GID:GECOS trống:nhà:shell.","Đọc shadow cần quyền root.","Tên:mật khẩu băm:đổi lần cuối:tối thiểu 0:tối đa 99999:cảnh báo 7:không hoạt động:hết hạn.","Tìm nhóm developer.","Tên nhóm:x:GID:các thành viên."]},
+bad:["Chép dòng shadow ra file công khai: mật khẩu băm vẫn có thể bị bẻ."],
+terms:[["/etc/passwd","Thông tin người dùng."],["/etc/shadow","Mật khẩu đã băm và chính sách."],["/etc/group","Nhóm và thành viên."],["GECOS","Trường thông tin mô tả người dùng."],["Epoch","Số giây hoặc ngày tính từ 1/1/1970."]],
+sen:["`getent passwd bob` đọc được cả người dùng từ LDAP hay AD, không chỉ file.","`chage -l bob` xem chính sách mật khẩu dễ đọc hơn shadow."]},
+{c:"6",id:"quan-ly-user",t:"Tạo và xóa người dùng, nhóm",s:"Bài 30: useradd, passwd, userdel, groupadd",
+mem:"useradd tạo, passwd đặt mật khẩu, userdel xóa; groupadd, groupdel cho nhóm.",
+easy:"Quản trị viên tạo người dùng bằng useradd và đặt mật khẩu bằng passwd (cần quyền root). Có tùy chọn để chỉ định UID, GID, thư mục nhà, shell, ghi chú, ngày hết hạn, nhóm phụ. Nhóm tạo bằng groupadd, xóa bằng groupdel.",
+ana:"Phòng nhân sự cấp thẻ cho nhân viên mới: in tên (useradd), đặt mã PIN (passwd), xếp vào phòng ban (nhóm).",
+ex:["`useradd bob` tạo người dùng với UID, GID tự sinh, nhà ở /home/bob, shell mặc định /bin/sh.","`passwd bob` đặt mật khẩu; người dùng tự đổi bằng `passwd` không tham số; `whoami` xem mình là ai.","Tùy chọn: `-c` ghi chú, `-d` thư mục nhà, `-e` ngày hết hạn, `-u` UID, `-g` GID (nhóm chính), `-G` nhóm phụ, `-s` shell.","Ví dụ trong khóa: tạo bob với GID 1009 thuộc nhóm avenger, kiểm tra bằng `id bob`.","`userdel bob` xóa; `groupadd -g 1011 developer` tạo nhóm với GID chỉ định; `groupdel developer` xóa."],
+code:{cap:"Quản lý người dùng",v:"sudo useradd -u 1009 -g 1009 -d /home/robert -s /bin/bash -c \"Mercury Project member\" bob\nsudo passwd bob\nid bob\nsudo groupadd -g 1011 developer\nsudo usermod -aG developer bob\nsudo userdel bob",
+ex:["Tạo bob với UID, nhóm chính, nhà, shell, ghi chú chỉ định.","Đặt mật khẩu.","Kiểm tra.","Tạo nhóm developer GID 1011.","Thêm bob vào nhóm phụ developer (bổ sung ngoài khóa).","Xóa bob."]},
+bad:["Quên `-a` khi `usermod -G`: bob bị xóa khỏi mọi nhóm phụ cũ.","Xóa người dùng mà quên file của họ: `userdel -r` xóa luôn thư mục nhà."],
+fix:["Phụ đề đọc tùy chọn là “Dash C… Dash D… Dash U và Dash G”. Đúng chữ thường: `-c` (comment, không phải “custom commands”), `-d`, `-u`, `-g`; chỉ `-G` (nhóm phụ) là chữ hoa."],
+terms:[["useradd, userdel","Tạo, xóa người dùng."],["passwd","Đặt hoặc đổi mật khẩu."],["groupadd, groupdel","Tạo, xóa nhóm."],["whoami","In tên người dùng hiện tại."]],
+sen:["Ubuntu có `adduser` thân thiện hơn, hỏi từng thông tin và tạo sẵn thư mục nhà.","Tài khoản dịch vụ nên tạo với `useradd -r -s /usr/sbin/nologin` để không đăng nhập được."]},
+{c:"6",id:"phan-quyen",t:"Phân quyền file",s:"Bài 31: rwx, bát phân, chmod, chown",
+mem:"r=4, w=2, x=1; ba chữ số cho chủ, nhóm, người khác: 750 = rwx r-x ---.",
+easy:"Mỗi file có ba nhóm quyền: chủ sở hữu (u), nhóm (g), người khác (o). Mỗi nhóm có ba quyền: đọc (r), ghi (w), chạy (x). Đổi quyền bằng chmod theo kiểu chữ (u+x) hoặc số (750). Đổi chủ bằng chown, đổi nhóm bằng chgrp.",
+ana:"Tủ hồ sơ có ba ổ khóa cho ba loại người: chủ tủ, đồng nghiệp cùng phòng, người ngoài. Mỗi ổ quyết định được xem, được sửa, hay được mở ngăn kéo.",
+ex:["`ls -l` in như `-rwxrwxr-x`: ký tự đầu là loại file, rồi 3 ký tự cho chủ, 3 cho nhóm, 3 cho người khác.","Với thư mục: r cho phép liệt kê, w cho phép tạo xóa bên trong, x cho phép cd vào.","Linux kiểm tra theo thứ tự: là chủ thì chỉ áp quyền của chủ, bỏ qua phần còn lại; không phải chủ mà thuộc nhóm thì áp quyền nhóm. Ví dụ Bob là chủ thư mục chỉ có x nên không ls được, dù nhóm của Bob có đủ quyền.","Bát phân: r=4, w=2, x=1, cộng lại: rwx=7, r-x=5, -wx=3.","Kiểu chữ: `chmod u+rwx`, `chmod o-rwx`, gộp: `chmod u+rwx,g+r-x,o-rwx file`.","Kiểu số: 777 (mọi người toàn quyền), 555 (đọc và chạy), 660 (chủ và nhóm đọc ghi), 750 (chủ toàn quyền, nhóm đọc chạy, người khác không gì).","`chown bob:android file` đổi chủ và nhóm; `chown bob file` chỉ đổi chủ; `chgrp android file` chỉ đổi nhóm."],
+code:{cap:"Đổi quyền và chủ sở hữu",v:"ls -l test-file\nchmod u+rwx,g+r-x,o-rwx test-file\nchmod 750 test-file\nsudo chown bob:developer test-file\nsudo chgrp android test-file",
+ex:["Xem quyền hiện tại.","Kiểu chữ: chủ đủ quyền, nhóm đọc chạy, người khác không gì.","Kiểu số, cùng kết quả.","Đổi chủ thành bob, nhóm thành developer.","Chỉ đổi nhóm."]},
+bad:["chmod 777 cho “chạy được cho nhanh”: mở toang file cho mọi người.","Đây chính là lỗi của Bob ngày 5/7: tài liệu mật để ở chỗ ai cũng đọc được."],
+terms:[["r, w, x","Đọc, ghi, chạy."],["u, g, o","Chủ, nhóm, người khác."],["Octal","Biểu diễn quyền bằng số bát phân."],["chmod, chown, chgrp","Đổi quyền, đổi chủ, đổi nhóm."]],
+sen:["Thử ngay ở phần “Thử tay: máy tính quyền chmod” bên dưới.","`umask` quyết định quyền mặc định của file mới; ACL (`setfacl`) cấp quyền cho từng người cụ thể ngoài u/g/o.","Khóa SSH riêng phải là 600, nếu không ssh từ chối dùng."]},
+{c:"6",id:"ssh",t:"SSH và SCP",s:"Bài 32: đăng nhập từ xa, khóa, sao chép",
+mem:"ssh-keygen tạo cặp khóa, ssh-copy-id gửi khóa công khai, rồi ssh và scp không cần mật khẩu.",
+easy:"SSH cho phép đăng nhập và chạy lệnh trên máy khác qua mạng một cách an toàn. Máy đích cần dịch vụ SSH chạy và mở cổng 22. Có thể đăng nhập bằng mật khẩu, hoặc bằng cặp khóa: khóa riêng giữ trên máy bạn, khóa công khai đặt trên máy đích. SCP sao chép file qua SSH.",
+ana:"Khóa công khai như ổ khóa bạn gửi đi gắn vào cửa nhà máy chủ; khóa riêng là chìa duy nhất bạn giữ trong túi. Ai cũng thấy ổ khóa, chỉ bạn mở được.",
+ex:["`ssh devapp01` đăng nhập với tên người dùng hiện tại; `ssh bob@devapp01` hoặc `ssh -l bob devapp01` chỉ định người dùng.","`ssh-keygen -t rsa` tạo khóa: khóa công khai ~/.ssh/id_rsa.pub, khóa riêng ~/.ssh/id_rsa. Passphrase là tùy chọn, tăng an toàn nếu khóa bị lộ.","`ssh-copy-id bob@devapp01` chép khóa công khai lên máy đích (cần mật khẩu một lần); khóa nằm trong ~/.ssh/authorized_keys của bob trên máy đích.","`scp caleston-code.tgz devapp01:/home/bob` chép file; `-r` chép thư mục; `-p` giữ quyền và thời gian; cần quyền ghi ở thư mục đích."],
+code:{cap:"SSH không mật khẩu",v:"ssh-keygen -t rsa\nssh-copy-id bob@devapp01\nssh devapp01\ncat ~/.ssh/authorized_keys\nexit\nscp -pr caleston-code devapp01:/home/bob",
+ex:["Tạo cặp khóa trên laptop.","Gửi khóa công khai lên máy dev.","Đăng nhập, không hỏi mật khẩu nữa.","Trên máy dev: thấy khóa công khai của laptop.","Quay về laptop.","Chép cả thư mục, giữ quyền và thời gian."]},
+bad:["Gửi khóa riêng (id_rsa) cho người khác hoặc đẩy lên Git.","Để quyền khóa riêng quá rộng: ssh báo “UNPROTECTED PRIVATE KEY FILE”."],
+fix:["Phụ đề nói chỉ định người dùng bằng “-L flag”; đúng là `-l` thường (`-L` là chuyển tiếp cổng)."],
+terms:[["SSH","Secure Shell, đăng nhập từ xa an toàn."],["Key pair","Cặp khóa riêng và công khai."],["authorized_keys","Danh sách khóa công khai được phép đăng nhập."],["SCP","Sao chép file qua SSH."]],
+sen:["Dùng `ssh-keygen -t ed25519`: khóa ngắn hơn, an toàn hơn RSA.","File ~/.ssh/config đặt tên tắt cho máy: `Host dev` với HostName, User, IdentityFile.","rsync -avz qua SSH tốt hơn scp khi chép lại nhiều lần vì chỉ gửi phần thay đổi."]},
+{c:"6",id:"iptables",t:"Tường lửa iptables",s:"Bài 33–34: chain, quy tắc, thứ tự",
+mem:"Quy tắc đọc từ trên xuống, khớp cái nào áp cái đó: ACCEPT cụ thể đặt trên, DROP chung đặt dưới.",
+easy:"iptables lọc lưu lượng mạng ngay trên máy Linux. Quy tắc gom thành chain: INPUT cho lưu lượng đi vào, OUTPUT cho lưu lượng máy này tạo ra, FORWARD cho lưu lượng đi qua (dùng ở router). Mỗi quy tắc kiểm tra nguồn, đích, giao thức, cổng rồi chấp nhận hay loại bỏ. Gói đi qua chain từ trên xuống, gặp quy tắc khớp đầu tiên là dừng.",
+ana:"Bảo vệ tòa nhà đọc danh sách từ trên xuống: “ông A được vào”, “ông B không được vào”, “mọi người khác không được vào”. Khớp dòng nào là làm theo dòng đó, không đọc tiếp.",
+ex:["Bài toán: laptop 172.16.238.187, máy app devapp01 172.16.238.10, máy database devdb01 172.16.238.11. Chỉ laptop được SSH vào máy app; web cổng 80 trên máy app chỉ cho laptop; máy app được nối database cổng 5432 và kho phần mềm cổng 80; chặn máy app ra Internet; database chỉ nhận cổng 5432 từ máy app.","Ubuntu cần `sudo apt install iptables`; `iptables -L` liệt kê; chính sách mặc định ACCEPT cho tất cả.","Thêm cho phép SSH từ laptop: `-A INPUT -p tcp -s 172.16.238.187 --dport 22 -j ACCEPT`; rồi chặn SSH từ mọi nơi khác: `-A INPUT -p tcp --dport 22 -j DROP`. Thứ tự rất quan trọng.","Cần thêm ngoại lệ HTTPS tới một máy cụ thể khi đã có DROP 443: dùng `-I` để chèn lên đầu chain.","Xóa quy tắc theo vị trí: `iptables -D OUTPUT 5`.","Không cần quy tắc INPUT cho dữ liệu database trả về: phản hồi tới cổng tạm (ephemeral) 32768 đến 60999 của máy app, và INPUT của máy app chỉ chặn cổng 22. Xem kết nối bằng netstat."],
+code:{cap:"Bảo vệ máy app",v:"sudo iptables -A INPUT -p tcp -s 172.16.238.187 --dport 22 -j ACCEPT\nsudo iptables -A INPUT -p tcp --dport 22 -j DROP\nsudo iptables -A OUTPUT -p tcp -d 172.16.238.11 --dport 5432 -j ACCEPT\nsudo iptables -A OUTPUT -p tcp --dport 443 -j DROP\nsudo iptables -I OUTPUT -p tcp -d 172.16.238.100 --dport 443 -j ACCEPT\nsudo iptables -L --line-numbers\nsudo iptables -D OUTPUT 5",
+ex:["Cho laptop SSH vào.","Chặn SSH từ mọi nơi khác (phải nằm dưới dòng trên).","Cho máy app nối database.","Chặn HTTPS ra ngoài.","Chèn ngoại lệ HTTPS tới caleston-hq lên đầu chain.","Liệt kê kèm số thứ tự.","Xóa quy tắc thứ 5 của OUTPUT."]},
+bad:["Thêm DROP SSH trước ACCEPT khi đang SSH vào máy: tự khóa mình ở ngoài.","Quên rằng quy tắc iptables mất khi khởi động lại."],
+fix:["Phụ đề ghi `iptables -l`, `--j`, `-d port`, “-i để chèn”, “-d để xóa”. Đúng là `-L` (liệt kê), `-j`, `--dport`, `-I` (chèn), `-D` (xóa); `-d` thường là địa chỉ đích.","Phụ đề nói “thêm quy tắc drop” nhưng đọc giá trị là REJECT. Hai cái khác nhau: DROP im lặng bỏ gói, REJECT trả lời từ chối nên bên kia biết ngay."],
+terms:[["Chain","Chuỗi quy tắc: INPUT, OUTPUT, FORWARD."],["ACCEPT, DROP, REJECT","Cho qua, bỏ im lặng, từ chối có phản hồi."],["-A, -I, -D","Thêm cuối, chèn đầu, xóa."],["Ephemeral port","Cổng tạm cho kết nối đi ra."]],
+sen:["Lưu quy tắc: gói iptables-persistent trên Ubuntu, hoặc `iptables-save > /etc/iptables/rules.v4`.","Distro mới dùng nftables bên dưới; Ubuntu có ufw (`ufw allow from 172.16.238.187 to any port 22`), RHEL có firewalld (firewall-cmd).","Thường thêm `-m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT` để rõ ràng cho lưu lượng trả về."]},
+{c:"6",id:"cron",t:"Lập lịch với cron",s:"Bài 35: crontab và 5 trường thời gian",
+mem:"phút giờ ngày tháng thứ lệnh; sửa bằng crontab -e, không dùng sudo cho lịch của mình.",
+easy:"cron là dịch vụ chạy nền, thực hiện lệnh theo lịch mà không cần ai ngồi gõ. Mỗi người dùng có bảng lịch riêng (crontab). Mỗi dòng gồm 5 trường thời gian rồi tới lệnh cần chạy.",
+ana:"Như hẹn giờ máy giặt hay đặt báo thức lặp lại: đặt một lần, tới giờ tự chạy.",
+ex:["Ví dụ: Michael cần chạy `uptime` và ghi vào /tmp/system_report.txt lúc 9 giờ tối mỗi ngày.","`crontab -e` mở bảng lịch bằng vi; thêm dòng ở cuối.","Không dùng `sudo crontab -e` cho việc của mình: lịch sẽ thuộc về root.","Các trường: phút, giờ, ngày trong tháng, tháng, thứ (1 là thứ Hai). Dấu * là mọi giá trị; */2 là mỗi 2 đơn vị.","Ví dụ 10 phút qua 8 giờ ngày 19/2: `10 8 19 2 *`; chỉ khi ngày đó là thứ Hai: `10 8 19 2 1`.","`crontab -l` liệt kê; kiểm tra đã chạy chưa bằng file kết quả hoặc /var/log/syslog."],
+code:{cap:"Báo cáo hệ thống lúc 21 giờ",v:"crontab -e\n0 21 * * * uptime >> /tmp/system_report.txt\ncrontab -l\ngrep CRON /var/log/syslog",
+ex:["Mở bảng lịch.","Dòng cần thêm: phút 0, giờ 21, mọi ngày, mọi tháng, mọi thứ.","Xem các lịch đã đặt.","Xem cron đã chạy lệnh lúc nào."]},
+bad:["Lệnh chạy tay được mà cron không chạy: cron có PATH rất ngắn, hãy dùng đường dẫn đầy đủ như /usr/bin/uptime.","Nhầm thứ tự trường phút và giờ."],
+terms:[["cron, crond","Dịch vụ lập lịch."],["crontab","Bảng lịch của từng người dùng."],["*/n","Mỗi n đơn vị."]],
+sen:["Thử ngay ở phần “Thử tay: đọc lịch cron”.","systemd timer là lựa chọn hiện đại hơn: có log trong journalctl và tự chạy bù khi máy tắt đúng giờ.","Trong Kubernetes, CronJob dùng đúng cú pháp 5 trường này."]},
+{c:"7",id:"systemd-unit",t:"Tạo dịch vụ systemd",s:"Bài 36–37: file unit cho Project Mercury",
+mem:"[Unit] phụ thuộc, [Service] chạy gì và chạy thế nào, [Install] bật ở target nào.",
+easy:"Muốn một chương trình chạy nền, tự khởi động cùng máy, tự chạy lại khi lỗi, hãy biến nó thành dịch vụ systemd bằng một file unit đặt trong /etc/systemd/system. File gồm ba phần: [Unit] mô tả và phụ thuộc, [Service] lệnh chạy và cách chạy, [Install] bật ở target nào khi khởi động.",
+ana:"Như giao việc cho quản lý ca: “ca này cần chạy máy pha cà phê (ExecStart), do nhân viên A đứng (User), chỉ bật sau khi có điện (After), hỏng thì chờ 10 giây bật lại (Restart, RestartSec), mở cửa hàng là bật (WantedBy)”.",
+ex:["12/7: ứng dụng của Bob tắt mỗi khi đóng terminal hay khởi động lại máy. Dave lúc đó đang vá hàng trăm máy chủ bằng Ansible.","Yêu cầu: chạy /usr/bin/project-mercury.sh nền và khi khởi động; chỉ chạy sau PostgreSQL; chạy bằng tài khoản dịch vụ project_mercury; lỗi thì tự chạy lại sau 10 giây; Bob tự dừng thì không chạy lại; có log; dùng graphical.target.","Bản tối thiểu chỉ cần [Service] với ExecStart. `systemctl start` để chạy, `systemctl status` để xem.","Thêm [Install] với WantedBy để enable khi khởi động; User; Restart=on-failure; RestartSec=10; [Unit] với After=postgresql.service, Description, Documentation.","Log có sẵn qua journal, không cần cấu hình thêm.","Sửa file xong chạy `systemctl daemon-reload`."],
+code:{cap:"/etc/systemd/system/project-mercury.service",v:"[Unit]\nDescription=Python Django for Project Mercury\nDocumentation=http://wiki.caleston-dev.ca/mercury\nAfter=postgresql.service\n\n[Service]\nExecStart=/bin/bash /usr/bin/project-mercury.sh\nUser=project_mercury\nRestart=on-failure\nRestartSec=10\n\n[Install]\nWantedBy=graphical.target",
+ex:["Phần mô tả và phụ thuộc.","Mô tả ngắn.","Link tài liệu.","Chỉ khởi động sau PostgreSQL.","","Phần cách chạy.","Lệnh chạy ứng dụng.","Chạy bằng tài khoản dịch vụ, không phải root.","Lỗi thì tự chạy lại (Bob tự stop thì không).","Chờ 10 giây trước khi chạy lại.","","Phần bật khi khởi động.","Bật cùng chế độ đồ họa."]},
+bad:["Sửa file unit mà quên daemon-reload.","Để dịch vụ chạy bằng root khi không cần."],
+fix:["After= chỉ quyết định thứ tự, không bảo đảm PostgreSQL đã chạy; muốn kéo theo PostgreSQL thì thêm `Wants=` hoặc `Requires=postgresql.service`.","Máy chủ thường dùng `WantedBy=multi-user.target`; graphical.target chỉ hợp với laptop như của Bob."],
+terms:[["Unit file","File mô tả một dịch vụ cho systemd."],["ExecStart","Lệnh chạy dịch vụ."],["Restart, RestartSec","Chính sách chạy lại và thời gian chờ."],["After","Thứ tự khởi động."],["WantedBy","Target sẽ kéo dịch vụ theo."]],
+sen:["Thêm `Environment=` hoặc `EnvironmentFile=` để truyền biến môi trường cho dịch vụ.","Mẫu tăng cường bảo mật: `NoNewPrivileges=true`, `ProtectSystem=strict`, `PrivateTmp=true`."]},
+{c:"7",id:"systemctl",t:"systemctl và journalctl",s:"Bài 38: quản lý dịch vụ và đọc log",
+mem:"systemctl start, enable, status; journalctl -u tên-dịch-vụ để đọc log.",
+easy:"systemctl là lệnh chính để điều khiển dịch vụ: chạy, dừng, khởi động lại, nạp lại cấu hình, bật hoặc tắt khi khởi động, xem trạng thái. journalctl đọc nhật ký (journal) của systemd, là nơi đầu tiên cần xem khi dịch vụ lỗi.",
+ana:"systemctl là bảng điều khiển bật tắt máy móc; journalctl là sổ nhật ký ghi lại máy nào bật, tắt, hỏng lúc nào và vì sao.",
+ex:["Ví dụ với docker: `start`, `stop`, `restart` (dừng rồi chạy), `reload` (nạp lại cấu hình không gián đoạn), `enable`, `disable`.","`status` cho trạng thái: active (running), inactive (dead), activating, deactivating, failed.","`daemon-reload` sau khi sửa file unit; hoặc `systemctl edit tên --full` sửa và áp dụng ngay.","`systemctl get-default`, `set-default`; `systemctl list-units --all` liệt kê mọi unit, bỏ --all thì chỉ unit đang hoạt động.","`journalctl` in toàn bộ log từ cũ tới mới; `-b` log từ lần khởi động hiện tại; `-u docker.service` log của một dịch vụ."],
+code:{cap:"Điều khiển và gỡ lỗi dịch vụ",v:"sudo systemctl enable --now project-mercury.service\nsystemctl status project-mercury.service\nsudo systemctl daemon-reload\nsudo systemctl edit project-mercury.service --full\nsystemctl list-units --type=service\njournalctl -b\njournalctl -u project-mercury.service -f",
+ex:["Bật khi khởi động và chạy ngay.","Xem trạng thái và vài dòng log gần nhất.","Nạp lại sau khi sửa file unit.","Sửa file unit, áp dụng ngay.","Liệt kê các dịch vụ đang hoạt động.","Log từ lần khởi động này.","Theo dõi log của dịch vụ theo thời gian thực."]},
+bad:["Chỉ start mà quên enable: khởi động lại máy là dịch vụ không chạy."],
+fix:["Phụ đề đọc là “-B” cho log lần khởi động hiện tại; đúng là `-b` chữ thường."],
+terms:[["systemctl","Lệnh điều khiển systemd."],["journalctl","Lệnh đọc nhật ký systemd."],["active, inactive, failed","Các trạng thái dịch vụ."],["enable, disable","Bật, tắt khi khởi động."]],
+sen:["`journalctl -u tên --since \"10 min ago\" -p err` lọc theo thời gian và mức độ.","`systemctl --failed` liệt kê nhanh mọi dịch vụ lỗi."]},
+{c:"8",id:"phan-vung",t:"Block device và phân vùng",s:"Bài 39–40: lsblk, fdisk, MBR, GPT, gdisk",
+mem:"Đĩa → phân vùng → filesystem → mount; ổ mới hãy dùng GPT.",
+easy:"Ổ cứng, SSD là block device trong /dev, đọc ghi theo khối. Một đĩa có thể chia thành nhiều phân vùng (partition), mỗi phân vùng dùng cho một việc. Cách chia lưu trong bảng phân vùng theo hai kiểu: MBR cũ (tối đa 4 phân vùng chính, đĩa 2 TB) và GPT mới (gần như không giới hạn).",
+ana:"Đĩa như mảnh đất; phân vùng như chia lô; bảng phân vùng như sổ đỏ ghi lô nào từ đâu tới đâu.",
+ex:["9/7: laptop Bob ghi 128 GB nhưng df chỉ thấy khoảng 50 GB, thư mục nhà đầy 95%. Mohan, quản trị lưu trữ, dạy Bob về lưu trữ.","`lsblk`: sda là cả đĩa, sda1 đến sda3 là phân vùng; major 8 là đĩa SCSI nên tên bắt đầu bằng sd.","Ví dụ: sda3 là /, sda2 72,5 GB gắn ở /media/mm/data, sda1 là /boot/efi chứa bootloader.","`fdisk -l` in bảng phân vùng chi tiết hơn: kiểu nhãn đĩa, kích thước theo byte và sector.","Loại phân vùng (MBR): chính (primary, khởi động được, tối đa 4), mở rộng (extended, chứa phân vùng logic), logic (logical).","GPT: không giới hạn số phân vùng về lý thuyết (RHEL cho 128), không giới hạn 2 TB; nên chọn trừ khi hệ điều hành bắt buộc MBR.","Tạo phân vùng trên đĩa trống sdb bằng `gdisk /dev/sdb`: ? xem lệnh, n tạo mới, giữ mã 8300 (Linux filesystem), w ghi."],
+code:{cap:"Xem và tạo phân vùng",v:"lsblk\nsudo fdisk -l /dev/sda\nsudo gdisk /dev/sdb\nn\nw\nlsblk /dev/sdb",
+ex:["Liệt kê đĩa và phân vùng.","Bảng phân vùng chi tiết.","Mở công cụ chia GPT cho đĩa sdb.","Trong gdisk: tạo phân vùng mới, Enter để nhận mặc định.","Ghi bảng phân vùng và thoát.","Thấy sdb1 mới."]},
+bad:["Chạy gdisk hay fdisk nhầm đĩa đang chứa hệ điều hành."],
+terms:[["Block device","Thiết bị đọc ghi theo khối."],["Partition","Phân vùng."],["MBR","Master Boot Record, kiểu bảng phân vùng cũ."],["GPT","GUID Partition Table, kiểu mới."],["fdisk, gdisk","Công cụ chia phân vùng."]],
+sen:["Câu trả lời thường gặp cho tình huống 128 GB của Bob: phần còn lại nằm ở phân vùng chưa gắn (như sda2) hoặc dung lượng chưa được chia.","`parted` và `growpart` hay dùng trên máy ảo cloud khi tăng kích thước đĩa."]},
+{c:"8",id:"filesystem",t:"Filesystem, mount và fstab",s:"Bài 41: ext2, ext3, ext4",
+mem:"mkfs tạo filesystem, mount gắn vào thư mục, /etc/fstab để tự gắn khi khởi động.",
+easy:"Phân vùng chưa dùng được ngay; phải tạo filesystem (quy định cách lưu dữ liệu) rồi gắn (mount) vào một thư mục. Họ ext là phổ biến nhất; ext4 là lựa chọn mặc định. Muốn tự gắn sau khi khởi động lại, thêm một dòng vào /etc/fstab.",
+ana:"Filesystem như kẻ ô kệ trong kho trước khi xếp hàng; mount như mở cửa nối kho vào hành lang chính để mọi người đi vào được.",
+ex:["ext2 và ext3: ext2 khởi động lại rất lâu sau khi mất điện đột ngột; ext3 khắc phục điều này. ext4 cải tiến tiếp: file tới 16 TB, phân vùng tới 1 exabyte; tương thích ngược (ext4 gắn được như ext3, ext2).","`mkfs.ext4 /dev/sdb1` tạo filesystem; `mount /dev/sdb1 /mnt/ext4` gắn; kiểm tra bằng `df` hoặc `mount`.","Dòng fstab: thiết bị, điểm gắn, loại filesystem, tùy chọn (rw), dump (0 là không sao lưu), pass (thứ tự kiểm tra lỗi khi khởi động: 0 bỏ qua, 1 cho phân vùng gốc, 2 cho phần còn lại)."],
+code:{cap:"Tạo và gắn ext4",v:"sudo mkfs.ext4 /dev/sdb1\nsudo mkdir -p /mnt/ext4\nsudo mount /dev/sdb1 /mnt/ext4\ndf -hP | grep /dev/sdb1\necho \"/dev/sdb1 /mnt/ext4 ext4 rw 0 0\" | sudo tee -a /etc/fstab",
+ex:["Tạo filesystem ext4.","Tạo thư mục làm điểm gắn.","Gắn vào.","Kiểm tra đã gắn.","Ghi vào fstab để tự gắn khi khởi động."]},
+bad:["Gõ sai một dòng fstab: máy có thể không khởi động được; chạy `sudo mount -a` để thử trước.","mkfs nhầm phân vùng có dữ liệu: mất sạch."],
+fix:["Phụ đề không nêu tên tính năng giúp ext3 khởi động nhanh sau sự cố: đó là journaling (ghi nhật ký thay đổi).","Con số ext2/ext3 “file 2 TB, phân vùng 4 TB” trong phụ đề phụ thuộc kích thước block; với block 4 KB, ext3 hỗ trợ phân vùng tới 16 TB."],
+terms:[["Filesystem","Cách tổ chức dữ liệu trên phân vùng."],["ext4","Filesystem phổ biến của Linux."],["mount, umount","Gắn, gỡ filesystem."],["/etc/fstab","Danh sách filesystem tự gắn."],["Journaling","Ghi nhật ký thay đổi để phục hồi nhanh."]],
+sen:["Trong fstab nên dùng UUID (xem bằng `blkid`) thay cho /dev/sdb1 vì tên thiết bị có thể đổi khi cắm thêm đĩa.","RHEL mặc định dùng XFS; Btrfs có snapshot."]},
+{c:"8",id:"das-nas-san",t:"DAS, NAS và SAN",s:"Bài 42: lưu trữ ngoài cho doanh nghiệp",
+mem:"DAS cắm thẳng một máy; NAS chia sẻ file qua mạng; SAN cho ổ khối tốc độ cao qua Fibre Channel.",
+easy:"Máy chủ doanh nghiệp cần nhiều dung lượng, nhanh và luôn sẵn sàng, nên dùng lưu trữ ngoài. Có ba kiểu: DAS gắn trực tiếp vào một máy; NAS là máy chủ chia sẻ file qua mạng; SAN cung cấp ổ khối qua mạng tốc độ cao riêng.",
+ana:"DAS như tủ lạnh riêng trong phòng bạn; NAS như tủ lạnh chung ở bếp công ty, ai cũng lấy đồ được; SAN như kho lạnh công nghiệp có đường ống riêng nối tới từng nhà hàng.",
+ex:["DAS: máy thấy như một block device; không có mạng hay firewall ở giữa nên nhanh và rẻ; nhưng chỉ phục vụ một máy, hợp doanh nghiệp nhỏ.","NAS: lưu trữ dạng file, chia sẻ qua mạng (giống NFS) cho nhiều máy cùng lúc; hợp doanh nghiệp vừa và lớn, làm kho dữ liệu cho web và ứng dụng; không khuyên dùng cho database production hay cài hệ điều hành.","SAN: lưu trữ dạng khối, cấp cho máy dưới dạng LUN (một dải khối trình ra như ổ đĩa thô); thường dùng Fibre Channel qua switch chuyên dụng và card HBA; dùng cho database quan trọng (Oracle, SQL Server) và ảo hóa (VMware, KVM, Hyper-V)."],
+tbl:{h:["Kiểu","Dạng dữ liệu","Kết nối","Hợp với"],r:[["DAS","Khối","Cắm thẳng một máy","Doanh nghiệp nhỏ, một máy chủ"],["NAS","File","Mạng Ethernet, NFS","Dữ liệu dùng chung nhiều máy"],["SAN","Khối (LUN)","Fibre Channel, HBA","Database, ảo hóa, hệ thống quan trọng"]]},
+bad:["Đặt database production trên NAS rồi gặp độ trễ cao."],
+terms:[["DAS","Direct-Attached Storage."],["NAS","Network-Attached Storage."],["SAN","Storage Area Network."],["LUN","Logical Unit Number, ổ logic cấp từ SAN."],["HBA","Card kết nối máy chủ với SAN."]],
+sen:["Trên cloud: EBS hay Azure Disk tương tự SAN (khối), EFS hay Azure Files tương tự NAS (file), S3 là kiểu thứ ba: object storage.","SAN cũng có thể chạy qua Ethernet bằng iSCSI."]},
+{c:"8",id:"nfs",t:"NFS",s:"Bài 43: chia sẻ thư mục qua mạng",
+mem:"Server khai báo trong /etc/exports rồi exportfs -a; client mount server:/thư-mục.",
+easy:"NFS cho phép một máy chủ chia sẻ (export) thư mục qua mạng; các máy khách gắn vào và dùng như thư mục bình thường. Dữ liệu lưu dạng file trên máy chủ, không nằm trên ổ của máy khách.",
+ana:"Như thư mục dùng chung trong mạng nội bộ của văn phòng: file nằm ở máy chủ, nhưng ai cũng thấy nó như một ổ trên máy mình.",
+ex:["Ví dụ: máy chủ kho phần mềm 10.61.112.101 chia sẻ /software/repos cho ba laptop 10.61.35.201 đến .203.","/etc/exports trên server: đường dẫn thư mục, rồi danh sách client (tên, IP, dải mạng, hoặc * cho tất cả).","Có firewall ở giữa thì phải mở các cổng NFS.","`exportfs -a` chia sẻ mọi mục trong /etc/exports; `exportfs -o` chia sẻ thủ công một thư mục.","Client: `mount 10.61.112.101:/software/repos /mnt/software/repos`."],
+code:{cap:"Server và client NFS",v:"/software/repos 10.61.35.201 10.61.35.202 10.61.35.203\nsudo exportfs -a\nsudo mkdir -p /mnt/software/repos\nsudo mount 10.61.112.101:/software/repos /mnt/software/repos",
+ex:["Dòng trong /etc/exports của server.","Server: chia sẻ mọi mục đã khai báo.","Client: tạo điểm gắn.","Client: gắn thư mục chia sẻ."]},
+bad:["Dùng * trong /etc/exports cho dữ liệu nhạy cảm.","Quên cài gói nfs-common (Ubuntu) hoặc nfs-utils (RHEL) trên client."],
+terms:[["NFS","Network File System."],["Export","Chia sẻ thư mục qua NFS."],["/etc/exports","File khai báo thư mục chia sẻ."],["exportfs","Lệnh áp dụng các mục chia sẻ."]],
+sen:["Thực tế nên thêm tùy chọn: `/software/repos 10.61.35.0/24(ro,sync,root_squash)`.","Kubernetes dùng NFS làm PersistentVolume kiểu ReadWriteMany cho nhiều Pod dùng chung."]},
+{c:"8",id:"lvm",t:"LVM",s:"Bài 44: PV, VG, LV và mở rộng khi đang chạy",
+mem:"pvcreate → vgcreate → lvcreate → mkfs → mount; mở rộng bằng lvresize rồi resize2fs.",
+easy:"LVM gom nhiều đĩa hoặc phân vùng (physical volume, PV) thành một nhóm (volume group, VG), rồi cắt ra các ổ logic (logical volume, LV). Ưu điểm lớn nhất: tăng kích thước ổ logic ngay khi đang dùng, không cần gỡ ra.",
+ana:"Nhiều bình nước nhỏ (PV) đổ chung vào một bồn lớn (VG), rồi chiết ra các chai theo nhu cầu (LV). Chai nào thiếu thì rót thêm từ bồn, không cần thay chai.",
+ex:["Cần gói lvm2.","`pvcreate /dev/sdb` tạo PV; `vgcreate caleston_vg /dev/sdb` tạo VG; xem bằng `pvdisplay`, `vgdisplay`.","`lvcreate -L 1G -n vol1 caleston_vg` tạo LV 1 GB; xem bằng `lvdisplay` hoặc `lvs`.","Tạo ext4 trên /dev/caleston_vg/vol1 và gắn vào /mnt/vol1.","Mở rộng: kiểm tra chỗ trống bằng `vgs`; `lvresize -L +1G /dev/caleston_vg/vol1`; df vẫn thấy 1 GB vì filesystem chưa lớn theo; chạy `resize2fs` thì thành 2 GB, không cần gỡ ra.","Một LV có hai đường dẫn: /dev/caleston_vg/vol1 và /dev/mapper/caleston_vg-vol1, là cùng một ổ."],
+code:{cap:"Dựng và mở rộng LVM",v:"sudo pvcreate /dev/sdb\nsudo vgcreate caleston_vg /dev/sdb\nsudo lvcreate -L 1G -n vol1 caleston_vg\nsudo mkfs.ext4 /dev/caleston_vg/vol1\nsudo mount /dev/caleston_vg/vol1 /mnt/vol1\nsudo lvresize -L +1G /dev/caleston_vg/vol1\nsudo resize2fs /dev/caleston_vg/vol1\ndf -h /mnt/vol1",
+ex:["Đánh dấu đĩa sdb là PV.","Tạo nhóm caleston_vg.","Cắt ổ logic vol1 1 GB.","Tạo filesystem.","Gắn vào /mnt/vol1 (tạo thư mục trước).","Tăng LV thêm 1 GB.","Mở rộng filesystem cho khớp, khi đang gắn.","Thấy 2 GB."]},
+bad:["Quên resize2fs nên df không đổi.","Thu nhỏ ext4 khi đang gắn: không làm được, và thu nhỏ sai thứ tự dễ mất dữ liệu."],
+fix:["Phụ đề nói “tùy chọn l là linear volume”. Không đúng: `-L` chỉ kích thước (1G), `-l` chữ thường chỉ số extent; kiểu linear là mặc định, không cần tùy chọn."],
+terms:[["PV","Physical Volume: đĩa hoặc phân vùng dùng cho LVM."],["VG","Volume Group: nhóm gom các PV."],["LV","Logical Volume: ổ logic cắt từ VG."],["resize2fs","Thay đổi kích thước filesystem ext."]],
+sen:["`lvextend -r -L +1G …` gộp hai bước, tự mở rộng filesystem (ext4 lẫn XFS).","Ubuntu Server mặc định cài trên LVM nhưng chỉ dùng một phần đĩa: `lvextend -l +100%FREE` để lấy hết."]},
+{c:"9",id:"ket",t:"Kết thúc giai đoạn 1",s:"Bài 45–46: phòng họp khẩn và buổi demo",
+mem:"Gỡ lỗi có hệ thống: so sánh môi trường chạy được với môi trường lỗi, loại trừ từng khả năng.",
+easy:"Sáng 15/7, ứng dụng chạy trên laptop nhưng lỗi trên máy dev. Donald và Bob gỡ lỗi có phương pháp: code giống nhau nên loại trừ code; khoanh vùng môi trường: mạng, phụ thuộc, cấu hình, quyền. Bob tìm ra nguyên nhân kịp giờ; buổi demo thành công.",
+ana:"Như bác sĩ chẩn đoán: bệnh nhân khỏe ở nhà nhưng mệt ở công ty, vậy tìm khác biệt giữa hai nơi thay vì khám lại toàn bộ cơ thể.",
+ex:["Câu hỏi Donald đặt ra: khác biệt giữa môi trường chạy được và môi trường lỗi là gì? Đã kiểm tra kết nối mạng và cổng chưa? Chạy bằng người dùng nào?","Bob đã kiểm tra: Jackie xác nhận cổng mở, telnet thông. Trên laptop chạy bằng tài khoản của Bob, trên máy dev chạy bằng tài khoản dịch vụ mercury.","Khóa học không tiết lộ nguyên nhân; xem phần “Đoán lỗi của Bob” để thử suy luận.","Sau buổi demo: Donald xin lỗi vì không hỗ trợ được nhiều; Dave được giao lập nhóm DevOps thử nghiệm cho giai đoạn 2 và mời Bob tham gia, gợi ý thi Linux Essentials."],
+bad:["Hoảng loạn sửa ngẫu nhiên nhiều thứ cùng lúc: sửa xong cũng không biết cái nào có tác dụng."],
+terms:[["War room","Phòng họp khẩn xử lý sự cố."],["Root cause","Nguyên nhân gốc."]],
+sen:["Đây là lý do của nhân tố Dev/prod parity trong 12-Factor App: càng giống nhau giữa laptop và máy chủ, càng ít bất ngờ lúc demo.","Linux Essentials (LPI) là chứng chỉ nhập môn; sau đó có LPIC-1, RHCSA, hoặc LFCS."]}
+];
+const by=Object.fromEntries(L.map(l=>[l.id,l]));
+L.forEach((l,i)=>{l.n=String(i+1).padStart(2,"0")});
+
+document.getElementById("tl").innerHTML=TL.map((e,i)=>`<div class="ev${i>=TL.length-2?" hot":""}"><div class="d">${esc(e[0])}<small>${esc(e[1])}</small></div><span class="dot" aria-hidden="true"></span><div><h3>${esc(e[2])}</h3><p>${esc(e[3])}</p></div><div class="go">${e[4].map(id=>id==="doan-loi"?`<a href="#doan-loi">Đoán lỗi</a>`:`<a href="#b-${id}">${esc(by[id].t)}</a>`).join("")}</div></div>`).join("");
+document.getElementById("cast").innerHTML=CAST.map(c=>`<div><b>${esc(c[0])}</b>${esc(c[1])}</div>`).join("");
+document.getElementById("map9").innerHTML=CH.map(([k,t,r])=>{const ls=L.filter(l=>l.c===k);return `<div class="ch"><h3><i>${k}</i>${esc(t)}</h3><p class="les">${esc(r)} · ${ls.length} chủ đề</p>${ls.map(l=>`<a class="chip" href="#b-${l.id}"><b>${l.n}</b><span>${esc(l.t)}</span></a>`).join("")}</div>`}).join("");
+
+const li=a=>`<ul>${a.map(x=>`<li>${md(x)}</li>`).join("")}</ul>`;
+let html="";
+L.forEach((f,i)=>{
+ if(i===0||L[i-1].c!==f.c){const ch=CH.find(c=>c[0]===f.c);html+=`<div class="chhead band" style="padding-block:18px"><div class="wrap"><h2>Chương ${ch[0]}: ${esc(ch[1])}</h2><span>${esc(ch[2])}</span></div></div>`}
+ html+=`<article class="fx band" id="b-${f.id}"><div class="wrap">
+<aside><div class="num">${f.n}</div><h3>${esc(f.t)}</h3><p class="rule">${esc(f.s)}</p><span class="stage">Chương ${f.c}</span><div class="mem"><small>Nhớ một câu</small>${esc(f.mem)}</div></aside>
+<div class="body">
+<div class="easy"><b>Hiểu đơn giản</b><p>${esc(f.easy)}</p></div>
+<div class="note full"><b>Ví von đời thường</b>${esc(f.ana)}</div>
+<div class="box full"><h4>Chuyện gì xảy ra trong khóa học</h4>${li(f.ex)}</div>
+${f.tbl?`<div class="full scroll"><table class="tb"><thead><tr>${f.tbl.h.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${f.tbl.r.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}
+${f.code?`<div class="code"><div class="cap">${esc(f.code.cap)}</div><pre><code>${esc(f.code.v)}</code></pre><button class="copy" type="button" data-i="${i}">Copy</button><ol>${f.code.ex.map(x=>`<li${x?"":" style=\"list-style:none\""}>${x?md(x):"&nbsp;"}</li>`).join("")}</ol></div>`:""}
+${f.fix?`<div class="box fixn"><h4>Đính chính so với phụ đề</h4>${li(f.fix)}</div>`:""}
+<div class="box bad"><h4>Sai lầm thường gặp</h4>${li(f.bad)}</div>
+<div class="box"><h4>Thuật ngữ trong bài</h4><dl class="tl2">${f.terms.map(t=>`<div><dt>${esc(t[0])}</dt><dd>${esc(t[1])}</dd></div>`).join("")}</dl></div>
+<div class="box sen"><h4>Nâng cao: góc senior</h4>${li(f.sen)}</div>
+</div></div></article>`});
+document.getElementById("cards").innerHTML=html;
+const copyTo=(b,v)=>{try{navigator.clipboard.writeText(v).then(()=>{b.textContent="Đã copy";setTimeout(()=>{b.textContent="Copy"},1500)},()=>{b.textContent="Không copy được"})}catch(err){b.textContent="Không copy được"}};
+document.getElementById("cards").addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)return;copyTo(b,L[+b.dataset.i].code.v)});
+
+/* chmod calculator */
+const WHO=[["u","Chủ sở hữu (u)"],["g","Nhóm (g)"],["o","Người khác (o)"]],BITS=[["r",4],["w",2],["x",1]];
+document.getElementById("permBody").innerHTML=WHO.map(([k,n])=>`<tr><td>${esc(n)}</td>${BITS.map(([b,v])=>`<td><input type="checkbox" id="p-${k}${b}" data-k="${k}" data-v="${v}" aria-label="${esc(n)} quyền ${b}"></td>`).join("")}</tr>`).join("");
+const PP=[["755","Script, thư mục web"],["644","File thường"],["600","Khóa SSH riêng"],["700","Thư mục riêng tư"],["750","Chủ và nhóm"],["777","Mở toang, tránh"]];
+document.getElementById("permPre").innerHTML=PP.map(p=>`<button type="button" data-o="${p[0]}">${p[0]} · ${esc(p[1])}</button>`).join("");
+const permSet=o=>{WHO.forEach(([k],i)=>{const d=+o[i];BITS.forEach(([b,v])=>{document.getElementById("p-"+k+b).checked=(d&v)>0})});permDraw()};
+const DESC=d=>{const p=[];if(d&4)p.push("đọc");if(d&2)p.push("ghi");if(d&1)p.push("chạy");return p.length?p.join(", "):"không có quyền gì"};
+const permDraw=()=>{let o="",s="";WHO.forEach(([k])=>{let d=0;BITS.forEach(([b,v])=>{const c=document.getElementById("p-"+k+b).checked;if(c)d+=v;s+=c?b:"-"});o+=d});
+ document.getElementById("oOct").textContent=o;document.getElementById("oSym").textContent=s;document.getElementById("oCmd").textContent="chmod "+o+" file";document.getElementById("octIn").value=o;
+ document.getElementById("permSay").textContent="Chủ sở hữu: "+DESC(+o[0])+". Nhóm: "+DESC(+o[1])+". Người khác: "+DESC(+o[2])+"."+(o[2]==="7"||o[2]==="6"?" Cảnh báo: người lạ được ghi vào file này.":"")};
+document.getElementById("permBody").addEventListener("change",permDraw);
+document.getElementById("octGo").addEventListener("click",()=>{const v=document.getElementById("octIn").value.trim();if(/^[0-7]{3}$/.test(v))permSet(v);else document.getElementById("permSay").innerHTML='<span class="err">Cần đúng 3 chữ số từ 0 đến 7, ví dụ 640.</span>'});
+document.getElementById("octIn").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("octGo").click()});
+document.getElementById("permPre").addEventListener("click",e=>{const b=e.target.closest("button");if(b)permSet(b.dataset.o)});
+permSet("750");
+
+/* cron explainer */
+const CF=[["cMin","phút",0,59],["cHour","giờ",0,23],["cDom","ngày",1,31],["cMon","tháng",1,12],["cDow","thứ",0,7]];
+const DOW=["Chủ nhật","thứ Hai","thứ Ba","thứ Tư","thứ Năm","thứ Sáu","thứ Bảy","Chủ nhật"];
+const CP=[["0 21 * * *","21 giờ mỗi ngày"],["*/2 * * * *","Mỗi 2 phút"],["10 8 19 2 *","8:10 ngày 19/2"],["0 9 * * 1-5","9 giờ ngày làm việc"],["30 2 1 * *","2:30 ngày 1 hằng tháng"],["0 0 * * 0","Nửa đêm Chủ nhật"]];
+document.getElementById("cronPre").innerHTML=CP.map(p=>`<button type="button" data-c="${p[0]}">${esc(p[0])} · ${esc(p[1])}</button>`).join("");
+const parseF=(s,lo,hi)=>{s=s.trim();if(s==="*")return{all:true};let m;if((m=s.match(/^\*\/(\d+)$/))){const n=+m[1];if(n<1||n>hi)return null;return{step:n}}
+ const parts=s.split(",");const out=[];for(const p of parts){if((m=p.match(/^(\d+)-(\d+)$/))){const a=+m[1],b=+m[2];if(a<lo||b>hi||a>b)return null;out.push([a,b])}else if(/^\d+$/.test(p)){const a=+p;if(a<lo||a>hi)return null;out.push([a,a])}else return null}return{list:out}};
+const two=n=>String(n).padStart(2,"0");
+const listTxt=(f,fmt)=>f.list.map(([a,b])=>a===b?fmt(a):fmt(a)+" đến "+fmt(b)).join(", ");
+const cronDraw=()=>{const v=CF.map(([id])=>document.getElementById(id).value);const P=CF.map(([id,n,lo,hi],i)=>parseF(v[i],lo,hi));
+ const say=document.getElementById("cronSay");const bad=P.findIndex(p=>!p);
+ if(bad>=0){say.innerHTML=`<span class="err">Trường ${esc(CF[bad][1])} không hợp lệ (cho phép ${CF[bad][2]} đến ${CF[bad][3]}).</span>`;return}
+ const [mi,ho,dm,mo,dw]=P;let t="";
+ if(mi.all&&ho.all)t="Mỗi phút";else if(mi.step&&ho.all)t="Mỗi "+mi.step+" phút";
+ else if(mi.list&&mi.list.length===1&&mi.list[0][0]===mi.list[0][1]&&ho.list&&ho.list.length===1&&ho.list[0][0]===ho.list[0][1])t="Lúc "+two(ho.list[0][0])+":"+two(mi.list[0][0]);
+ else{t=(mi.all?"mỗi phút":mi.step?"mỗi "+mi.step+" phút":"phút "+listTxt(mi,x=>x))+", "+(ho.all?"mọi giờ":ho.step?"mỗi "+ho.step+" giờ":"giờ "+listTxt(ho,x=>x));t=t[0].toUpperCase()+t.slice(1)}
+ const parts=[];
+ if(!dm.all)parts.push(dm.step?"mỗi "+dm.step+" ngày":"ngày "+listTxt(dm,x=>x));
+ if(!mo.all)parts.push(mo.step?"mỗi "+mo.step+" tháng":"tháng "+listTxt(mo,x=>x));
+ if(!dw.all)parts.push(dw.step?"mỗi "+dw.step+" ngày trong tuần":"vào "+listTxt(dw,x=>DOW[x]));
+ if(dm.all&&mo.all&&dw.all)parts.push("mỗi ngày");
+ let extra=(!dm.all&&!dw.all)?" Lưu ý: khi đặt cả ngày trong tháng và thứ, cron chạy khi khớp một trong hai (không phải cả hai).":"";
+ say.innerHTML=`<code>${esc(v.join(" "))} lệnh</code><br>${esc(t+", "+parts.join(", ")+".")}${esc(extra)}`};
+CF.forEach(([id])=>document.getElementById(id).addEventListener("input",cronDraw));
+document.getElementById("cronPre").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;b.dataset.c.split(" ").forEach((x,i)=>{document.getElementById(CF[i][0]).value=x});cronDraw()});
+cronDraw();
+
+/* suspects */
+const SUS=[
+["Tên máy database chỉ có trong /etc/hosts của laptop","Bob từng thấy laptop Dave dùng tên riêng trong file hosts. Cấu hình ứng dụng gọi database bằng tên; laptop phân giải được, máy dev thì không.","Kiểm tra trên máy dev: getent hosts tên-db, nslookup tên-db.","dns"],
+["Tài khoản mercury không đọc được file cấu hình","Trên laptop, Bob chạy bằng chính mình nên đọc được mọi file; trên máy dev, file cấu hình hoặc file mật khẩu database thuộc Bob với quyền 600.","Kiểm tra: ls -l file cấu hình; sudo -u mercury cat file.","phan-quyen"],
+["Biến môi trường chỉ có trong shell của Bob","Bob export DATABASE_URL trong ~/.bashrc; dịch vụ systemd chạy bằng mercury không đọc file đó.","Kiểm tra: systemctl show tên-dịch-vụ -p Environment; thêm Environment= vào file unit.","systemd-unit"],
+["Database chỉ cho phép người dùng hoặc IP nhất định","Giống bài NFS và iptables: phía database có thể chỉ cho phép kết nối từ địa chỉ hoặc tài khoản cụ thể, telnet tới cổng vẫn thông.","Kiểm tra: log của database; journalctl -u tên-dịch-vụ để đọc lỗi chính xác.","systemctl"],
+["Thứ tự khởi động dịch vụ","Ứng dụng khởi động trước khi PostgreSQL sẵn sàng nên lỗi kết nối lần đầu.","Kiểm tra: After= và Wants= trong file unit; Restart=on-failure để thử lại.","systemd-unit"]];
+document.getElementById("sus").innerHTML=SUS.map((s,i)=>`<div class="su"><h3>${i+1}. ${esc(s[0])}</h3><p>${esc(s[1])}</p><p class="ck">${esc(s[2])}</p><a href="#b-${s[3]}">Xem lại: ${esc(by[s[3]].t)}</a></div>`).join("");
+
+const CS=[
+["Đi lại và xem",[["pwd  ls -la  cd  cd ..  cd -","Vị trí, liệt kê, di chuyển"],["mkdir -p a/b/c","Tạo cả đường thư mục"],["pushd /etc  popd","Nhảy đi rồi quay về"],["cat  less  more","Xem nội dung"],["whatis  man  --help  apropos","Tra cứu"]]],
+["File",[["cp -r  mv  rm -r","Chép, di chuyển, xóa"],["touch file","File rỗng"],["du -sh  ls -lh","Dung lượng"],["tar -czf a.tar.gz dir/  tar -xzf a.tar.gz","Gom nén, giải"],["find /dir -name x  locate x","Tìm file"],["grep -iRvw mẫu","Tìm chữ"]]],
+["Luồng và shell",[["> file  >> file  2> file","Ghi đè, nối, ghi lỗi"],["2> /dev/null","Bỏ lỗi"],["lệnh1 | lệnh2","Nối lệnh"],["| tee -a file","Vừa in vừa ghi"],["export X=1  echo $X  env","Biến môi trường"],["alias  history  which","Tiện ích shell"]]],
+["Hệ thống",[["uname -r","Phiên bản kernel"],["lsblk  lscpu  free -m  lspci","Phần cứng"],["dmesg  udevadm monitor","Thông điệp kernel, thiết bị"],["systemctl get-default / set-default","Target"],["df -h","Filesystem đã gắn"]]],
+["Gói",[["apt update / upgrade / install / remove / search","Debian, Ubuntu"],["dpkg -i  -r  -l","Gói .deb"],["yum install / remove / update / provides","RHEL, CentOS"],["rpm -ivh  -e  -q  -V","Gói .rpm"]]],
+["Mạng",[["ip link  ip addr  ip route","Interface, IP, định tuyến"],["ip route add default via GW","Gateway mặc định"],["/etc/hosts  /etc/resolv.conf","Phân giải tên"],["nslookup  dig  ping","Kiểm tra"],["ssh user@host  ssh-keygen  ssh-copy-id","Đăng nhập từ xa"],["scp -pr src host:/dst","Chép qua SSH"]]],
+["Người dùng và quyền",[["id  who  last  whoami","Thông tin"],["useradd -u -g -G -d -s -c  passwd  userdel","Người dùng"],["groupadd -g  groupdel","Nhóm"],["sudo  visudo","Quyền quản trị"],["chmod 750 f  chmod u+x f","Đổi quyền"],["chown u:g f  chgrp g f","Đổi chủ, nhóm"]]],
+["Dịch vụ, lịch, tường lửa",[["systemctl start|stop|restart|enable|status","Điều khiển dịch vụ"],["systemctl daemon-reload","Sau khi sửa unit"],["journalctl -u x  -b","Đọc log"],["crontab -e  -l","Lập lịch"],["iptables -L  -A  -I  -D","Tường lửa"]]],
+["Lưu trữ",[["fdisk -l  gdisk /dev/sdb","Phân vùng"],["mkfs.ext4 /dev/sdb1","Tạo filesystem"],["mount  umount  /etc/fstab","Gắn"],["exportfs -a  mount host:/dir /mnt","NFS"],["pvcreate  vgcreate  lvcreate -L 1G -n","LVM"],["lvresize -L +1G  resize2fs","Mở rộng"]]]];
+document.getElementById("cheat").innerHTML=CS.map(([h,rows])=>`<div class="ct"><h3>${esc(h)}</h3><table>${rows.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td></tr>`).join("")}</table></div>`).join("");
+
+const G=[];L.forEach(l=>l.terms.forEach(t=>G.push([t[0],t[1],l.id])));
+G.sort((a,b)=>a[0].localeCompare(b[0],"vi"));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
+const gl=document.getElementById("glist"),gq=document.getElementById("gq");
+const drawG=()=>{const q=norm(gq.value.trim());const r=G.filter(g=>!q||norm(g[0]+" "+g[1]).includes(q));gl.innerHTML=r.map(g=>`<div class="gi"><b>${esc(g[0])}</b><a href="#b-${g[2]}">Chủ đề ${by[g[2]].n}</a><p>${esc(g[1])}</p></div>`).join("");document.getElementById("gempty").hidden=r.length>0};
+gq.addEventListener("input",drawG);drawG();
+
+const Q=[
+["dieu-huong","Bob muốn tạo cả India và Mumbai bên trong khi India chưa tồn tại. Lệnh nào?",["mkdir India/Mumbai","mkdir -p India/Mumbai","mkdir -r India/Mumbai"],1,"-p tạo luôn các thư mục cha còn thiếu."],
+["thao-tac-file","Xóa thư mục London cùng mọi thứ bên trong?",["rm London","rm -r London","del London"],1,"Với thư mục, rm và cp cần -r (đệ quy)."],
+["bien-moi-truong","Gõ obs báo command not found dù đã cài ở /opt/obs/bin. Sửa thế nào?",["export PATH=/opt/obs/bin","export PATH=$PATH:/opt/obs/bin","alias PATH=/opt/obs/bin"],1,"Nối thêm vào PATH cũ; thiếu $PATH là mất hết thư mục cũ."],
+["kernel","Trong ví dụ thư viện, ai tương ứng với kernel?",["Sinh viên","Thủ thư","Sách"],1,"Sinh viên là chương trình, sách là phần cứng, thủ thư điều phối là kernel."],
+["khoi-dong","Bước nào chạy đầu tiên khi bật máy?",["GRUB2","BIOS POST","systemd"],1,"POST kiểm tra phần cứng trước, rồi bootloader, kernel, cuối cùng là init/systemd."],
+["runlevel","Máy Dave vào thẳng dòng lệnh. Target mặc định có thể là gì?",["graphical.target","multi-user.target","rescue.target"],1,"multi-user.target tương ứng runlevel 3, không có giao diện đồ họa."],
+["loai-file","ls -l hiện ký tự đầu là b. Đó là gì?",["File nhị phân","Thiết bị khối như ổ đĩa","Liên kết"],1,"b là block device, ví dụ /dev/sda."],
+["fhs","Bob nên tìm file log ở đâu?",["/etc","/var/log","/opt"],1,"/var chứa dữ liệu biến đổi như log và cache."],
+["dpkg-apt","Cài gói trên Ubuntu báo Unable to locate package. Nên làm gì trước?",["sudo apt update","sudo apt upgrade","sudo dpkg -r"],0,"apt update làm mới danh sách gói từ các kho."],
+["tim-kiem","Bob vừa tạo file và locate không thấy. Vì sao?",["File bị ẩn","Cơ sở dữ liệu của locate chưa cập nhật","locate chỉ tìm thư mục"],1,"Chạy sudo updatedb rồi thử lại, hoặc dùng find."],
+["io","Lệnh nào ghi kết quả vào file nhưng vẫn in ra màn hình?",["lệnh > file","lệnh | tee file","lệnh 2> file"],1,"tee vừa in vừa ghi."],
+["vi","Thoát vi mà không lưu thay đổi?",[":wq",":q!","ZZ"],1,":q! bỏ mọi thay đổi chưa lưu; :wq và ZZ đều lưu."],
+["dns","Máy có tên db trong /etc/hosts trỏ 1.115, DNS trả 1.116. Ping db đi tới đâu (cấu hình mặc định)?",["192.168.1.115","192.168.1.116","Báo lỗi xung đột"],0,"nsswitch.conf mặc định hosts: files dns, nên file hosts được xem trước."],
+["routing","B không tới được mạng 192.168.2.0 qua router 192.168.1.1. Lệnh nào trên B?",["ip addr add 192.168.2.0","ip route add 192.168.2.0/24 via 192.168.1.1","ip link set 192.168.2.0 up"],1,"Thêm đường đi qua gateway; nhớ thêm chiều ngược lại trên C."],
+["phan-quyen","chmod 640 file cho kết quả nào?",["rw-r-----","rwxr-x---","rw-rw----"],0,"6 = rw-, 4 = r--, 0 = ---."],
+["iptables","Đã có quy tắc DROP mọi HTTPS ở dòng 4. Muốn cho phép HTTPS tới một máy cụ thể?",["Thêm ACCEPT bằng -A","Chèn ACCEPT lên đầu bằng -I","Không làm được"],1,"Quy tắc đọc từ trên xuống; ACCEPT thêm cuối bằng -A sẽ không bao giờ được xét."],
+["cron","0 21 * * * nghĩa là gì?",["21 phút mỗi giờ","21 giờ 00 mỗi ngày","Ngày 21 hằng tháng"],1,"Thứ tự trường: phút, giờ, ngày, tháng, thứ."],
+["lvm","Sau lvresize -L +1G, df vẫn thấy 1 GB. Thiếu bước gì?",["umount rồi mount lại","resize2fs để mở rộng filesystem","vgcreate lại"],1,"LV đã lớn hơn nhưng filesystem bên trong chưa; resize2fs làm được khi đang gắn."]];
+const qz=document.getElementById("quiz");let ans={};
+const drawQ=()=>{qz.innerHTML=Q.map((q,i)=>`<div class="qq"><h3><b>${by[q[0]].n}</b>${esc(q[1])}</h3><div class="opts">${q[2].map((o,j)=>{const a=ans[i];const cls=a===undefined?"":(j===q[3]?"ok":(j===a?"no":""));return `<button class="opt ${cls}" type="button" data-q="${i}" data-o="${j}" ${a!==undefined?"disabled":""}>${esc(o)}</button>`}).join("")}</div>${ans[i]!==undefined?`<p class="exp"><b>${ans[i]===q[3]?"Chính xác.":"Chưa đúng."}</b> ${esc(q[4])} <a href="#b-${q[0]}">Xem lại chủ đề ${by[q[0]].n}</a></p>`:""}</div>`).join("");
+ const done=Object.keys(ans).length,right=Object.entries(ans).filter(([i,a])=>Q[i][3]===a).length;
+ document.getElementById("qsc").textContent=right+"/"+Q.length;
+ document.getElementById("qmsg").textContent=done===Q.length?(right===Q.length?"Xuất sắc, bạn đã sẵn sàng như Bob ngày demo.":"Đúng "+right+" trên "+Q.length+" câu. Xem lại chủ đề bị sai qua đường link dưới mỗi câu."):"Đúng "+right+" câu, đã làm "+done+" câu.";};
+qz.addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;ans[+b.dataset.q]=+b.dataset.o;const y=window.scrollY;drawQ();try{window.scrollTo(0,y)}catch(err){}});
+document.getElementById("qreset").addEventListener("click",()=>{ans={};drawQ()});
+drawQ();
+}
+</script>
+</body>
+</html>
