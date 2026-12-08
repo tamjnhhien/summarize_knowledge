@@ -1,0 +1,1701 @@
+{
+ "order": 4,
+ "station": "git",
+ "shortName": "Git",
+ "fullName": "Git for Beginners",
+ "instructors": "Lydia Hallie, Mumshad Mannambeth",
+ "source": "KodeKloud",
+ "lessons": 20,
+ "level": "Người mới",
+ "category": "Quản lý mã nguồn",
+ "summary": "Học Git cùng nhóm viết truyện Sarah, Max, Tej: commit, nhánh, merge, remote, fork và pull request, rebase, cherry-pick, revert, reset, stash, reflog; có sân tập vẽ cây commit trực tiếp.",
+ "tags": [
+  "Git",
+  "GitHub",
+  "Branch",
+  "Rebase"
+ ],
+ "theme": {
+  "accent": [
+   "#15803d",
+   "#4ade80"
+  ],
+  "strip": [
+   "#15803d",
+   "#0f3d22"
+  ],
+  "pale": [
+   "#ecfdf3",
+   "#12241a"
+  ]
+ },
+ "playground": "git-graph",
+ "reviewed": "2026-12",
+ "hero": {
+  "title": "Git cho người mới: lưu, rẽ nhánh, hợp nhất và quay ngược thời gian",
+  "lead": "Tóm tắt khóa Git for Beginners của KodeKloud (giảng viên Lydia Hallie, phần lab do Mumshad Mannambeth hướng dẫn). Bạn đóng vai một tác giả trong nhóm viết truyện cùng Sarah, Max, Tej và người duyệt bài Tom.",
+  "facts": [
+   [
+    "20",
+    "bài giảng"
+   ],
+   [
+    "6",
+    "chương"
+   ],
+   [
+    "7",
+    "thao tác trong sân tập"
+   ]
+  ]
+ },
+ "why": {
+  "title": "Vì sao cần Git: chuyện lỗi chính tả trên website",
+  "html": "<div>\n    <p style=\"margin-top:0\">Bạn đã đưa website lên mạng. Trên máy, bạn đang sửa dở: đổi ảnh nền, thêm tiêu đề phụ, chưa muốn đưa lên. Bạn bè báo nút <b>Abbout</b> trên thanh menu bị sai chính tả. Muốn sửa gấp thì làm sao, khi bản trên máy đã lẫn các thay đổi dở dang?</p>\n    <p>Git lưu lại từng trạng thái của code. Bạn quay về đúng trạng thái lúc đưa lên mạng, sửa lỗi chính tả, đưa lên, rồi quay lại tiếp phần đang làm dở mà không mất gì.</p>\n    <p><b>Git là hệ thống quản lý phiên bản phân tán, mã nguồn mở.</b> Quản lý phiên bản: lưu toàn bộ lịch sử, ai sửa gì, khi nào, và quay lại được. Phân tán: mỗi máy giữ một bản đầy đủ của kho; kho từ xa (remote) là tùy chọn, dùng để sao lưu và làm việc nhóm.</p>\n    <div class=\"team\"><span>Sarah, Max, Tej: tác giả</span><span>Tom: người duyệt bài</span><span>Dự án: viết truyện</span></div>\n   </div>\n   <div>\n    <div class=\"note\"><b>Ví von đời thường</b>Git như chức năng lưu game: lưu trước khi đánh trùm, thua thì nạp lại. Thêm nữa, mỗi người trong nhóm có thể chơi một nhánh cốt truyện riêng rồi ghép lại với nhau.</div>\n    <h3 style=\"font-size:19px;margin:18px 0 0\">Một file đi qua 4 chỗ</h3>\n    <div class=\"stages\">\n     <div><b>Thư mục làm việc</b>Đang sửa, Git chỉ biết là có thay đổi.<br><code>git add</code></div>\n     <div><b>Vùng chuẩn bị</b>Những thay đổi sẽ vào commit kế tiếp.<br><code>git commit</code></div>\n     <div><b>Kho cục bộ</b>Các commit trong thư mục .git.<br><code>git push</code></div>\n     <div><b>Kho từ xa</b>GitHub, GitLab, Bitbucket.<br><code>git pull</code></div>\n    </div>\n   </div>"
+ },
+ "chapters": [
+  {
+   "id": "1",
+   "title": "Làm quen với Git",
+   "range": "Bài 1–5"
+  },
+  {
+   "id": "2",
+   "title": "Lưu thay đổi bằng commit",
+   "range": "Bài 6–8"
+  },
+  {
+   "id": "3",
+   "title": "Nhánh và hợp nhất",
+   "range": "Bài 9–10"
+  },
+  {
+   "id": "4",
+   "title": "Làm việc với kho từ xa",
+   "range": "Bài 11–14"
+  },
+  {
+   "id": "5",
+   "title": "Viết lại lịch sử",
+   "range": "Bài 15–17"
+  },
+  {
+   "id": "6",
+   "title": "Hoàn tác và cứu dữ liệu",
+   "range": "Bài 18–20"
+  }
+ ],
+ "topics": [
+  {
+   "chapter": "1",
+   "id": "git-la-gi",
+   "title": "Git là gì",
+   "subtitle": "Bài 1–2: quản lý phiên bản phân tán",
+   "remember": "Git lưu mọi trạng thái của code, cho quay lại bất cứ lúc nào, và mỗi máy có một bản đầy đủ.",
+   "easy": "Git là hệ thống quản lý phiên bản phân tán, mã nguồn mở. Nó theo dõi nội dung, lưu từng trạng thái của dự án (ai sửa gì, khi nào), cho phép quay lại trạng thái cũ mà không mất thay đổi mới, và cho nhiều người làm song song trên các nhánh.",
+   "analogy": "Như lịch sử phiên bản của Google Docs, nhưng cho cả thư mục code, làm việc được khi không có mạng, và mỗi người giữ trọn bộ lịch sử trên máy mình.",
+   "events": [
+    "Giảng viên Lydia Hallie muốn giúp bạn thành “lập trình viên không sợ Git”: dùng Git hằng ngày và hiểu nó chạy bên dưới thế nào.",
+    "Tình huống website: đang sửa dở ảnh nền và tiêu đề phụ thì phát hiện nút About gõ sai thành “Abbout” trên bản đã đưa lên. Git cho quay về bản đã đưa lên, sửa lỗi, rồi quay lại phần đang làm.",
+    "Quản lý phiên bản: đi ngược thời gian, làm việc với nhánh. Phân tán: kho từ xa trên máy chủ, kho cục bộ trên máy mỗi người; ai cũng có bản đầy đủ của mã nguồn.",
+    "Mỗi bài có lab mô phỏng dự án thật: push, pull, giải quyết xung đột merge, có chấm điểm tự động."
+   ],
+   "mistakes": [
+    "Nghĩ Git và GitHub là một: Git là công cụ, GitHub là dịch vụ lưu kho Git trên mạng."
+   ],
+   "terms": [
+    {
+     "term": "Version control",
+     "def": "Quản lý phiên bản."
+    },
+    {
+     "term": "Distributed",
+     "def": "Phân tán: mỗi máy có kho đầy đủ."
+    },
+    {
+     "term": "Repository (repo)",
+     "def": "Kho chứa code và lịch sử."
+    }
+   ],
+   "senior": [
+    "Linus Torvalds tạo Git năm 2005 để quản lý mã nguồn kernel Linux.",
+    "Vì phân tán, bạn commit, xem log, tạo nhánh hoàn toàn offline; chỉ push và pull mới cần mạng."
+   ]
+  },
+  {
+   "chapter": "1",
+   "id": "kho-va-vung",
+   "title": "Kho cục bộ, kho từ xa và ba vùng",
+   "subtitle": "Bài 3: working directory, staging area, commit",
+   "remember": "Sửa ở thư mục làm việc → git add vào vùng chuẩn bị → git commit vào kho.",
+   "easy": "Có hai loại kho: cục bộ (trên máy bạn) và từ xa (thường là máy chủ, tùy chọn). Kho cục bộ có ba vùng: thư mục làm việc (thay đổi đang dang dở), vùng chuẩn bị (staging area, những thay đổi sẽ đưa vào commit sắp tới) và các commit đã lưu.",
+   "analogy": "Chụp ảnh tập thể: mọi người trong phòng là thư mục làm việc; ai được gọi đứng vào khung hình là vùng chuẩn bị; bấm máy là commit.",
+   "events": [
+    "Kho từ xa hữu ích để sao lưu phòng khi máy hỏng, và để làm việc nhóm.",
+    "Đồng đội tạo kho cục bộ, pull dữ liệu từ kho từ xa để bắt đầu; sửa xong thì push lên; người khác pull về để đồng bộ.",
+    "Thư mục làm việc: Git chỉ biết file có thay đổi, chưa biết làm gì với chúng.",
+    "Vùng chuẩn bị: những thay đổi sẽ sớm được commit.",
+    "Commit: một trạng thái đã lưu của dự án."
+   ],
+   "mistakes": [
+    "Nghĩ git add đã lưu vào lịch sử: phải commit mới thành một phiên bản."
+   ],
+   "terms": [
+    {
+     "term": "Local repository",
+     "def": "Kho trên máy bạn."
+    },
+    {
+     "term": "Remote repository",
+     "def": "Kho trên máy chủ."
+    },
+    {
+     "term": "Working directory",
+     "def": "Thư mục làm việc."
+    },
+    {
+     "term": "Staging area, index",
+     "def": "Vùng chuẩn bị."
+    },
+    {
+     "term": "Commit",
+     "def": "Một trạng thái đã lưu."
+    }
+   ],
+   "senior": [
+    "Vùng chuẩn bị cho phép chọn lọc: `git add -p` chỉ đưa một phần của file vào commit.",
+    "Toàn bộ kho cục bộ nằm trong thư mục ẩn .git; xóa .git là mất lịch sử."
+   ]
+  },
+  {
+   "chapter": "1",
+   "id": "cai-dat",
+   "title": "Cài đặt và cấu hình",
+   "subtitle": "Bài 4–5, 7: git --version, git config, lab",
+   "remember": "Cài xong, khai báo user.name và user.email trước commit đầu tiên.",
+   "easy": "Cài Git theo hướng dẫn cho hệ điều hành của bạn, hoặc bằng Homebrew trên macOS. Kiểm tra bằng git --version. Trước khi commit, Git cần biết bạn là ai vì mỗi commit ghi tên và email người tạo.",
+   "analogy": "Như ký tên vào biên bản: mỗi commit phải có chữ ký để sau này biết ai làm gì.",
+   "events": [
+    "`brew install git` trên macOS; `git --version` để kiểm tra.",
+    "`git config` với user.name và user.email đặt danh tính tác giả commit.",
+    "Lab: nhóm viết truyện gồm Sarah, Max, Tej và người duyệt Tom. Có câu hỏi trắc nghiệm (tìm thông tin bằng lệnh) và câu hỏi thực hành (bấm Check để chấm, xem Hint khi bí).",
+    "Từ các lab sau, dùng Gitea (một bản nhẹ giống GitHub) làm kho từ xa."
+   ],
+   "code": {
+    "caption": "Cài và cấu hình lần đầu",
+    "lines": [
+     {
+      "cmd": "brew install git",
+      "note": "Cài trên macOS (Ubuntu: sudo apt install git)."
+     },
+     {
+      "cmd": "git --version",
+      "note": "In phiên bản, ví dụ git version 2.43.0."
+     },
+     {
+      "cmd": "git config --global user.name \"Sarah\"",
+      "note": "Đặt tên tác giả cho mọi kho trên máy."
+     },
+     {
+      "cmd": "git config --global user.email \"sarah@example.com\"",
+      "note": "Đặt email tác giả."
+     },
+     {
+      "cmd": "git config --list",
+      "note": "Xem cấu hình hiện tại."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề gọi kho từ xa trong lab là “a lighter version of GitHub known as Git”; công cụ đó là Gitea."
+   ],
+   "mistakes": [
+    "Dùng email cá nhân cho kho công ty, hoặc ngược lại: lịch sử ghi mãi mãi."
+   ],
+   "terms": [
+    {
+     "term": "git config",
+     "def": "Cấu hình Git."
+    },
+    {
+     "term": "--global",
+     "def": "Áp dụng cho mọi kho của người dùng."
+    },
+    {
+     "term": "Gitea",
+     "def": "Dịch vụ Git tự cài, giống GitHub bản nhẹ."
+    }
+   ],
+   "senior": [
+    "`git config --global init.defaultBranch main` để nhánh mặc định là main như GitHub hiện nay.",
+    "`git config --global core.editor \"code --wait\"` nếu không muốn soạn commit message bằng vi."
+   ]
+  },
+  {
+   "chapter": "2",
+   "id": "commit-dau",
+   "title": "Commit đầu tiên",
+   "subtitle": "Bài 6: init, status, add, commit",
+   "remember": "git init một lần; sau đó lặp lại: sửa → git status → git add → git commit -m.",
+   "easy": "git init biến thư mục thành kho Git (tạo thư mục ẩn .git). git status cho biết file nào mới, sửa, đã chuẩn bị. git add đưa file vào vùng chuẩn bị. git commit lưu chúng thành một commit kèm lời nhắn ngắn mô tả thay đổi.",
+   "analogy": "Viết nhật ký: git status là xem lại hôm nay có gì mới, git add là chọn chuyện đáng ghi, git commit là viết vào sổ kèm tiêu đề.",
+   "events": [
+    "`git init` báo “Initialized empty Git repository in .git”; `ls -a` thấy thư mục .git.",
+    "Tạo story1.txt với câu “This is a beautiful story”.",
+    "`git status`: On branch master (nhánh mặc định), No commits yet, Untracked files: Git thấy file nhưng chưa được bảo phải làm gì.",
+    "`git add story1.txt` đưa vào vùng chuẩn bị.",
+    "`git commit -m \"Added first story\"` tạo commit đầu tiên. Lời nhắn nên tóm tắt thay đổi trong một câu ngắn."
+   ],
+   "code": {
+    "caption": "Từ thư mục trống tới commit đầu tiên",
+    "lines": [
+     {
+      "cmd": "git init",
+      "note": "Tạo kho, sinh thư mục .git."
+     },
+     {
+      "cmd": "echo \"This is a beautiful story\" > story1.txt",
+      "note": "Tạo file truyện."
+     },
+     {
+      "cmd": "git status",
+      "note": "Thấy story1.txt ở mục Untracked files."
+     },
+     {
+      "cmd": "git add story1.txt",
+      "note": "Đưa vào vùng chuẩn bị."
+     },
+     {
+      "cmd": "git commit -m \"Added first story\"",
+      "note": "Tạo commit với lời nhắn."
+     },
+     {
+      "cmd": "git status",
+      "note": "nothing to commit, working tree clean."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề nói `-am` là “cờ cho message”. Thực ra là hai cờ: `-a` tự đưa mọi file đã được theo dõi và bị sửa vào vùng chuẩn bị, `-m` là lời nhắn. `-a` không thêm file mới (untracked), nên file mới vẫn phải git add."
+   ],
+   "mistakes": [
+    "Lời nhắn kiểu “update”, “fix”, “asdf”: sau này không ai biết commit làm gì.",
+    "Chạy git init trong thư mục nhà: cả thư mục nhà thành một kho."
+   ],
+   "terms": [
+    {
+     "term": "git init",
+     "def": "Tạo kho mới."
+    },
+    {
+     "term": "git status",
+     "def": "Xem trạng thái các file."
+    },
+    {
+     "term": "Untracked",
+     "def": "File Git chưa theo dõi."
+    },
+    {
+     "term": "git add",
+     "def": "Đưa vào vùng chuẩn bị."
+    },
+    {
+     "term": "Commit message",
+     "def": "Lời nhắn mô tả commit."
+    }
+   ],
+   "senior": [
+    "Quy ước phổ biến: dòng đầu dưới 50 ký tự, câu mệnh lệnh (“Add first story”), dòng trống rồi mới tới phần giải thích.",
+    "Nhiều nhóm dùng Conventional Commits: `feat:`, `fix:`, `docs:` để tự sinh changelog."
+   ]
+  },
+  {
+   "chapter": "2",
+   "id": "trang-thai",
+   "title": "Các trạng thái của file và git restore",
+   "subtitle": "Bài 7: untracked, staged, modified",
+   "remember": "git restore file bỏ sửa đổi; git restore --staged file đưa ra khỏi vùng chuẩn bị.",
+   "easy": "File mới là untracked; git add thì thành staged; commit xong là sạch; sửa tiếp thì thành modified. Sửa nhầm thì git restore lấy lại bản đã commit (hoặc đã stage). Muốn bỏ một file khỏi vùng chuẩn bị mà vẫn giữ nội dung thì git restore --staged.",
+   "analogy": "Bản nháp trên bàn (modified), bản đã kẹp vào bìa chờ nộp (staged), bản đã nộp lưu trữ (committed). restore là rút lại bản trong bìa hay trong kho để thay bản nháp bị làm hỏng.",
+   "events": [
+    "Commit không có -m thì Git mở trình soạn thảo mặc định (thường là vi) để gõ lời nhắn.",
+    "Mỗi commit lưu một bản sao của các file tại thời điểm đó trong thư mục .git; file có hỏng thì vẫn lấy lại được.",
+    "Sửa nhầm file đã commit: `git restore story1.txt` lấy lại nội dung của commit trước.",
+    "`git add .` đưa mọi thay đổi trong thư mục vào vùng chuẩn bị.",
+    "Một file có thể vừa staged vừa modified: Git đã cất bản lúc add; sửa tiếp là thay đổi mới. `git restore` đưa về bản lúc đã stage.",
+    "Muốn commit story2 trước story1 đang staged: `git restore --staged story1.txt` rồi add story2 và commit."
+   ],
+   "code": {
+    "caption": "Đi qua các trạng thái",
+    "lines": [
+     {
+      "cmd": "echo \"Line 4\" >> story1.txt",
+      "note": "Sửa file: modified."
+     },
+     {
+      "cmd": "git add story1.txt",
+      "note": "Đưa vào vùng chuẩn bị: staged."
+     },
+     {
+      "cmd": "echo \"oops\" > story1.txt",
+      "note": "Lỡ ghi đè nội dung."
+     },
+     {
+      "cmd": "git status",
+      "note": "Thấy story1.txt vừa “Changes to be committed” vừa “Changes not staged”."
+     },
+     {
+      "cmd": "git restore story1.txt",
+      "note": "Lấy lại bản lúc đã stage."
+     },
+     {
+      "cmd": "git restore --staged story1.txt",
+      "note": "Đưa ra khỏi vùng chuẩn bị, nội dung vẫn giữ."
+     }
+    ]
+   },
+   "mistakes": [
+    "git restore một file chưa từng add hay commit: Git không có bản nào để lấy lại."
+   ],
+   "terms": [
+    {
+     "term": "Modified",
+     "def": "Đã sửa so với commit trước."
+    },
+    {
+     "term": "Staged",
+     "def": "Đã ở vùng chuẩn bị."
+    },
+    {
+     "term": "git restore",
+     "def": "Lấy lại nội dung từ vùng chuẩn bị hoặc commit."
+    },
+    {
+     "term": "--staged",
+     "def": "Đưa ra khỏi vùng chuẩn bị."
+    }
+   ],
+   "senior": [
+    "git restore có từ Git 2.23 (2019). Tài liệu cũ dùng `git checkout -- file` và `git reset HEAD file` cho cùng việc.",
+    "`git diff` xem thay đổi chưa stage, `git diff --staged` xem thay đổi đã stage."
+   ]
+  },
+  {
+   "chapter": "2",
+   "id": "gitignore",
+   "title": ".gitignore và git rm --cached",
+   "subtitle": "Bài 7: bỏ file cá nhân ra khỏi kho",
+   "remember": "Lỡ add file riêng: git rm --cached file; muốn Git bỏ qua mãi: ghi tên vào .gitignore.",
+   "easy": "Có file bạn không muốn đưa vào kho: ghi chú cá nhân, log, file build, mật khẩu. Nếu lỡ đưa vào vùng chuẩn bị, dùng git rm --cached để Git thôi theo dõi nhưng vẫn giữ file trên máy. Để Git bỏ qua vĩnh viễn, ghi tên file vào .gitignore và commit chính file .gitignore.",
+   "analogy": ".gitignore như tấm biển “đồ cá nhân, không kiểm kê” dán lên ngăn kéo: người kiểm kê đi ngang sẽ bỏ qua.",
+   "events": [
+    "Tạo notes.txt ghi ý tưởng riêng, rồi `git add .` lỡ đưa cả nó vào.",
+    "`git rm --cached notes.txt` bỏ khỏi Git, file vẫn còn; `--force` (-f) thì xóa luôn file.",
+    "Thêm notes.txt vào .gitignore: git status không còn thấy notes.txt, nhưng thấy .gitignore mới.",
+    "Nên commit .gitignore để cả nhóm dùng chung: thư mục cache, log, file build tạm…"
+   ],
+   "code": {
+    "caption": "Bỏ qua file ghi chú",
+    "lines": [
+     {
+      "cmd": "git rm --cached notes.txt",
+      "note": "Thôi theo dõi, giữ file trên máy."
+     },
+     {
+      "cmd": "echo \"notes.txt\" >> .gitignore",
+      "note": "Bảo Git bỏ qua notes.txt."
+     },
+     {
+      "cmd": "echo \"*.log\" >> .gitignore",
+      "note": "Bỏ qua mọi file đuôi .log."
+     },
+     {
+      "cmd": "git add .gitignore",
+      "note": "Đưa .gitignore vào vùng chuẩn bị."
+     },
+     {
+      "cmd": "git commit -m \"Ignore personal notes and logs\"",
+      "note": "Commit để cả nhóm dùng chung."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề nói git rm “phải” kèm --cached hoặc --force. Thực ra `git rm file` không cần cờ: xóa file khỏi cả thư mục và Git; `--cached` giữ file trên máy; `-f` chỉ cần khi file đang có thay đổi đã stage."
+   ],
+   "mistakes": [
+    "Commit file chứa mật khẩu rồi mới thêm vào .gitignore: file vẫn nằm trong lịch sử, phải đổi mật khẩu ngay."
+   ],
+   "terms": [
+    {
+     "term": ".gitignore",
+     "def": "Danh sách mẫu tên file Git bỏ qua."
+    },
+    {
+     "term": "git rm --cached",
+     "def": "Thôi theo dõi, giữ file."
+    },
+    {
+     "term": "Tracked file",
+     "def": "File Git đang theo dõi."
+    }
+   ],
+   "senior": [
+    "gitignore.io và github/gitignore có sẵn mẫu cho Python, Node, Go, Java…",
+    "File đã được theo dõi thì thêm vào .gitignore cũng không có tác dụng, phải git rm --cached trước."
+   ]
+  },
+  {
+   "chapter": "2",
+   "id": "atomic",
+   "title": "Commit nguyên tử",
+   "subtitle": "Bài 7: mỗi commit giải quyết một việc",
+   "remember": "Một commit = một việc trọn vẹn, có thể là nhiều file; tên commit nói rõ việc đó.",
+   "easy": "Commit nguyên tử là commit chỉ chứa một nhóm thay đổi phục vụ một mục đích: sửa một lỗi, thêm một tính năng. Không trộn việc không liên quan vào cùng commit, và không chẻ một việc ra nhiều commit.",
+   "analogy": "Như dán nhãn thùng khi chuyển nhà: mỗi thùng một phòng, ghi rõ “bát đĩa bếp”. Một thùng lẫn sách, giày, bát thì khi cần lấy lại rất khổ.",
+   "events": [
+    "Ví dụ tốt: Sarah thêm trang bìa; Max sửa nút trên thanh menu; Tej thêm tiêu đề phụ. Mỗi commit làm một việc.",
+    "Ví dụ xấu: Sarah thêm trang bìa và sửa một lỗi không liên quan; Max sửa nút và thêm tiêu đề phụ chung một commit; Tej “sửa vài lỗi và cải thiện linh tinh”; Max dùng hai commit (JS và CSS) cho cùng một lỗi.",
+    "Lợi ích: lịch sử dễ đọc với hàng nghìn commit; và revert được đúng một thay đổi gây lỗi mà không kéo theo thay đổi khác.",
+    "story1 và story2 không liên quan thì add và commit riêng từng cái; liên quan (thêm cùng một nhân vật) thì gộp chung."
+   ],
+   "table": {
+    "head": [
+     "Commit",
+     "Tốt hay xấu",
+     "Vì sao"
+    ],
+    "rows": [
+     [
+      "Add front page",
+      "Tốt",
+      "Một việc"
+     ],
+     [
+      "Add front page and fix bug",
+      "Xấu",
+      "Hai việc không liên quan"
+     ],
+     [
+      "Fix some bugs and improvements",
+      "Xấu",
+      "Không rõ làm gì"
+     ],
+     [
+      "Fix button (JS) + Fix button (CSS)",
+      "Xấu",
+      "Một việc bị chẻ làm hai"
+     ]
+    ]
+   },
+   "mistakes": [
+    "Gom cả ngày làm việc vào một commit cuối giờ."
+   ],
+   "terms": [
+    {
+     "term": "Atomic commit",
+     "def": "Commit nguyên tử: một việc trọn vẹn."
+    },
+    {
+     "term": "Revert",
+     "def": "Đảo ngược một commit."
+    }
+   ],
+   "senior": [
+    "Dùng `git add -p` để tách các thay đổi trong cùng một file ra nhiều commit.",
+    "Commit nhỏ, nguyên tử giúp code review nhanh và git bisect chính xác."
+   ]
+  },
+  {
+   "chapter": "2",
+   "id": "log",
+   "title": "Xem lịch sử với git log",
+   "subtitle": "Bài 8: mã commit, tác giả, ngày, lời nhắn",
+   "remember": "git log xem đầy đủ; git log --oneline xem gọn mỗi commit một dòng.",
+   "easy": "git log liệt kê các commit: mã băm (hash), tác giả, ngày, lời nhắn. Thêm --oneline để mỗi commit chỉ một dòng.",
+   "analogy": "Như sổ giao ca: ai, lúc nào, làm gì. --oneline như mục lục của cuốn sổ.",
+   "events": [
+    "git log in mã commit (sẽ giải thích sau), tên tác giả, ngày và lời nhắn.",
+    "`git log --oneline` gọn một dòng mỗi commit.",
+    "Có nhiều cách hiển thị khác; khóa học giới thiệu dần."
+   ],
+   "code": {
+    "caption": "Xem lịch sử",
+    "lines": [
+     {
+      "cmd": "git log",
+      "note": "Lịch sử đầy đủ, q để thoát."
+     },
+     {
+      "cmd": "git log --oneline",
+      "note": "Mỗi commit một dòng."
+     },
+     {
+      "cmd": "git log --oneline --graph --all",
+      "note": "Vẽ cây nhánh bằng ký tự, mọi nhánh (bổ sung ngoài khóa)."
+     },
+     {
+      "cmd": "git log -p -1",
+      "note": "Xem nội dung thay đổi của commit mới nhất."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề viết `--one-line`; đúng là `--oneline` không có gạch giữa."
+   ],
+   "mistakes": [
+    "Nhầm git log với git reflog (xem chủ đề 20)."
+   ],
+   "terms": [
+    {
+     "term": "Commit hash",
+     "def": "Mã định danh duy nhất của commit."
+    },
+    {
+     "term": "git log",
+     "def": "Xem lịch sử commit."
+    },
+    {
+     "term": "--oneline",
+     "def": "Hiển thị gọn."
+    }
+   ],
+   "senior": [
+    "`git log --author=Sarah --since=\"2 weeks ago\" -- story1.txt` lọc theo người, thời gian, file.",
+    "`git show <hash>` xem chi tiết một commit."
+   ]
+  },
+  {
+   "chapter": "3",
+   "id": "branch",
+   "title": "Nhánh và HEAD",
+   "subtitle": "Bài 9: branch, checkout, HEAD",
+   "remember": "Nhánh chỉ là con trỏ tới commit cuối; HEAD là chỗ bạn đang đứng.",
+   "easy": "Nhánh (branch) cho mỗi người hay mỗi tính năng làm việc riêng mà không ảnh hưởng nhánh chính. Thực chất nhánh chỉ là con trỏ trỏ tới một commit, nên tạo nhánh rất nhẹ. HEAD là con trỏ đặc biệt cho biết bạn đang ở nhánh nào, commit nào.",
+   "analogy": "Nhánh như dấu trang trong một cuốn sách viết chung: mỗi người kẹp dấu trang của mình. HEAD là dấu trang bạn đang cầm và đọc.",
+   "events": [
+    "Không muốn người mới sửa thẳng code đang chạy (production) nên cho họ nhánh riêng; làm xong, test xong mới đưa vào master. Tên nhánh kiểu feature/signup.",
+    "`git checkout -b sarah` tạo và chuyển sang nhánh sarah; `git branch` liệt kê nhánh, dấu * là nhánh hiện tại.",
+    "Sarah commit truyện mới trên nhánh sarah: master chậm hơn một commit.",
+    "Max tạo nhánh max từ master, viết truyện thứ ba: chỉ nhánh max có.",
+    "Lệnh: `git branch tên` tạo; `git checkout tên` chuyển; `git checkout -b` tạo và chuyển; `git branch -d` xóa; `git branch` liệt kê.",
+    "HEAD trỏ tới commit cuối của nhánh đang đứng, và đi theo khi bạn chuyển nhánh."
+   ],
+   "code": {
+    "caption": "Làm việc với nhánh",
+    "lines": [
+     {
+      "cmd": "git checkout -b sarah",
+      "note": "Tạo nhánh sarah và chuyển sang."
+     },
+     {
+      "cmd": "git add story2.txt",
+      "note": "Đưa truyện mới vào vùng chuẩn bị."
+     },
+     {
+      "cmd": "git commit -m \"Add second story\"",
+      "note": "Commit chỉ có trên nhánh sarah."
+     },
+     {
+      "cmd": "git checkout master",
+      "note": "Quay về master: story2.txt biến khỏi thư mục làm việc."
+     },
+     {
+      "cmd": "git branch",
+      "note": "Liệt kê nhánh, * đánh dấu nhánh hiện tại."
+     },
+     {
+      "cmd": "git branch -d sarah",
+      "note": "Xóa nhánh (Git từ chối nếu chưa merge; -D để ép)."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề vừa tạo nhánh sarah lại nói “hiện có hai nhánh master và develop”; ý là master và sarah.",
+    "“feature forward slash signup” nghĩa là tên nhánh `feature/signup`."
+   ],
+   "mistakes": [
+    "Chuyển nhánh khi còn thay đổi chưa commit: thay đổi đi theo sang nhánh mới hoặc Git từ chối; dùng stash (chủ đề 19)."
+   ],
+   "terms": [
+    {
+     "term": "Branch",
+     "def": "Nhánh, con trỏ tới commit."
+    },
+    {
+     "term": "HEAD",
+     "def": "Vị trí hiện tại của bạn."
+    },
+    {
+     "term": "checkout",
+     "def": "Chuyển nhánh."
+    },
+    {
+     "term": "master, main",
+     "def": "Nhánh mặc định."
+    }
+   ],
+   "senior": [
+    "Git mới có `git switch tên` và `git switch -c tên` thay cho checkout, rõ nghĩa hơn.",
+    "GitHub và nhiều nhóm đã đổi nhánh mặc định thành main.",
+    "Thử trong sân tập: kịch bản “Nhánh của Sarah và Max”."
+   ],
+   "tryIt": true
+  },
+  {
+   "chapter": "3",
+   "id": "merge",
+   "title": "Hợp nhất nhánh với git merge",
+   "subtitle": "Bài 10: fast-forward và no fast-forward",
+   "remember": "Đứng ở nhánh nhận, gõ git merge nhánh-cho.",
+   "easy": "Xong việc trên một nhánh thì đưa thay đổi về nhánh chính bằng git merge. Đứng ở nhánh nhận (ví dụ master) rồi merge nhánh kia vào. Có hai kiểu: fast-forward khi nhánh nhận không có commit nào mới, Git chỉ dời con trỏ; no fast-forward khi cả hai đều có commit riêng, Git tạo một commit hợp nhất có hai cha.",
+   "analogy": "Fast-forward như bạn đọc sách dừng ở chương 3, bạn của bạn đọc tới chương 5 rồi chỉ chỗ: bạn chỉ việc dời dấu trang. No fast-forward như hai người viết hai chương khác nhau, phải ngồi lại ghép thành bản chung.",
+   "events": [
+    "`git checkout master` rồi `git merge feature/signup`.",
+    "Fast-forward: master không có commit thêm so với nhánh kia, Git “lười” chọn cách dễ nhất, không tạo commit mới.",
+    "No fast-forward: master có commit mà nhánh kia không có; Git tạo merge commit trên nhánh hiện tại, có hai cha."
+   ],
+   "code": {
+    "caption": "Đưa nhánh Sarah về master",
+    "lines": [
+     {
+      "cmd": "git checkout master",
+      "note": "Đứng ở nhánh nhận."
+     },
+     {
+      "cmd": "git merge sarah",
+      "note": "Hợp nhất nhánh sarah vào master."
+     },
+     {
+      "cmd": "git log --oneline --graph",
+      "note": "Xem kết quả: đường thẳng nếu fast-forward, có chỗ nhập nếu no fast-forward."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề nói fast-forward “gộp các commit vào nhánh hiện tại”. Chính xác hơn: không có commit nào được tạo hay chép; Git chỉ dời con trỏ nhánh tới commit mới nhất."
+   ],
+   "mistakes": [
+    "Merge ngược chiều (đứng ở sarah rồi merge master) khi định đưa sarah vào master."
+   ],
+   "terms": [
+    {
+     "term": "git merge",
+     "def": "Hợp nhất nhánh."
+    },
+    {
+     "term": "Fast-forward",
+     "def": "Chỉ dời con trỏ."
+    },
+    {
+     "term": "Merge commit",
+     "def": "Commit có hai cha."
+    },
+    {
+     "term": "Merge conflict",
+     "def": "Hai nhánh sửa cùng chỗ, phải xử lý tay."
+    }
+   ],
+   "senior": [
+    "`git merge --no-ff` ép tạo merge commit để giữ dấu vết nhánh tính năng.",
+    "Xung đột: sửa các đoạn giữa <<<<<<< và >>>>>>>, git add, git commit; `git merge --abort` để hủy.",
+    "Thử trong sân tập: hai kịch bản fast-forward và no fast-forward."
+   ],
+   "tryIt": true
+  },
+  {
+   "chapter": "4",
+   "id": "remote",
+   "title": "Kết nối kho từ xa",
+   "subtitle": "Bài 11: git remote add origin",
+   "remember": "git remote add origin <URL> một lần; git remote -v để kiểm tra.",
+   "easy": "Kho từ xa nằm trên GitHub, GitLab, Bitbucket… Mỗi kho có một URL (connection string). git remote add đặt cho URL đó một tên tắt, thường là origin, để từ đó push và fetch không cần gõ URL.",
+   "analogy": "origin như lưu số điện thoại vào danh bạ với tên “Văn phòng”: từ đó gọi “Văn phòng” thay vì nhớ số.",
+   "events": [
+    "Tạo kho trên GitHub sẽ có URL; `git remote add origin URL` thêm vào dự án cục bộ.",
+    "`git remote -v` liệt kê, mỗi kho hai dòng: fetch và push cùng URL."
+   ],
+   "code": {
+    "caption": "Thêm kho từ xa và đẩy lần đầu",
+    "lines": [
+     {
+      "cmd": "git remote add origin git@github.com:sarah/story-blog.git",
+      "note": "Đặt tên origin cho URL kho trên GitHub."
+     },
+     {
+      "cmd": "git remote -v",
+      "note": "Kiểm tra: origin (fetch) và origin (push)."
+     },
+     {
+      "cmd": "git push -u origin master",
+      "note": "Đẩy master lên và ghi nhớ liên kết (bổ sung: bài push không có trong phụ đề)."
+     }
+    ]
+   },
+   "mistakes": [
+    "Thêm origin hai lần: lỗi “remote origin already exists”; dùng `git remote set-url origin URL` để đổi."
+   ],
+   "terms": [
+    {
+     "term": "Remote",
+     "def": "Kho từ xa."
+    },
+    {
+     "term": "origin",
+     "def": "Tên mặc định của kho từ xa chính."
+    },
+    {
+     "term": "Connection string",
+     "def": "URL của kho từ xa."
+    },
+    {
+     "term": "git push",
+     "def": "Đẩy commit lên kho từ xa."
+    }
+   ],
+   "senior": [
+    "URL SSH (git@github.com:...) cần khóa SSH; URL HTTPS cần token, GitHub không còn nhận mật khẩu tài khoản.",
+    "Kho fork thường có hai remote: origin (bản của bạn) và upstream (bản gốc)."
+   ]
+  },
+  {
+   "chapter": "4",
+   "id": "clone",
+   "title": "Sao kho về bằng git clone",
+   "subtitle": "Bài 12: nhận dự án có sẵn",
+   "remember": "Người mới vào dự án: git clone URL, cd vào, git log để thấy toàn bộ lịch sử.",
+   "easy": "Thành viên mới không cần git init; chỉ cần git clone với URL của kho từ xa để tải toàn bộ code và lịch sử về máy. Git tự tạo thư mục cùng tên kho và tự đặt origin.",
+   "analogy": "Như photo cả cuốn sổ giao ca, kể cả các trang cũ, để bắt đầu làm việc ngay.",
+   "events": [
+    "Trên GitHub bấm nút Code (khóa học gọi là nút Clone màu xanh), copy đường dẫn SSH.",
+    "`git clone` đường dẫn đó; Git tạo thư mục cùng tên kho.",
+    "cd vào thư mục, `git log` thấy toàn bộ lịch sử."
+   ],
+   "code": {
+    "caption": "Nhận dự án",
+    "lines": [
+     {
+      "cmd": "git clone git@github.com:kodekloud/story-blog.git",
+      "note": "Tải kho về."
+     },
+     {
+      "cmd": "cd story-blog",
+      "note": "Vào thư mục vừa tạo."
+     },
+     {
+      "cmd": "git log --oneline",
+      "note": "Thấy đủ lịch sử."
+     },
+     {
+      "cmd": "git remote -v",
+      "note": "origin đã được đặt sẵn."
+     }
+    ]
+   },
+   "mistakes": [
+    "Clone vào bên trong một kho Git khác: kho lồng kho, dễ rối."
+   ],
+   "terms": [
+    {
+     "term": "git clone",
+     "def": "Sao kho từ xa về máy."
+    },
+    {
+     "term": "SSH URL",
+     "def": "Địa chỉ kho dạng git@host:user/repo.git."
+    }
+   ],
+   "senior": [
+    "`git clone --depth 1` chỉ lấy commit mới nhất, nhanh hơn cho CI.",
+    "Trong GitHub Actions, bước actions/checkout làm đúng việc clone này."
+   ]
+  },
+  {
+   "chapter": "4",
+   "id": "fetch-pull",
+   "title": "Cập nhật với fetch và pull",
+   "subtitle": "Bài 13: lấy thay đổi của người khác",
+   "remember": "git pull = git fetch + git merge.",
+   "easy": "Kho cục bộ không tự biết kho từ xa vừa thay đổi. git fetch tải các commit mới về (vào nhánh theo dõi origin/master) mà chưa đụng tới nhánh của bạn. Sau đó git merge origin/master để cập nhật. git pull làm cả hai bước một lần.",
+   "analogy": "fetch như tải báo về để trên bàn; merge như đọc và ghi chú vào sổ của mình. pull là tải về và ghi luôn.",
+   "events": [
+    "Trên kho từ xa, nhánh origin/sarah vừa được merge vào origin/master; máy bạn chưa biết.",
+    "`git fetch origin master` cập nhật origin/master trên máy.",
+    "`git merge origin/master` khi đang ở master để nhánh cục bộ theo kịp.",
+    "`git pull origin master` làm fetch và merge cùng lúc."
+   ],
+   "code": {
+    "caption": "Theo kịp kho từ xa",
+    "lines": [
+     {
+      "cmd": "git checkout master",
+      "note": "Đứng ở master."
+     },
+     {
+      "cmd": "git fetch origin",
+      "note": "Tải commit mới, chưa đổi nhánh của bạn."
+     },
+     {
+      "cmd": "git log --oneline master..origin/master",
+      "note": "Xem các commit sắp nhận về (bổ sung ngoài khóa)."
+     },
+     {
+      "cmd": "git merge origin/master",
+      "note": "Hợp nhất vào master cục bộ."
+     },
+     {
+      "cmd": "git pull origin master",
+      "note": "Hoặc làm hai bước trên bằng một lệnh."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề nói `git fetch master`; đúng là `git fetch origin master` (hoặc chỉ `git fetch origin`). Tham số đầu tiên của fetch là tên kho từ xa, không phải tên nhánh."
+   ],
+   "mistakes": [
+    "Pull khi đang có thay đổi chưa commit: dễ xung đột; commit hoặc stash trước."
+   ],
+   "terms": [
+    {
+     "term": "git fetch",
+     "def": "Tải commit mới, không hợp nhất."
+    },
+    {
+     "term": "origin/master",
+     "def": "Nhánh theo dõi bản master trên kho từ xa."
+    },
+    {
+     "term": "git pull",
+     "def": "Fetch rồi merge."
+    }
+   ],
+   "senior": [
+    "`git pull --rebase` thay merge bằng rebase để lịch sử thẳng; đặt mặc định: `git config --global pull.rebase true`.",
+    "`git fetch --prune` xóa nhánh theo dõi của các nhánh đã bị xóa trên kho từ xa."
+   ]
+  },
+  {
+   "chapter": "4",
+   "id": "fork-pr",
+   "title": "Fork và pull request",
+   "subtitle": "Bài 14: đóng góp cho dự án không phải của mình",
+   "remember": "Fork → clone bản fork → tạo nhánh, commit, push → mở pull request về kho gốc.",
+   "easy": "Dự án mã nguồn mở có hàng triệu người đóng góp nhưng không ai được push thẳng. Bạn fork (tạo bản sao kho trên tài khoản của mình), làm việc trên bản sao, rồi mở pull request đề nghị kho gốc nhận thay đổi. Người duy trì duyệt, góp ý, và merge nếu đồng ý.",
+   "analogy": "Như góp ý sửa sách cho nhà xuất bản: bạn photo một bản (fork), sửa trên bản của mình, gửi bản sửa kèm thư (pull request). Biên tập viên đọc và quyết định có in vào bản chính không.",
+   "events": [
+    "Nhóm nhỏ ai cũng có quyền push; dự án lớn thì không.",
+    "Fork tạo bản sao của riêng bạn, thử nghiệm thoải mái không ảnh hưởng dự án gốc.",
+    "Có gì muốn đóng góp thì tạo pull request; người duyệt góp ý; maintainer chấp thuận thì merge vào kho gốc."
+   ],
+   "table": {
+    "head": [
+     "Cách",
+     "Khi nào",
+     "Quyền cần có"
+    ],
+    "rows": [
+     [
+      "Nhánh + pull request trong cùng kho",
+      "Thành viên của dự án",
+      "Quyền push"
+     ],
+     [
+      "Fork + pull request",
+      "Người ngoài, mã nguồn mở",
+      "Chỉ cần đọc được kho"
+     ]
+    ]
+   },
+   "mistakes": [
+    "Gửi một pull request khổng lồ trộn nhiều việc: khó duyệt, dễ bị từ chối."
+   ],
+   "terms": [
+    {
+     "term": "Fork",
+     "def": "Bản sao kho trên tài khoản của bạn."
+    },
+    {
+     "term": "Pull request (PR)",
+     "def": "Đề nghị hợp nhất thay đổi, kèm duyệt."
+    },
+    {
+     "term": "Maintainer",
+     "def": "Người duy trì dự án."
+    },
+    {
+     "term": "Upstream",
+     "def": "Kho gốc."
+    }
+   ],
+   "senior": [
+    "Giữ fork cập nhật: `git remote add upstream URL-gốc`, `git fetch upstream`, `git rebase upstream/main`.",
+    "Bảo vệ nhánh main: bắt buộc PR, bắt buộc CI xanh và ít nhất một người duyệt."
+   ]
+  },
+  {
+   "chapter": "5",
+   "id": "rebase",
+   "title": "Rebase",
+   "subtitle": "Bài 15: đặt nhánh lên trên nhánh khác",
+   "remember": "rebase chép commit sang chỗ mới với mã mới: dùng cho nhánh của riêng bạn, đừng rebase nhánh người khác đang dùng.",
+   "easy": "Sarah làm truyện dài trên nhánh riêng; trong lúc đó master có thêm commit. Để cập nhật, có thể merge master vào nhánh của Sarah (tạo merge commit), hoặc rebase: nhấc các commit của Sarah lên đặt trên đầu master. Rebase cho lịch sử thẳng, nhưng tạo commit mới với mã mới, tức là viết lại lịch sử.",
+   "analogy": "Merge như ghi thêm phụ lục “đã cập nhật theo bản chính ngày…”. Rebase như viết lại các chương của bạn như thể bạn bắt đầu viết sau khi bản chính đã có các chương mới.",
+   "events": [
+    "Đứng ở nhánh sarah, `git rebase master`.",
+    "Mỗi commit có mã băm duy nhất. Merge không đổi mã của commit nào; rebase chép commit nên mã thay đổi.",
+    "Rebase không để lại merge commit nên khó biết nhánh đã được rebase lúc nào, gây khó chịu khi làm nhóm."
+   ],
+   "table": {
+    "head": [
+     "",
+     "Merge",
+     "Rebase"
+    ],
+    "rows": [
+     [
+      "Commit mới",
+      "Một merge commit",
+      "Chép lại mọi commit của nhánh"
+     ],
+     [
+      "Mã commit cũ",
+      "Giữ nguyên",
+      "Thay đổi"
+     ],
+     [
+      "Lịch sử",
+      "Có nhánh rẽ, nhập",
+      "Một đường thẳng"
+     ],
+     [
+      "An toàn với nhánh đã chia sẻ",
+      "Có",
+      "Không"
+     ]
+    ]
+   },
+   "code": {
+    "caption": "Đưa nhánh Sarah lên đầu master",
+    "lines": [
+     {
+      "cmd": "git checkout sarah",
+      "note": "Đứng ở nhánh cần dời."
+     },
+     {
+      "cmd": "git rebase master",
+      "note": "Chép các commit của sarah lên trên master."
+     },
+     {
+      "cmd": "git log --oneline --graph --all",
+      "note": "Lịch sử giờ là một đường thẳng."
+     }
+    ]
+   },
+   "mistakes": [
+    "Rebase nhánh đã push và người khác đang dùng: lịch sử của họ lệch với của bạn, phải ép push và gây rối."
+   ],
+   "terms": [
+    {
+     "term": "git rebase",
+     "def": "Đặt các commit của nhánh lên trên nhánh khác."
+    },
+    {
+     "term": "Rewrite history",
+     "def": "Viết lại lịch sử: thay đổi mã commit."
+    }
+   ],
+   "senior": [
+    "Đã rebase nhánh của riêng bạn rồi push: dùng `git push --force-with-lease` thay cho --force để không ghi đè việc của người khác.",
+    "Xung đột trong lúc rebase: sửa, `git add`, `git rebase --continue`; hoặc `git rebase --abort`.",
+    "Thử trong sân tập: kịch bản “Rebase nhánh Sarah”, để ý commit cũ mờ đi."
+   ],
+   "tryIt": true
+  },
+  {
+   "chapter": "5",
+   "id": "rebase-i",
+   "title": "Rebase tương tác",
+   "subtitle": "Bài 16: gộp commit với squash",
+   "remember": "git rebase -i HEAD~4, đổi pick thành squash cho các commit cần gộp.",
+   "easy": "git rebase -i cho sửa lịch sử của nhánh trước khi chia sẻ: gộp nhiều commit lặt vặt thành một (squash), đổi thứ tự, sửa lời nhắn, bỏ commit. Git mở danh sách commit trong trình soạn thảo; bạn đổi từ khóa ở đầu mỗi dòng.",
+   "analogy": "Như biên tập bản nháp trước khi nộp: gộp ba đoạn “sửa chính tả”, “sửa tiếp”, “sửa nốt” vào đoạn chính, để bản nộp gọn gàng.",
+   "events": [
+    "Trên nhánh tính năng có bốn commit đều về truyện thứ hai, lẽ ra chỉ nên là một.",
+    "`git rebase -i HEAD~4` mở danh sách bốn commit gần nhất, kèm hướng dẫn các lệnh.",
+    "Giữ dòng đầu là pick, đổi ba dòng sau thành squash, lưu và thoát.",
+    "Kết quả: một commit chứa thay đổi của cả bốn."
+   ],
+   "code": {
+    "caption": "Danh sách trong trình soạn thảo",
+    "lines": [
+     {
+      "cmd": "git rebase -i HEAD~4",
+      "note": "Mở rebase tương tác cho 4 commit gần nhất."
+     },
+     {
+      "cmd": "pick   a1b2c3d Changes to second story",
+      "note": "Giữ commit đầu."
+     },
+     {
+      "cmd": "squash e4f5a6b Fix typo in second story",
+      "note": "Gộp vào commit phía trên."
+     },
+     {
+      "cmd": "squash 7c8d9e0 Add ending to second story",
+      "note": "Gộp tiếp."
+     },
+     {
+      "cmd": "squash 1f2a3b4 More changes to second story",
+      "note": "Gộp tiếp. Lưu, thoát, rồi sửa lời nhắn chung."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề nói “HEAD-4” và “bốn commit đầu tiên”. Đúng là `HEAD~4` (dấu ngã), nghĩa là bốn commit gần nhất tính từ HEAD, không phải bốn commit đầu của kho."
+   ],
+   "mistakes": [
+    "Rebase tương tác các commit đã push lên nhánh dùng chung."
+   ],
+   "terms": [
+    {
+     "term": "Interactive rebase",
+     "def": "Rebase cho phép sửa từng commit."
+    },
+    {
+     "term": "pick, squash",
+     "def": "Giữ commit; gộp vào commit trước."
+    },
+    {
+     "term": "HEAD~4",
+     "def": "Commit cách HEAD 4 bước."
+    }
+   ],
+   "senior": [
+    "Các lệnh khác: reword (sửa lời nhắn), edit (dừng để sửa), drop (bỏ), fixup (gộp, bỏ lời nhắn).",
+    "Mẹo: `git commit --fixup <hash>` rồi `git rebase -i --autosquash` để Git tự xếp."
+   ]
+  },
+  {
+   "chapter": "5",
+   "id": "cherry-pick",
+   "title": "Cherry-pick",
+   "subtitle": "Bài 17: lấy đúng một commit từ nhánh khác",
+   "remember": "git cherry-pick <hash> chép một commit sang nhánh hiện tại.",
+   "easy": "Khi chỉ cần một thay đổi cụ thể từ nhánh khác mà không muốn kéo theo cả nhánh, dùng cherry-pick với mã của commit đó. Git tạo một bản sao của commit trên nhánh bạn đang đứng.",
+   "analogy": "Như hái đúng một quả anh đào chín trên cành, không bẻ cả cành về.",
+   "events": [
+    "Đang ở master, muốn lấy thay đổi trong commit về truyện đầu tiên trên nhánh sarah, không lấy phần còn lại.",
+    "`git cherry-pick <hash>`: master có một bản sao của commit đó, với mã mới."
+   ],
+   "code": {
+    "caption": "Lấy một commit",
+    "lines": [
+     {
+      "cmd": "git log sarah --oneline",
+      "note": "Tìm mã commit cần lấy trên nhánh sarah."
+     },
+     {
+      "cmd": "git checkout master",
+      "note": "Đứng ở nhánh nhận."
+     },
+     {
+      "cmd": "git cherry-pick 3f2a1c9",
+      "note": "Chép commit đó sang master."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề viết `git cherrypick`; tên lệnh đúng có gạch nối: `git cherry-pick`."
+   ],
+   "mistakes": [
+    "Cherry-pick hàng loạt thay vì merge: cùng một thay đổi xuất hiện hai lần với hai mã khác nhau, sau này merge dễ xung đột."
+   ],
+   "terms": [
+    {
+     "term": "Cherry-pick",
+     "def": "Chép một commit sang nhánh khác."
+    }
+   ],
+   "senior": [
+    "Dùng nhiều nhất khi đưa một bản sửa lỗi gấp (hotfix) từ main về nhánh release cũ.",
+    "`git cherry-pick -x` ghi thêm “cherry picked from commit …” vào lời nhắn để dễ truy vết.",
+    "Thử trong sân tập: kịch bản “Cherry-pick”."
+   ],
+   "tryIt": true
+  },
+  {
+   "chapter": "6",
+   "id": "revert-reset",
+   "title": "Revert và reset",
+   "subtitle": "Bài 18: hai cách hoàn tác commit",
+   "remember": "Đã chia sẻ thì revert (thêm commit đảo ngược); chưa chia sẻ thì reset (lùi con trỏ).",
+   "easy": "git revert tạo một commit mới làm ngược lại thay đổi của commit cũ, lịch sử giữ nguyên. git reset lùi con trỏ nhánh về commit trước: --soft giữ lại thay đổi trong vùng chuẩn bị để commit lại, --hard xóa sạch thay đổi.",
+   "analogy": "Revert như in thông báo đính chính trên số báo sau. Reset như xé trang nhật ký đi: --soft là xé nhưng giữ tờ giấy để viết lại, --hard là xé và đốt.",
+   "events": [
+    "Muốn bỏ commit “Added third story”: `git revert` tạo commit mới xóa file third story, commit cũ vẫn nằm trong lịch sử.",
+    "`git reset --soft HEAD~1`: nhánh sarah lùi về commit trước; git status vẫn thấy thay đổi của third story, sẵn sàng commit lại.",
+    "`git reset --hard HEAD~1`: file third story biến mất hoàn toàn."
+   ],
+   "table": {
+    "head": [
+     "Lệnh",
+     "Lịch sử",
+     "Thay đổi của commit",
+     "Dùng khi"
+    ],
+    "rows": [
+     [
+      "git revert <hash>",
+      "Thêm commit mới",
+      "Bị đảo ngược",
+      "Nhánh đã chia sẻ"
+     ],
+     [
+      "git reset --soft HEAD~1",
+      "Lùi một commit",
+      "Còn trong vùng chuẩn bị",
+      "Muốn commit lại cho đẹp"
+     ],
+     [
+      "git reset --hard HEAD~1",
+      "Lùi một commit",
+      "Mất khỏi thư mục làm việc",
+      "Bỏ hẳn, nhánh chưa chia sẻ"
+     ]
+    ]
+   },
+   "code": {
+    "caption": "Hoàn tác",
+    "lines": [
+     {
+      "cmd": "git revert 3f2a1c9",
+      "note": "Tạo commit đảo ngược commit 3f2a1c9."
+     },
+     {
+      "cmd": "git reset --soft HEAD~1",
+      "note": "Lùi một commit, giữ thay đổi đã stage."
+     },
+     {
+      "cmd": "git status",
+      "note": "Thấy thay đổi vẫn còn."
+     },
+     {
+      "cmd": "git reset --hard HEAD~1",
+      "note": "Lùi một commit và xóa thay đổi."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề nói reset “nhận số lượng commit”. Cú pháp thật là một vị trí commit: `git reset --soft HEAD~1` (một commit trước HEAD), hoặc một mã commit."
+   ],
+   "mistakes": [
+    "reset --hard trên nhánh đã push rồi ép push: mất việc của đồng đội.",
+    "reset --hard khi còn thay đổi chưa commit: mất luôn, reflog cũng không cứu được."
+   ],
+   "terms": [
+    {
+     "term": "git revert",
+     "def": "Tạo commit đảo ngược."
+    },
+    {
+     "term": "git reset --soft",
+     "def": "Lùi, giữ thay đổi đã stage."
+    },
+    {
+     "term": "git reset --hard",
+     "def": "Lùi, xóa thay đổi."
+    },
+    {
+     "term": "git reset --mixed",
+     "def": "Mặc định: lùi, giữ thay đổi nhưng bỏ khỏi vùng chuẩn bị."
+    }
+   ],
+   "senior": [
+    "`git revert -m 1 <merge-hash>` để revert một merge commit.",
+    "`git commit --amend` sửa commit cuối nhanh hơn reset --soft rồi commit lại.",
+    "Thử trong sân tập: “git revert HEAD” và “git reset --hard HEAD~1”."
+   ],
+   "tryIt": true
+  },
+  {
+   "chapter": "6",
+   "id": "stash",
+   "title": "Cất tạm với git stash",
+   "subtitle": "Bài 19: dọn chỗ để sửa việc gấp",
+   "remember": "git stash cất thay đổi dở; git stash pop lấy lại.",
+   "easy": "Đang làm dở mà phải chuyển nhánh sửa việc gấp, chưa muốn commit nửa vời: git stash cất mọi thay đổi trong thư mục làm việc vào một ngăn xếp, để thư mục sạch. Xong việc thì git stash pop lấy lại.",
+   "analogy": "Như dồn đồ đang làm dở trên bàn vào một ngăn kéo để tiếp khách gấp; khách về thì lấy ra bày lại. Ngăn kéo là chồng sách: cái cất sau nằm trên.",
+   "events": [
+    "Đang viết truyện thứ ba trên nhánh sarah thì có báo lỗi chính tả gấp ở truyện một trên master.",
+    "`git stash` cất thay đổi; chuyển sang master sửa và commit.",
+    "Quay lại sarah, `git stash pop` lấy thay đổi về.",
+    "Stash xếp chồng; `git stash list` liệt kê; `git stash show stash@{1}` xem nội dung; `git stash pop stash@{1}` lấy một cái cụ thể."
+   ],
+   "code": {
+    "caption": "Sửa gấp giữa chừng",
+    "lines": [
+     {
+      "cmd": "git stash",
+      "note": "Cất thay đổi dở, thư mục sạch."
+     },
+     {
+      "cmd": "git checkout master",
+      "note": "Sang master."
+     },
+     {
+      "cmd": "git commit -am \"Fix typo in first story\"",
+      "note": "Sửa xong, commit (sau khi sửa file)."
+     },
+     {
+      "cmd": "git checkout sarah",
+      "note": "Về nhánh sarah."
+     },
+     {
+      "cmd": "git stash list",
+      "note": "Xem các lần cất: stash@{0}…"
+     },
+     {
+      "cmd": "git stash pop",
+      "note": "Lấy lần cất mới nhất ra và xóa khỏi chồng."
+     }
+    ]
+   },
+   "mistakes": [
+    "Quên mất đã stash; stash tích tụ hàng chục cái không tên."
+   ],
+   "terms": [
+    {
+     "term": "git stash",
+     "def": "Cất tạm thay đổi."
+    },
+    {
+     "term": "stash pop",
+     "def": "Lấy ra và xóa khỏi chồng."
+    },
+    {
+     "term": "stash@{n}",
+     "def": "Lần cất thứ n."
+    }
+   ],
+   "senior": [
+    "`git stash push -m \"truyện 3 dở\"` đặt tên cho dễ nhớ; `-u` cất cả file mới chưa theo dõi.",
+    "`git stash apply` lấy ra nhưng vẫn giữ trong chồng."
+   ]
+  },
+  {
+   "chapter": "6",
+   "id": "reflog",
+   "title": "Cứu dữ liệu với git reflog",
+   "subtitle": "Bài 20: khi tưởng đã mất hết",
+   "remember": "Lỡ reset --hard: git reflog tìm vị trí cũ, rồi git reset --hard HEAD@{1}.",
+   "easy": "git reflog ghi lại mọi lần HEAD di chuyển: commit, merge, reset, rebase, checkout. Lỡ reset --hard mất commit quan trọng, reflog vẫn nhớ trước đó HEAD ở đâu; reset về vị trí đó là cứu được.",
+   "analogy": "git log là cuốn album ảnh đã chọn; reflog là camera an ninh ghi lại mọi bước bạn đi, kể cả những lần bạn xóa ảnh khỏi album.",
+   "events": [
+    "Sarah reset --hard một commit tưởng không cần, rồi nhận ra nó quan trọng.",
+    "`git reflog` liệt kê các bước; trạng thái trước lần reset là HEAD@{1}.",
+    "`git reset --hard HEAD@{1}` đưa kho về như cũ; chính thao tác này cũng được ghi vào reflog.",
+    "git log chỉ cho thông tin về commit; reflog cho thông tin về trạng thái của kho."
+   ],
+   "code": {
+    "caption": "Cứu commit sau reset --hard",
+    "lines": [
+     {
+      "cmd": "git reset --hard HEAD~1",
+      "note": "Lỡ tay: commit cuối biến mất khỏi nhánh."
+     },
+     {
+      "cmd": "git reflog",
+      "note": "Thấy dòng HEAD@{1}: commit trước lần reset."
+     },
+     {
+      "cmd": "git reset --hard HEAD@{1}",
+      "note": "Đưa nhánh về đó."
+     },
+     {
+      "cmd": "git log --oneline",
+      "note": "Commit đã trở lại."
+     }
+    ]
+   },
+   "fixes": [
+    "Phụ đề đọc vị trí là “HEAD^1”. Đúng là `HEAD@{1}`: HEAD^1 là cha của commit hiện tại, còn HEAD@{1} là vị trí HEAD một bước trước theo reflog."
+   ],
+   "mistakes": [
+    "Hoảng và xóa cả kho clone lại: mất luôn reflog vì nó chỉ nằm trên máy bạn.",
+    "Trông cậy reflog cho thay đổi chưa từng commit: reflog chỉ nhớ commit."
+   ],
+   "terms": [
+    {
+     "term": "git reflog",
+     "def": "Nhật ký mọi lần HEAD di chuyển."
+    },
+    {
+     "term": "HEAD@{n}",
+     "def": "Vị trí HEAD n bước trước."
+    },
+    {
+     "term": "HEAD~n, HEAD^",
+     "def": "Tổ tiên thứ n, cha của commit hiện tại."
+    }
+   ],
+   "senior": [
+    "Reflog là cục bộ và mặc định giữ khoảng 90 ngày; commit không còn tham chiếu sẽ bị dọn sau đó.",
+    "Muốn chắc ăn trước thao tác nguy hiểm: `git branch backup` tạo nhánh dự phòng, rẻ và nhanh.",
+    "Thử trong sân tập: “Reset rồi cứu bằng reflog”."
+   ],
+   "tryIt": true
+  }
+ ],
+ "next": {
+  "title": "Phụ đề còn thiếu vài phần. Đây là những gì nên học tiếp",
+  "lead": "Lời giới thiệu hứa bài về push, pull request, xử lý xung đột merge và “Git hoạt động bên dưới”, nhưng bộ phụ đề không có các bài đó. Tóm tắt nhanh để bạn không hụt:",
+  "items": [
+   {
+    "h": "git push",
+    "html": "<code>git push -u origin sarah</code> đẩy nhánh lên kho từ xa và ghi nhớ liên kết; lần sau chỉ cần <code>git push</code>. Bị từ chối vì kho từ xa có commit mới thì pull trước rồi push lại."
+   },
+   {
+    "h": "Pull request",
+    "html": "Đẩy nhánh lên, mở pull request (GitLab gọi merge request) để người khác duyệt, bình luận, chạy CI, rồi mới merge vào main. Đây là cách Tom duyệt truyện của cả nhóm."
+   },
+   {
+    "h": "Xung đột merge",
+    "html": "Hai nhánh sửa cùng một dòng: Git dừng và đánh dấu <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> <code>=======</code> <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> trong file. Sửa tay, <code>git add</code>, rồi <code>git commit</code> (hoặc <code>git rebase --continue</code>)."
+   },
+   {
+    "h": "Git bên dưới",
+    "html": "Mỗi commit, cây thư mục, nội dung file là một object có mã băm trong .git/objects. Nhánh chỉ là file chứa mã của một commit. Xem bằng <code>git cat-file -p HEAD</code>."
+   },
+   {
+    "h": "Tag và release",
+    "html": "<code>git tag -a v1.0 -m \"...\"</code> đánh dấu phiên bản; <code>git push --tags</code>. CI thường build artifact theo tag."
+   },
+   {
+    "h": "Tìm lỗi nhanh",
+    "html": "<code>git bisect</code> chia đôi lịch sử để tìm commit gây lỗi; <code>git blame file</code> xem dòng nào do ai sửa, commit nào."
+   }
+  ]
+ },
+ "cheatsheet": [
+  {
+   "title": "Bắt đầu",
+   "rows": [
+    {
+     "cmd": "git --version",
+     "desc": "Kiểm tra cài đặt"
+    },
+    {
+     "cmd": "git config --global user.name \"Tên\"",
+     "desc": "Danh tính tác giả"
+    },
+    {
+     "cmd": "git init",
+     "desc": "Tạo kho"
+    },
+    {
+     "cmd": "git clone URL",
+     "desc": "Sao kho về"
+    }
+   ]
+  },
+  {
+   "title": "Lưu thay đổi",
+   "rows": [
+    {
+     "cmd": "git status",
+     "desc": "Trạng thái"
+    },
+    {
+     "cmd": "git add file  git add .",
+     "desc": "Đưa vào vùng chuẩn bị"
+    },
+    {
+     "cmd": "git commit -m \"...\"",
+     "desc": "Tạo commit"
+    },
+    {
+     "cmd": "git commit -am \"...\"",
+     "desc": "Add file đã theo dõi rồi commit"
+    },
+    {
+     "cmd": "git restore file",
+     "desc": "Bỏ sửa đổi"
+    },
+    {
+     "cmd": "git restore --staged file",
+     "desc": "Bỏ khỏi vùng chuẩn bị"
+    },
+    {
+     "cmd": "git rm --cached file",
+     "desc": "Thôi theo dõi, giữ file"
+    },
+    {
+     "cmd": "git log --oneline",
+     "desc": "Lịch sử gọn"
+    }
+   ]
+  },
+  {
+   "title": "Nhánh",
+   "rows": [
+    {
+     "cmd": "git branch",
+     "desc": "Liệt kê"
+    },
+    {
+     "cmd": "git branch tên  git branch -d tên",
+     "desc": "Tạo, xóa"
+    },
+    {
+     "cmd": "git checkout tên",
+     "desc": "Chuyển nhánh"
+    },
+    {
+     "cmd": "git checkout -b tên",
+     "desc": "Tạo và chuyển"
+    },
+    {
+     "cmd": "git merge nhánh",
+     "desc": "Hợp nhất vào nhánh hiện tại"
+    }
+   ]
+  },
+  {
+   "title": "Kho từ xa",
+   "rows": [
+    {
+     "cmd": "git remote add origin URL",
+     "desc": "Thêm kho từ xa"
+    },
+    {
+     "cmd": "git remote -v",
+     "desc": "Liệt kê"
+    },
+    {
+     "cmd": "git push -u origin nhánh",
+     "desc": "Đẩy lên"
+    },
+    {
+     "cmd": "git fetch origin",
+     "desc": "Tải về, chưa hợp nhất"
+    },
+    {
+     "cmd": "git pull origin master",
+     "desc": "Tải về và hợp nhất"
+    }
+   ]
+  },
+  {
+   "title": "Viết lại lịch sử",
+   "rows": [
+    {
+     "cmd": "git rebase master",
+     "desc": "Đặt nhánh lên đầu master"
+    },
+    {
+     "cmd": "git rebase -i HEAD~4",
+     "desc": "Sửa 4 commit gần nhất"
+    },
+    {
+     "cmd": "git cherry-pick <hash>",
+     "desc": "Chép một commit"
+    }
+   ]
+  },
+  {
+   "title": "Hoàn tác và cứu",
+   "rows": [
+    {
+     "cmd": "git revert <hash>",
+     "desc": "Commit đảo ngược"
+    },
+    {
+     "cmd": "git reset --soft HEAD~1",
+     "desc": "Lùi, giữ thay đổi"
+    },
+    {
+     "cmd": "git reset --hard HEAD~1",
+     "desc": "Lùi, xóa thay đổi"
+    },
+    {
+     "cmd": "git stash  git stash pop",
+     "desc": "Cất tạm, lấy lại"
+    },
+    {
+     "cmd": "git stash list  git stash show stash@{1}",
+     "desc": "Xem các lần cất"
+    },
+    {
+     "cmd": "git reflog  git reset --hard HEAD@{1}",
+     "desc": "Cứu sau khi lỡ tay"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "topic": "kho-va-vung",
+   "q": "Bạn vừa sửa story1.txt nhưng chưa làm gì thêm. File đang ở đâu?",
+   "options": [
+    "Vùng chuẩn bị",
+    "Thư mục làm việc (modified)",
+    "Kho từ xa"
+   ],
+   "answer": 1,
+   "explain": "Chỉ git add mới đưa vào vùng chuẩn bị."
+  },
+  {
+   "topic": "commit-dau",
+   "q": "git status báo story1.txt là Untracked files. Nghĩa là gì?",
+   "options": [
+    "File bị lỗi",
+    "Git thấy file nhưng chưa được bảo theo dõi",
+    "File đã commit"
+   ],
+   "answer": 1,
+   "explain": "Cần git add để Git bắt đầu theo dõi."
+  },
+  {
+   "topic": "commit-dau",
+   "q": "git commit -am \"msg\" với một file hoàn toàn mới chưa add thì sao?",
+   "options": [
+    "File mới được commit",
+    "File mới không vào commit",
+    "Git báo lỗi cú pháp"
+   ],
+   "answer": 1,
+   "explain": "-a chỉ tự stage file đã được theo dõi; file mới vẫn phải git add."
+  },
+  {
+   "topic": "trang-thai",
+   "q": "Lỡ đưa story1.txt vào vùng chuẩn bị, muốn bỏ ra nhưng giữ nội dung?",
+   "options": [
+    "git restore --staged story1.txt",
+    "git rm story1.txt",
+    "git reset --hard"
+   ],
+   "answer": 0,
+   "explain": "--staged chỉ bỏ khỏi vùng chuẩn bị."
+  },
+  {
+   "topic": "gitignore",
+   "q": "Muốn Git thôi theo dõi notes.txt nhưng không xóa file?",
+   "options": [
+    "git rm notes.txt",
+    "git rm --cached notes.txt",
+    "git restore notes.txt"
+   ],
+   "answer": 1,
+   "explain": "--cached giữ file trên máy; nhớ thêm vào .gitignore."
+  },
+  {
+   "topic": "atomic",
+   "q": "Commit nào đúng tinh thần commit nguyên tử?",
+   "options": [
+    "Add front page and fix login bug",
+    "Fix some bugs and improvements",
+    "Add subtitle to landing page"
+   ],
+   "answer": 2,
+   "explain": "Một việc, mô tả rõ."
+  },
+  {
+   "topic": "branch",
+   "q": "Nhánh trong Git thực chất là gì?",
+   "options": [
+    "Một bản sao của toàn bộ code",
+    "Con trỏ tới một commit",
+    "Một thư mục riêng"
+   ],
+   "answer": 1,
+   "explain": "Vì vậy tạo nhánh gần như tức thì."
+  },
+  {
+   "topic": "merge",
+   "q": "master không có commit nào mới kể từ khi tạo nhánh sarah. git merge sarah trên master sẽ là gì?",
+   "options": [
+    "Fast-forward",
+    "No fast-forward, tạo merge commit",
+    "Xung đột"
+   ],
+   "answer": 0,
+   "explain": "Git chỉ dời con trỏ master lên."
+  },
+  {
+   "topic": "remote",
+   "q": "Lệnh nào cho biết origin trỏ tới URL nào?",
+   "options": [
+    "git remote -v",
+    "git log",
+    "git status"
+   ],
+   "answer": 0,
+   "explain": "Hiện URL fetch và push của mỗi remote."
+  },
+  {
+   "topic": "fetch-pull",
+   "q": "git pull tương đương với gì?",
+   "options": [
+    "git fetch + git merge",
+    "git push + git merge",
+    "git clone + git fetch"
+   ],
+   "answer": 0,
+   "explain": "Tải về rồi hợp nhất."
+  },
+  {
+   "topic": "fork-pr",
+   "q": "Muốn đóng góp cho dự án mã nguồn mở bạn không có quyền push?",
+   "options": [
+    "Clone rồi push thẳng",
+    "Fork, sửa trên bản fork, mở pull request",
+    "Gửi email file zip"
+   ],
+   "answer": 1,
+   "explain": "Pull request để maintainer duyệt và merge."
+  },
+  {
+   "topic": "rebase",
+   "q": "Điều gì xảy ra với mã commit khi rebase?",
+   "options": [
+    "Giữ nguyên",
+    "Các commit được chép lại với mã mới",
+    "Bị xóa hết"
+   ],
+   "answer": 1,
+   "explain": "Rebase viết lại lịch sử; merge thì không."
+  },
+  {
+   "topic": "rebase-i",
+   "q": "Gộp 4 commit gần nhất thành một?",
+   "options": [
+    "git rebase -i HEAD~4 rồi đổi pick thành squash",
+    "git merge --squash HEAD-4",
+    "git reset --hard HEAD~4"
+   ],
+   "answer": 0,
+   "explain": "Giữ pick ở dòng đầu, squash các dòng sau."
+  },
+  {
+   "topic": "revert-reset",
+   "q": "Commit lỗi đã push lên nhánh chung. Cách an toàn để hoàn tác?",
+   "options": [
+    "git reset --hard HEAD~1 rồi push --force",
+    "git revert <hash>",
+    "Xóa kho"
+   ],
+   "answer": 1,
+   "explain": "Revert thêm commit mới, không viết lại lịch sử người khác đang dùng."
+  },
+  {
+   "topic": "reflog",
+   "q": "Lỡ git reset --hard mất commit. Cứu thế nào?",
+   "options": [
+    "Không cứu được",
+    "git reflog rồi git reset --hard HEAD@{1}",
+    "git stash pop"
+   ],
+   "answer": 1,
+   "explain": "Reflog nhớ vị trí trước lần reset."
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "summarize-knowledge",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "extract": "node scripts/extract-legacy.cjs"
+  },
+  "dependencies": {
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1"
+  }
+}

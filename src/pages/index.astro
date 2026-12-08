@@ -1,0 +1,209 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { stations, legacyCourses, resources } from '../data/library';
+import { url, pad } from '../lib/text';
+
+const fresh = (await getCollection('courses')).map((c) => ({
+  id: c.id, station: c.data.station, fullName: c.data.fullName, instructors: c.data.instructors, source: c.data.source,
+  lessons: c.data.lessons, level: c.data.level, category: c.data.category, summary: c.data.summary, tags: c.data.tags,
+  href: url(`${c.id}/`), ids: c.data.topics.map((t) => t.id), legacy: false,
+}));
+const old = legacyCourses
+  .filter((l) => !fresh.some((f) => f.id === l.id))
+  .map((l) => ({ ...l, href: url(l.file), ids: [] as string[], legacy: true }));
+const stIndex = (s: string) => stations.findIndex((x) => x.id === s);
+const courses = [...fresh, ...old].sort((a, b) => stIndex(a.station) - stIndex(b.station));
+const byStation = Object.fromEntries(courses.map((c) => [c.station, c]));
+const categories = ['Tất cả', ...new Set(courses.map((c) => c.category))];
+const totalLessons = courses.reduce((a, c) => a + c.lessons, 0);
+---
+<Base title="Thư viện khóa học DevOps">
+  <header class="hstrip band">
+    <div class="wrap">
+      <div>
+        <h1>Thư viện khóa học DevOps</h1>
+        <p>Sổ tay tiếng Việt tóm tắt các khóa học DevOps, dựng từ phụ đề video. Viết cho cả người mới lẫn người đã đi làm, đi theo một lộ trình chung.</p>
+      </div>
+      <div class="hfacts">
+        <div><b>{courses.length}</b><span>khóa đã có trang</span></div>
+        <div><b>{totalLessons}</b><span>bài giảng đã tóm tắt</span></div>
+        <div><b>{stations.length}</b><span>ga trên lộ trình</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Lộ trình gợi ý: đi từ máy Linux tới hệ thống trên cloud</h2>
+      <p class="lead">Ga tô đậm là khóa đã có trang, bấm để mở. Ga màu xám là chủ đề nên học ở bước đó, sẽ được tô đậm khi có trang.</p>
+      <div class="line">
+        {stations.map((s) => {
+          const c = byStation[s.id];
+          return c ? (
+            <a class="stn on" href={c.href}><i class="dot"></i><b>{s.name}</b><small>Mở trang · {c.lessons} bài</small></a>
+          ) : (
+            <div class="stn"><i class="dot"></i><b>{s.name}</b><small>Chưa có trang</small></div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="band lib">
+    <div class="wrap">
+      <h2>Các khóa đã tóm tắt</h2>
+      <div class="tools">
+        <input class="search-box" id="q" type="search" placeholder="Lọc theo tên khóa, chủ đề, giảng viên" aria-label="Lọc khóa học" />
+        <div class="pills" id="filters">
+          {categories.map((t, i) => <button class="pill" type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-t={t}>{t}</button>)}
+        </div>
+      </div>
+      <div class="grid">
+        {courses.map((c) => {
+          const no = stIndex(c.station) + 1;
+          return (
+            <article class="card" data-cat={c.category} data-k={[c.fullName, c.instructors, c.category, c.summary, c.tags.join(' ')].join(' ')}>
+              <div class="top"><span class="no">{pad(no)}</span><span class="meta">Ga {no} trên lộ trình</span></div>
+              <h3>{c.fullName}</h3>
+              <p>{c.summary}</p>
+              <dl>
+                <dt>Giảng viên</dt><dd>{c.instructors}</dd>
+                <dt>Nguồn</dt><dd>{c.source}, {c.lessons} bài</dd>
+                <dt>Mức độ</dt><dd>{c.level}</dd>
+              </dl>
+              <div class="tags">{c.tags.map((t) => <span>{t}</span>)}</div>
+              {c.legacy ? (
+                <p class="old">Trang dạng cũ, đang chuyển sang khung mới; chưa lưu tiến độ học.</p>
+              ) : (
+                <div class="cprog" data-course={c.id} data-ids={c.ids.join(',')}>
+                  <span>Chưa học chủ đề nào</span><div class="bar"><i></i></div>
+                </div>
+              )}
+              <a class="open" href={c.href}>Mở trang</a>
+            </article>
+          );
+        })}
+      </div>
+      <p class="none" id="none" hidden>Không có khóa nào khớp. Thử bỏ bộ lọc hoặc từ khóa ngắn hơn.</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Tài liệu liên quan</h2>
+      <p class="lead">Các trang và tài liệu khác về DevOps đã làm trước đây, không dựng từ phụ đề khóa học.</p>
+      <div class="rel">{resources.map((r) => <a href={r.url}><b>{r.title}</b><span>{r.desc}</span></a>)}</div>
+      <div class="how">
+        <div><h3>Mỗi trang khóa học có gì</h3><p>Sân tập tương tác, từng chủ đề giải thích từ dễ đến sâu, lệnh giải thích từng dòng, đính chính so với phụ đề, bảng lệnh, thuật ngữ và trắc nghiệm.</p></div>
+        <div><h3>Học theo thứ tự nào</h3><p>Đi theo lộ trình phía trên từ trái sang phải. Người đã đi làm có thể nhảy thẳng vào khóa cần; mỗi trang tự đứng được.</p></div>
+        <div><h3>Tiến độ lưu ở đâu</h3><p>Trên trình duyệt của bạn. Đổi máy hay xóa dữ liệu trình duyệt thì tiến độ bắt đầu lại từ đầu.</p></div>
+      </div>
+    </div>
+  </section>
+  <footer class="foot">Các trang tóm tắt dựng từ phụ đề khóa học của KodeKloud cho mục đích tự học. Ví von, phần nâng cao và trắc nghiệm là phần biên soạn thêm. Mã nguồn: <a href="https://github.com/tamjnhhien/summarize_knowledge">github.com/tamjnhhien/summarize_knowledge</a>.</footer>
+</Base>
+
+<script>
+  import { load, norm } from '../lib/progress';
+
+  const st = load();
+  document.querySelectorAll<HTMLElement>('.cprog').forEach((el) => {
+    const ids = el.dataset.ids!.split(',');
+    const d = st[el.dataset.course!] || {};
+    const n = ids.filter((i) => d[i]).length;
+    if (n) el.querySelector('span')!.textContent = `Đã học ${n}/${ids.length} chủ đề`;
+    (el.querySelector('.bar i') as HTMLElement).style.width = `${(100 * n) / ids.length}%`;
+  });
+
+  let cur = 'Tất cả';
+  const q = document.getElementById('q') as HTMLInputElement;
+  const cards = [...document.querySelectorAll<HTMLElement>('.card')];
+  const draw = () => {
+    const k = norm(q.value.trim());
+    let shown = 0;
+    cards.forEach((c) => {
+      const on = (cur === 'Tất cả' || c.dataset.cat === cur) && (!k || norm(c.dataset.k!).includes(k));
+      c.hidden = !on;
+      if (on) shown++;
+    });
+    document.getElementById('none')!.hidden = shown > 0;
+  };
+  document.getElementById('filters')!.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.pill');
+    if (!b) return;
+    cur = b.dataset.t!;
+    document.querySelectorAll('.pill').forEach((p) => p.setAttribute('aria-pressed', String(p === b)));
+    draw();
+  });
+  q.addEventListener('input', draw);
+</script>
+
+<style>
+  .hstrip { background: var(--strip); color: #fff; }
+  .hstrip .wrap { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px 48px; align-items: end; }
+  .hstrip h1 { font-size: clamp(34px, 5vw, 52px); text-wrap: balance; }
+  .hstrip p { margin: 12px 0 0; max-width: 60ch; font-size: 17px; }
+  .hfacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #ffffff55; }
+  .hfacts div { padding: 12px 12px 0 0; }
+  .hfacts b { display: block; font: 600 clamp(26px, 3vw, 34px)/1 'Space Grotesk', sans-serif; }
+  .hfacts span { font-size: 13px; }
+  .line { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); margin-top: 26px; }
+  .stn { position: relative; padding-right: 10px; text-decoration: none; color: var(--ink); display: block; }
+  .stn::before { content: ''; position: absolute; left: 0; right: 0; top: 13px; height: 6px; background: var(--off); }
+  .stn.on::before { background: var(--co); }
+  .stn:last-child::before { right: auto; width: 32px; }
+  .dot { position: relative; z-index: 1; display: block; width: 32px; height: 32px; border-radius: 50%; border: 6px solid var(--off); background: var(--bg); }
+  .stn.on .dot { border-color: var(--co); background: var(--co); box-shadow: inset 0 0 0 5px var(--bg); }
+  .stn b { display: block; font: 600 16px/1.25 'Space Grotesk', sans-serif; margin-top: 10px; }
+  .stn small { display: block; font-size: 13px; color: var(--mute); line-height: 1.35; margin-top: 2px; }
+  .stn.on small { color: var(--co); font-weight: 600; }
+  a.stn:hover b, a.stn:focus-visible b { text-decoration: underline; }
+  a.stn:focus-visible { outline: 2px solid var(--co); outline-offset: 4px; border-radius: 4px; }
+  @media (max-width: 860px) {
+    .hstrip .wrap { grid-template-columns: minmax(0, 1fr); }
+    .line { grid-template-columns: minmax(0, 1fr); }
+    .stn { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 14px; padding: 0 0 18px; }
+    .stn::before { left: 13px; right: auto; top: 0; bottom: 0; width: 6px; height: auto; }
+    .stn:last-child::before { display: none; }
+    .stn b { margin-top: 4px; }
+    .stn small { grid-column: 2; }
+  }
+  .lib { background: var(--pale); border-block: 1px solid var(--rule); }
+  .tools { display: grid; gap: 10px; margin-top: 18px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { font: 500 15px Inter, sans-serif; min-height: 44px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); cursor: pointer; }
+  .pill[aria-pressed='true'] { background: var(--co); border-color: var(--co); color: var(--bg); }
+  .pill:focus-visible { outline: 2px solid var(--co); outline-offset: 2px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 16px; margin-top: 18px; }
+  .card { background: var(--bg); border: 1px solid var(--rule); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .card[hidden] { display: none; }
+  .card .top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .card .no { font: 700 40px/1 'Space Grotesk', sans-serif; color: var(--co); }
+  .card .meta { font-size: 14px; color: var(--mute); text-align: right; }
+  .card h3 { font-size: 22px; }
+  .card p { margin: 0; }
+  .card .old { font-size: 13.5px; color: var(--mute); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags span { font-size: 13px; background: var(--pale); border-radius: 99px; padding: 3px 10px; }
+  .card dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0; font-size: 14.5px; }
+  .card dt { color: var(--mute); }
+  .card dd { margin: 0; }
+  .cprog { display: grid; gap: 4px; font-size: 13.5px; color: var(--mute); }
+  .cprog .bar { height: 6px; background: var(--pale); border-radius: 99px; overflow: hidden; }
+  .cprog .bar i { display: block; height: 100%; width: 0; background: var(--good); }
+  .open { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 6px; background: var(--co); color: var(--bg); text-decoration: none; font-weight: 600; }
+  .open:hover, .open:focus-visible { filter: brightness(1.1); outline: 2px solid var(--ink); outline-offset: 2px; }
+  .none { color: var(--mute); margin-top: 14px; }
+  .rel { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px 18px; margin-top: 18px; }
+  .rel a { display: block; border: 1px solid var(--rule); border-left: 4px solid var(--co); border-radius: 6px; padding: 12px 14px; text-decoration: none; color: var(--ink); min-height: 44px; }
+  .rel a:hover, .rel a:focus-visible { background: var(--pale); outline: none; }
+  .rel b { font-family: 'Space Grotesk', sans-serif; display: block; }
+  .rel span { font-size: 14px; color: var(--mute); }
+  .how { margin-top: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .how div { border-top: 2px solid var(--ink); padding-top: 10px; }
+  .how h3 { font-size: 18px; margin-bottom: 4px; }
+  .how p { margin: 0; font-size: 15px; }
+  .foot { padding: 20px max(5vw, 16px); font-size: 13.5px; color: var(--mute); }
+  @media (max-width: 760px) { .how { grid-template-columns: minmax(0, 1fr); } }
+</style>
